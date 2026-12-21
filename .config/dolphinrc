@@ -14,9 +14,9 @@ Version=202
 
 [IconsMode]
 IconSize=80
-MaximumTextLines=2
+MaximumTextLines=1
 PreviewSize=96
-TextWidthIndex=2
+TextWidthIndex=1
 
 [KFileDialog Settings]
 Places Icons Auto-resize=false
