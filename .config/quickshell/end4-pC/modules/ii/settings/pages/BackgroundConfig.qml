@@ -1048,6 +1048,12 @@ ContentPage {
                             enabled: Config.options.background.widgets.worldClock.enable
                         },
                         {
+                            icon: "developer_board",
+                            key: "gpu",
+                            name: Translation.tr("GPU Usage"),
+                            enabled: Config.options.background.widgets.gpu.enable
+                        },
+                        {
                             icon: "person",
                             key: "userCard",
                             name: Translation.tr("User Card"),
@@ -1118,6 +1124,8 @@ ContentPage {
                                             Config.options.background.widgets.calendar.enable = checked
                                         else if (modelData.icon === "public")
                                             Config.options.background.widgets.worldClock.enable = checked
+                                        else if (modelData.key === "gpu")
+                                            Config.options.background.widgets.gpu.enable = checked
                                         else if (modelData.icon === "person")
                                             Config.options.background.widgets.userCard.enable = checked
                                         else if (modelData.icon === "note_stack_add")

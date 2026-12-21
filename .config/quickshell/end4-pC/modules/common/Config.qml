@@ -401,6 +401,14 @@ Singleton {
                         property real z: 0
                     }
 
+                    property JsonObject gpu: JsonObject {
+                        property bool enable: true
+                        property string placementStrategy: "free"
+                        property real x: 24
+                        property real y: 276
+                        property real z: 0
+                    }
+
                     property JsonObject userCard: JsonObject {
                         property bool enable: false
                         property string placementStrategy: "free"

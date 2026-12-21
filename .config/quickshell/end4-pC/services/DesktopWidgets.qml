@@ -15,6 +15,7 @@ Singleton {
         { key: "media",       icon: "music_note",        name: Translation.tr("Media") },
         { key: "visualizer",  icon: "graphic_eq",        name: Translation.tr("Visualizer") },
         { key: "resources",   icon: "monitor_heart",     name: Translation.tr("Resources") },
+        { key: "gpu",         icon: "developer_board",   name: Translation.tr("GPU Usage") },
         { key: "userCard",    icon: "person",            name: Translation.tr("User Card") },
         { key: "todo",        icon: "add_task",          name: Translation.tr("To-Do") },
         { key: "notes",       icon: "note_stack_add",    name: Translation.tr("Notes") },
@@ -29,7 +30,7 @@ Singleton {
     readonly property var menuItems: catalog.filter(w => !hidden.includes(w.key))
     readonly property int enabledCount: catalog.filter(w => isEnabled(w.key)).length
 
-    readonly property var styledKeys: ["clock", "media", "resources", "userCard", "calendar", "visualizer"]
+    readonly property var styledKeys: ["clock", "media", "resources", "gpu", "userCard", "calendar", "visualizer"]
 
     function usesAurora(key) {
         const w = Config.options.background.widgets;
