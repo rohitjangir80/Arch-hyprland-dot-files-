@@ -441,61 +441,6 @@ ContentPage {
                             spacing: 6
 
                             BarScreenPopupButton {
-                                iconText: "position_bottom_right"
-                                popupId: "barPosition"
-                                popupHost: page
-                                backdrop: wallpaperImg
-                                popupTitle: Translation.tr("Bar position")
-                                options: [
-                                    { displayName: Translation.tr("Top"), icon: "arrow_upward", value: 0 },
-                                    { displayName: Translation.tr("Left"), icon: "arrow_back", value: 2 },
-                                    { displayName: Translation.tr("Bottom"), icon: "arrow_downward", value: 1 },
-                                    { displayName: Translation.tr("Right"), icon: "arrow_forward", value: 3 }
-                                ]
-                                isCurrentValue: value => ((Config.options.bar.bottom ? 1 : 0) | (Config.options.bar.vertical ? 2 : 0)) === value
-                                pickValue: value => {
-                                    Config.options.bar.bottom = (value & 1) !== 0;
-                                    Config.options.bar.vertical = (value & 2) !== 0;
-                                }
-                            }
-                            BarScreenPopupButton {
-                                iconText: "settop_component"
-                                popupId: "barStyle"
-                                popupHost: page
-                                backdrop: wallpaperImg
-                                popupTitle: Translation.tr("Bar style")
-                                options: [
-                                    { displayName: Translation.tr("Hug"), icon: "line_curve", value: 0 },
-                                    { displayName: Translation.tr("Split Hug"), icon: "splitscreen", value: 6 },
-                                    { displayName: Translation.tr("Float"), icon: "view_day", value: 1 },
-                                    { displayName: Translation.tr("Islands"), icon: "crop_3_2", value: 2 },
-                                    { displayName: Translation.tr("M3"), icon: "interests", value: 3 },
-                                    { displayName: Translation.tr("M3 Hug"), icon: "category", value: 4 },
-                                    { displayName: Translation.tr("Panel"), icon: "toolbar", value: 5 }
-                                ]
-                                isCurrentValue: value => Config.options.bar.cornerStyle === value
-                                pickValue: value => {
-                                    Config.options.bar.cornerStyle = value;
-                                }
-                            }
-                            BarScreenPopupButton {
-                                iconText: "tab_group"
-                                popupId: "groupStyle"
-                                popupHost: page
-                                backdrop: wallpaperImg
-                                popupTitle: Translation.tr("Group style")
-                                options: [
-                                    { displayName: Translation.tr("None"), icon: "block", value: "transparent" },
-                                    { displayName: Translation.tr("Pills"), icon: "pill", value: "pills" },
-                                    { displayName: Translation.tr("Separated"), icon: "view_column_2", value: "separated" },
-                                    { displayName: Translation.tr("Segmented"), icon: "tablet", value: "segmented" }
-                                ]
-                                isCurrentValue: value => Config.options.bar.borderless === value
-                                pickValue: value => {
-                                    Config.options.bar.borderless = value;
-                                }
-                            }
-                            BarScreenPopupButton {
                                 iconText: "rounded_corner"
                                 popupId: "screenCorner"
                                 popupHost: page

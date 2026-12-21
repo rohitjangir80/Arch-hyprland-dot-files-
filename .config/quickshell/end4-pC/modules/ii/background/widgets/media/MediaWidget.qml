@@ -559,49 +559,101 @@ AbstractBackgroundWidget {
                     width: parent.width
                     height: root.cardHeight
 
-                    Rectangle {
+                    Item {
                         id: artRect
-                        anchors.margins: root.auroraStyle ? 10 : 0
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: root.cardHeight - (root.auroraStyle ? 20 : 0)
-                        color: Appearance.colors.colSurfaceContainerLow
-                        topLeftRadius: root.auroraStyle ? 16 : card.radius
-                        bottomLeftRadius: root.auroraStyle ? 16 : card.radius
-                        topRightRadius: root.auroraStyle ? 16 : 0
-                        bottomRightRadius: root.auroraStyle ? 16 : 0
-                        clip: true
-                        layer.enabled: true
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: artRect.width
-                                height: artRect.height
-                                topLeftRadius: root.auroraStyle ? 16 : card.radius
-                                bottomLeftRadius: root.auroraStyle ? 16 : card.radius
-                                topRightRadius: root.auroraStyle ? 16 : 0
-                                bottomRightRadius: root.auroraStyle ? 16 : 0
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 102
+                        height: width
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            radius: width / 2
+                            color: Qt.alpha(Appearance.m3colors.m3primary, 0.18)
+                            border.color: Qt.alpha(Appearance.m3colors.m3primary, 0.34)
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "#13151d"
+                        }
+                        // The foil reflects a fixed light source as the printed face spins.
+                        ConicalGradient {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            cached: true
+                            source: Rectangle { width: 100; height: 100; radius: 50 }
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: "#53576a" }
+                                GradientStop { position: 0.10; color: "#f8fcff" }
+                                GradientStop { position: 0.17; color: "#93dfef" }
+                                GradientStop { position: 0.23; color: "#9683b2" }
+                                GradientStop { position: 0.34; color: "#424859" }
+                                GradientStop { position: 0.45; color: "#f9e2bc" }
+                                GradientStop { position: 0.51; color: "#acb5c6" }
+                                GradientStop { position: 0.64; color: "#535969" }
+                                GradientStop { position: 0.76; color: "#ccacf0" }
+                                GradientStop { position: 0.82; color: "#fffefe" }
+                                GradientStop { position: 0.90; color: "#a8dbe0" }
+                                GradientStop { position: 1; color: "#53576a" }
                             }
                         }
-
-                        StyledImage {
+                        Rectangle {
                             anchors.fill: parent
-                            source: root.displayedArtFilePath
-                            fillMode: Image.PreserveAspectCrop
-                            cache: false
-                            antialiasing: true
-                            sourceSize.width: artRect.width * 2
-                            sourceSize.height: artRect.height * 2
-                            visible: root.displayedArtFilePath !== ""
+                            anchors.margins: 5
+                            radius: width / 2
+                            color: "#191b23"
+                            border.color: "#bcffffff"
                         }
-
+                        Image {
+                            id: discArt
+                            anchors.centerIn: parent
+                            width: 88
+                            height: width
+                            fillMode: Image.PreserveAspectCrop
+                            source: root.displayedArtFilePath
+                            sourceSize: Qt.size(256, 256)
+                            asynchronous: true
+                            smooth: true
+                            layer.enabled: true
+                            layer.smooth: true
+                            layer.effect: OpacityMask {
+                                maskSource: Rectangle { width: discArt.width; height: width; radius: width / 2 }
+                            }
+                            NumberAnimation on rotation {
+                                from: 0
+                                to: 360
+                                duration: 16000
+                                loops: Animation.Infinite
+                                running: discArt.status === Image.Ready && discArt.visible
+                                paused: !(root.currentPlayer?.isPlaying ?? false)
+                            }
+                        }
+                        Rectangle {
+                            anchors.centerIn: parent
+                            visible: discArt.status === Image.Ready
+                            width: 20
+                            height: width
+                            radius: width / 2
+                            color: "#b5222430"
+                            border.color: "#adffffff"
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 10
+                                height: width
+                                radius: width / 2
+                                color: Appearance.m3colors.m3surface
+                                border.color: "#c1d2db"
+                            }
+                        }
                         MaterialSymbol {
                             anchors.centerIn: parent
-                            fill: 1
+                            visible: discArt.status !== Image.Ready
                             text: "music_note"
-                            iconSize: root.cardHeight / 3
-                            color: Appearance.colors.colOnSecondaryContainer
-                            visible: root.displayedArtFilePath === ""
+                            iconSize: 36
+                            color: "#d7dbea"
                         }
                     }
 
@@ -614,9 +666,9 @@ AbstractBackgroundWidget {
                             leftMargin: 16
                             rightMargin: 14
                         }
-                        spacing: -10
+                        spacing: 0
 
-                        // Artist + Title
+                        // Title + artist
                         ColumnLayout {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
@@ -624,8 +676,8 @@ AbstractBackgroundWidget {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: root.currentPlayer?.trackArtist ?? "Play"
-                                font.pixelSize: Appearance.font.pixelSize.normal
+                                text: root.currentPlayer?.trackTitle || Translation.tr("Music")
+                                font.pixelSize: 17
                                 font.weight: Font.DemiBold
                                 color: Appearance.colors.colOnPrimaryContainer
                                 elide: Text.ElideRight
@@ -633,7 +685,7 @@ AbstractBackgroundWidget {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
+                                text: root.currentPlayer?.trackArtist || ""
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colOnPrimaryContainer
                                 opacity: 0.65
@@ -644,6 +696,7 @@ AbstractBackgroundWidget {
                         // Controls 
                         Rectangle {
                             id: controlsPill
+                            Layout.bottomMargin: 6
                             Layout.alignment: Qt.AlignRight
                             implicitWidth: controlsRow.implicitWidth + 10
                             implicitHeight: root.buttonSize + 8

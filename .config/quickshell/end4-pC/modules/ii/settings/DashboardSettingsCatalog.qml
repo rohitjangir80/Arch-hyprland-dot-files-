@@ -110,6 +110,13 @@ QtObject {
     })
 
     readonly property var custom: ({
+        "island:autoHide": { type: "switch", get: () => Config.options.island.autoHide, set: v => { Config.options.island.autoHide = v; } },
+        "island:enabled": { type: "switch", get: () => Config.options.island.enabled, set: v => { Config.options.island.enabled = v; } },
+        "island:style": { type: "select", get: () => Config.options.island.style, set: v => { Config.options.island.style = v; }, options: [{ displayName: "Prism Blade", value: "prism_blade" }, { displayName: "Orbital", value: "orbital" }, { displayName: "Minimal Rail", value: "minimal_rail" }] },
+        "island:bottom": { type: "switch", get: () => Config.options.island.bottom, set: v => { Config.options.island.bottom = v; } },
+        "island:reserve": { type: "switch", get: () => Config.options.island.reserve, set: v => { Config.options.island.reserve = v; } },
+        "island:translucent": { type: "switch", get: () => Config.options.island.translucent, set: v => { Config.options.island.translucent = v; } },
+        "island:visualizer": { type: "switch", get: () => Config.options.island.visualizer, set: v => { Config.options.island.visualizer = v; } },
         "bar:Claude Code": { type: "switch", get: () => Config.options.bar.aiUsage.claudeEnabled, set: v => { Config.options.bar.aiUsage.claudeEnabled = v; } },
         "bar:Codex": { type: "switch", get: () => Config.options.bar.aiUsage.codexEnabled, set: v => { Config.options.bar.aiUsage.codexEnabled = v; } },
         "bar:Bar style": { type: "select", get: () => Config.options.bar.cornerStyle, set: v => { Config.options.bar.cornerStyle = v; }, options: [{ displayName: Translation.tr("Hug"), icon: "line_curve", value: 0 }, { displayName: Translation.tr("Split Hug"), icon: "splitscreen", value: 6 }, { displayName: Translation.tr("Float"), icon: "view_day", value: 1 }, { displayName: Translation.tr("Islands"), icon: "crop_3_2", value: 2 }, { displayName: Translation.tr("M3"), icon: "interests", value: 3 }, { displayName: Translation.tr("M3 Hug"), icon: "category", value: 4 }, { displayName: Translation.tr("Panel"), icon: "toolbar", value: 5 }] },
@@ -223,113 +230,21 @@ QtObject {
 
     readonly property var sections: [
         {
-            page: Translation.tr("Bar"), title: Translation.tr("AI Usage"), icon: "neurology", requires: "aiUsage", cards: [
-                { type: "toggle", key: "bar:Claude Code", title: Translation.tr("Claude Code"), icon: "terminal", kw: "ai usage provider anthropic enable disable" },
-                { type: "toggle", key: "bar:Codex", title: Translation.tr("Codex"), icon: "code", kw: "ai usage provider openai enable disable" }
+            page: Translation.tr("Island"), title: Translation.tr("Island panel"), icon: "nest_wifi_pro", cards: [
+                { type: "toggle", key: "island:enabled", title: Translation.tr("Show island"), icon: "nest_wifi_pro" },
+                { type: "select", key: "island:style", title: Translation.tr("Island style"), icon: "palette" },
+                { type: "toggle", key: "island:bottom", title: Translation.tr("Place at bottom"), icon: "vertical_align_bottom" },
+                { type: "toggle", key: "island:autoHide", title: Translation.tr("Auto-hide island"), icon: "visibility_off" },
+                { type: "toggle", key: "island:reserve", title: Translation.tr("Reserve space when pinned"), icon: "space_bar" },
+                { type: "toggle", key: "island:translucent", title: Translation.tr("Translucent background"), icon: "opacity" },
+                { type: "toggle", key: "island:visualizer", title: Translation.tr("Media visualizer"), icon: "graphic_eq" },
             ]
         },
         {
-            page: Translation.tr("Bar"), title: Translation.tr("Bar layout"), icon: "view_week", cards: [
-                { type: "barlayout", key: "bar:Layout editor", title: Translation.tr("Bar layout"), icon: "view_week" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Positioning & Styles"), icon: "pivot_table_chart", cards: [
-                { type: "toggle", key: "bar:Show Background", title: Translation.tr("Bar background"), icon: "web_asset" },
-                { type: "toggle", key: "bar:Overlap windows when center-only", title: Translation.tr("Overlap windows"), icon: "layers" },
-                { type: "toggle", key: "bar:Follow Frame Color", title: Translation.tr("Follow frame color"), icon: "format_paint" },
-                { type: "toggle", key: "bar:Show Frame", title: Translation.tr("Screen frame"), icon: "crop_free" },
-                { type: "spin", key: "bar:Frame thickness", title: Translation.tr("Frame thickness"), icon: "border_outer" },
-                { type: "select", key: "bar:Autohide", title: Translation.tr("Autohide"), icon: "visibility_off" },
-                { type: "select", key: "bar:Group style", title: Translation.tr("Group style"), icon: "view_agenda" },
-                { type: "select", w: 4, key: "bar:Bar style", title: Translation.tr("Bar style"), icon: "style", kw: "corner hug float islands panel m3" },
-                { type: "swatch", w: 2, key: "bar:Group color", title: Translation.tr("Group color"), icon: "brush" },
-                { type: "swatch", w: 2, key: "bar:Frame color", title: Translation.tr("Frame color"), icon: "imagesearch_roller" },
-                { type: "select", w: 2, key: "bar:Screen rounded corners", title: Translation.tr("Screen rounded corners"), icon: "rounded_corner", kw: "fake screen rounding" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Dynamic Island"), icon: "nest_wifi_pro", requires: "dynamicIsland", cards: [
-                { type: "select", key: "bar:Left widget", title: Translation.tr("Left widget"), icon: "right_panel_open" },
-                { type: "select", key: "bar:Right widget", title: Translation.tr("Right widget"), icon: "left_panel_open" },
-                { type: "select", key: "bar:Visualizer style", title: Translation.tr("Visualizer style"), icon: "graphic_eq" },
-                { type: "toggle", key: "bar:Show media controls", title: Translation.tr("Media controls"), icon: "play_circle" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Notifications"), icon: "notifications", cards: [
+            page: Translation.tr("Interface"), title: Translation.tr("Notifications"), icon: "notifications", cards: [
                 { type: "toggle", key: "bar:Unread indicator: show count", title: Translation.tr("Unread count"), icon: "counter_1" },
                 { type: "spin", key: "bar:Timeout duration (if not defined by notification) (ms)", title: Translation.tr("Popup timeout (ms)"), icon: "timer" },
                 { type: "combo", key: "bar:Notification position", title: Translation.tr("Popup position"), icon: "my_location" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Tray"), icon: "inbox", requires: "sysTray", cards: [
-                { type: "toggle", key: "bar:Make icons pinned by default", title: Translation.tr("Pinned by default"), icon: "push_pin" },
-                { type: "toggle", key: "bar:Tint icons", title: Translation.tr("Tint icons"), icon: "palette" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Left sidebar button"), icon: "left_panel_open", requires: "leftSidebarButton", cards: [
-                { type: "iconpicker", key: "bar:Icon picker", title: Translation.tr("Icon"), icon: "image" },
-                { type: "text", w: 2, key: "bar:Icons folder", title: Translation.tr("Custom icons folder"), icon: "folder_open", placeholder: "~/Pictures/icons", kw: "icons path folder custom" },
-                { type: "toggle", key: "bar:Colorize icon", title: Translation.tr("Colorize icon"), icon: "colors" },
-                { type: "swatch", w: 2, key: "bar:Icon color", title: Translation.tr("Icon color"), icon: "palette" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Divider"), icon: "horizontal_distribute", requires: "divisor", cards: [
-                { type: "select", key: "bar:Divider/Style", title: Translation.tr("Divider style"), icon: "horizontal_rule" },
-                { type: "spin", key: "bar:Space width (px)", title: Translation.tr("Space width"), icon: "space_bar" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Utility buttons"), icon: "toggle_on", requires: "utilButtons", cards: [
-                { type: "toggle", key: "bar:Screen snip", title: Translation.tr("Screen snip"), icon: "screenshot_region" },
-                { type: "toggle", key: "bar:Color picker", title: Translation.tr("Color picker"), icon: "colorize" },
-                { type: "toggle", key: "bar:Keyboard toggle", title: Translation.tr("Keyboard toggle"), icon: "keyboard" },
-                { type: "toggle", key: "bar:Mic toggle", title: Translation.tr("Mic toggle"), icon: "mic" },
-                { type: "toggle", key: "bar:Dark/Light toggle", title: Translation.tr("Dark/Light toggle"), icon: "dark_mode" },
-                { type: "toggle", key: "bar:Performance Profile", title: Translation.tr("Performance profile"), icon: "speed" },
-                { type: "toggle", key: "bar:Record Screen", title: Translation.tr("Record screen"), icon: "screen_record" },
-                { type: "toggle", key: "bar:Wallpapers Toggle", title: Translation.tr("Wallpapers toggle"), icon: "wallpaper" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Workspaces"), icon: "steppers", requires: "workspaces", cards: [
-                { type: "toggle", key: "bar:Always show numbers", title: Translation.tr("Always show numbers"), icon: "pin" },
-                { type: "toggle", key: "bar:Show app icons", title: Translation.tr("Show app icons"), icon: "apps" },
-                { type: "spin", key: "bar:Workspaces shown", title: Translation.tr("Workspaces shown"), icon: "workspaces" },
-                { type: "select", key: "bar:Indicator style", title: Translation.tr("Indicator style"), icon: "more_horiz" },
-                { type: "select", key: "bar:Numbers style", title: Translation.tr("Numbers style"), icon: "123" },
-                { type: "select", w: 2, key: "bar:Workspaces style", title: Translation.tr("Workspaces style"), icon: "style" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Battery"), icon: "battery_android_full", requires: "batteryIndicator", cards: [
-                { type: "batterystyle", key: "bar:Battery/Style", title: Translation.tr("Battery style"), icon: "style", kw: "battery bar ring icon number percentage ios macos windows android" },
-                { type: "toggle", key: "bar:Battery/Show percentage", title: Translation.tr("Show percentage"), icon: "percent" },
-                { type: "toggle", key: "bar:Battery/Show charging", title: Translation.tr("Charging bolt"), icon: "bolt" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Resources"), icon: "empty_dashboard", requires: "resources", cards: [
-                { type: "toggle", key: "bar:CPU", title: Translation.tr("CPU"), icon: "memory" },
-                { type: "toggle", key: "bar:CPU Temperature", title: Translation.tr("CPU temperature"), icon: "device_thermostat" },
-                { type: "toggle", key: "bar:RAM", title: Translation.tr("RAM"), icon: "developer_board" },
-                { type: "toggle", key: "bar:Disk", title: Translation.tr("Disk"), icon: "hard_drive" },
-                { type: "toggle", key: "bar:Swap", title: Translation.tr("Swap"), icon: "swap_horiz" },
-                { type: "toggle", key: "bar:Show Percentage", title: Translation.tr("Show percentage"), icon: "percent" },
-                { type: "select", key: "bar:Resources/Style", title: Translation.tr("Style"), icon: "monitoring" },
-                { type: "spin", key: "bar:Polling interval (ms)", title: Translation.tr("Polling interval (ms)"), icon: "av_timer" }
-            ]
-        },
-        {
-            page: Translation.tr("Bar"), title: Translation.tr("Media"), icon: "music_note", requires: "media", cards: [
-                { type: "text", w: 2, key: "bar:Preferred player", title: Translation.tr("Preferred player"), icon: "play_circle", placeholder: "e.g. spotify, firefox", kw: "mpris spotify firefox player music" },
-                { type: "toggle", key: "bar:Pin media controls", title: Translation.tr("Pin media controls"), icon: "push_pin" },
-                { type: "toggle", key: "bar:Show only title", title: Translation.tr("Only title"), icon: "title" },
-                { type: "spin", key: "bar:Max media width", title: Translation.tr("Max media width"), icon: "width" }
             ]
         },
         {
@@ -360,20 +275,6 @@ QtObject {
                 { type: "toggle", key: "interface:Enable Football", title: Translation.tr("Football"), icon: "sports_soccer", kw: "soccer parlay fixtures corners goals stats", action: { icon: "settings", tip: Translation.tr("Football sounds and alerts settings"), group: Translation.tr("General"), section: Translation.tr("Sounds") } },
                 { type: "select", key: "interface:AI policy", title: Translation.tr("AI"), icon: "smart_toy" },
                 { type: "select", key: "interface:Weeb policy", title: Translation.tr("Weeb"), icon: "playing_cards" }
-            ]
-        },
-        {
-            page: Translation.tr("Interface"), title: Translation.tr("Right Sidebar"), icon: "splitscreen_right", cards: [
-                { type: "toggle", key: "interface:Banner", title: Translation.tr("Banner"), icon: "image" },
-                { type: "toggle", key: "interface:Bottom Group", title: Translation.tr("Bottom group"), icon: "bottom_navigation" },
-                { type: "toggle", key: "interface:Right Sidebar/Media Player", title: Translation.tr("Media player"), icon: "play_circle" },
-                { type: "toggle", key: "interface:Keep right sidebar loaded", title: Translation.tr("Keep loaded"), icon: "bolt" },
-                { type: "select", key: "interface:Right Sidebar/Style", title: Translation.tr("Quick toggles style"), icon: "toggle_on" },
-                { type: "spin", key: "interface:Right Sidebar/Columns", title: Translation.tr("Toggle columns"), icon: "view_column" },
-                { type: "toggle", key: "interface:Right Sidebar/Enable", title: Translation.tr("Quick sliders"), icon: "tune" },
-                { type: "toggle", key: "interface:Brightness", title: Translation.tr("Brightness slider"), icon: "brightness_6" },
-                { type: "toggle", key: "interface:Volume", title: Translation.tr("Volume slider"), icon: "volume_up" },
-                { type: "toggle", key: "interface:Microphone", title: Translation.tr("Mic slider"), icon: "mic" }
             ]
         },
         {

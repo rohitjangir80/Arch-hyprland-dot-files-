@@ -16,6 +16,12 @@ Singleton {
     property bool equalizerOpen: false
     property bool sidebarLeftOpen: false
     property bool sidebarRightOpen: false
+    property string islandPage: "controls"
+    readonly property bool viewingNotifications: sidebarRightOpen && islandPage === "notifications"
+    function openIsland(page) {
+        islandPage = page
+        sidebarRightOpen = true
+    }
     property bool mediaControlsOpen: false
     property bool osdBrightnessOpen: false
     property bool settingsOpen: false
@@ -100,7 +106,7 @@ Singleton {
     readonly property var hotCornerOptions: [
         { displayName: Translation.tr("None"),                  value: "none" },
         { displayName: Translation.tr("Left Sidebar"),           value: "sidebarLeftOpen" },
-        { displayName: Translation.tr("Right Sidebar"),          value: "sidebarRightOpen" },
+        { displayName: Translation.tr("Island controls"),          value: "sidebarRightOpen" },
         { displayName: Translation.tr("Overview Launcher"),               value: "overviewOpen" },
         { displayName: Translation.tr("Wallpaper Selector"),     value: "wallpaperSelectorOpen" },
         { displayName: Translation.tr("Media Controls"),         value: "mediaControlsOpen" },
@@ -117,8 +123,9 @@ Singleton {
         root[name] = !root[name];
     }
     
-    onSidebarRightOpenChanged: {
-        if (GlobalStates.sidebarRightOpen) {
+    onSidebarRightOpenChanged: if (!sidebarRightOpen) islandPage = "controls"
+    onViewingNotificationsChanged: {
+        if (viewingNotifications) {
             Notifications.timeoutAll();
             Notifications.markAllRead();
         }

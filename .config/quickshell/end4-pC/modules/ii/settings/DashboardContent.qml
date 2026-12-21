@@ -468,7 +468,7 @@ Item {
                         colBackgroundHover: ui.hover
                         onClicked: {
                             if (modelData === "notifications")
-                                GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
+                                GlobalStates.openIsland("notifications");
                         }
                         contentItem: Item {
                             MaterialSymbol {

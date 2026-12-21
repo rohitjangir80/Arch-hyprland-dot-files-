@@ -95,7 +95,8 @@ Scope {
 
     Loader {
         id: osdLoader
-        active: GlobalStates.osdVolumeOpen
+        active: GlobalStates.osdVolumeOpen && (!Config.options.island.enabled ||
+            !["brightness", "volume"].includes(root.currentIndicator) || root.protectionMessage !== "")
 
         sourceComponent: PanelWindow {
             id: osdRoot
@@ -127,7 +128,7 @@ Scope {
 
             implicitWidth: columnLayout.implicitWidth
             implicitHeight: columnLayout.implicitHeight
-            visible: osdLoader.active && !GlobalStates.dynamicIslandEnabled
+            visible: osdLoader.active
 
             ColumnLayout {
                 id: columnLayout

@@ -64,7 +64,7 @@ Singleton {
         interval: 7000
         running: true
         onTriggered: () => {
-            const index = root.list.findIndex((notif) => notif.notificationId === notificationId);
+            const index = root.list.findIndex((notif) => notif?.notificationId === notificationId);
             // Already dismissed or discarded while the timer was running
             if (index === -1) {
                 destroy();
@@ -82,8 +82,8 @@ Singleton {
     property int unread: 0
     property var filePath: Directories.notificationsPath
     property list<Notif> list: []
-    property var popupList: list.filter((notif) => notif.popup);
-    property bool popupInhibited: (GlobalStates?.sidebarRightOpen ?? false) || silent
+    property var popupList: list.filter((notif) => notif?.popup);
+    property bool popupInhibited: (GlobalStates?.viewingNotifications ?? false) || silent
     property var latestTimeForApp: ({})
     Component {
         id: notifComponent
@@ -95,19 +95,20 @@ Singleton {
     }
 
     function stringifyList(list) {
-        return JSON.stringify(list.map((notif) => notifToJSON(notif)), null, 2);
+        return JSON.stringify(list.filter(Boolean).map((notif) => notifToJSON(notif)), null, 2);
     }
     
     onListChanged: {
         // Update latest time for each app
         root.list.forEach((notif) => {
+            if (!notif) return;
             if (!root.latestTimeForApp[notif.appName] || notif.time > root.latestTimeForApp[notif.appName]) {
                 root.latestTimeForApp[notif.appName] = Math.max(root.latestTimeForApp[notif.appName] || 0, notif.time);
             }
         });
         // Remove apps that no longer have notifications
         Object.keys(root.latestTimeForApp).forEach((appName) => {
-            if (!root.list.some((notif) => notif.appName === appName)) {
+            if (!root.list.some((notif) => notif?.appName === appName)) {
                 delete root.latestTimeForApp[appName];
             }
         });
@@ -123,6 +124,7 @@ Singleton {
     function groupsForList(list) {
         const groups = {};
         list.forEach((notif) => {
+            if (!notif) return;
             if (!groups[notif.appName]) {
                 groups[notif.appName] = {
                     appName: notif.appName,
@@ -204,7 +206,7 @@ Singleton {
         // Assign a new array instead of splicing: on a list<> property, splice()
         // shifts the following elements one by one and emits listChanged for each,
         // re-running the grouping and every model bound to the list each time.
-        const remaining = root.list.filter((notif) => !idSet.has(notif.notificationId));
+        const remaining = root.list.filter((notif) => notif && !idSet.has(notif.notificationId));
         if (remaining.length !== root.list.length) {
             root.list = remaining;
             notifFileView.setText(stringifyList(root.list));
@@ -226,13 +228,13 @@ Singleton {
     }
 
     function cancelTimeout(id) {
-        const index = root.list.findIndex((notif) => notif.notificationId === id);
+        const index = root.list.findIndex((notif) => notif?.notificationId === id);
         if (root.list[index] != null && root.list[index].timer != null)
             root.list[index].timer.stop();
     }
 
     function timeoutNotification(id) {
-        const index = root.list.findIndex((notif) => notif.notificationId === id);
+        const index = root.list.findIndex((notif) => notif?.notificationId === id);
         if (root.list[index] != null)
             root.list[index].popup = false;
         root.timeout(id);
@@ -285,7 +287,7 @@ Singleton {
         onLoaded: {
             try {
                 const fileContents = notifFileView.text()
-                root.list = JSON.parse(fileContents).map((notif) => {
+                root.list = JSON.parse(fileContents).filter(Boolean).map((notif) => {
                     return notifComponent.createObject(root, {
                         "notificationId": notif.notificationId,
                         "actions": [], // Notification actions are meaningless if they're not tracked by the server or the sender is dead
@@ -301,6 +303,7 @@ Singleton {
                 // Find largest notificationId
                 let maxId = 0
                 root.list.forEach((notif) => {
+                    if (!notif) return;
                     maxId = Math.max(maxId, notif.notificationId)
                 })
 

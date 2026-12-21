@@ -7,6 +7,7 @@
 ////@ pragma Env QT_SCALE_FACTOR=1
 import "modules/common"
 import "services"
+import "modules/island"
 import "panelFamilies"
 import QtQuick
 import QtQuick.Window
@@ -18,6 +19,11 @@ ShellRoot {
     id: root
 
     ReloadPopup {}
+
+    LazyLoader {
+        active: Config.ready && (Config.options.island.enabled || GlobalStates.sidebarRightOpen)
+        component: IslandPanel {}
+    }
 
     Process {
         id: autostartProc

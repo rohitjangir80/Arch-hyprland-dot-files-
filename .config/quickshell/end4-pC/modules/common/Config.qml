@@ -537,6 +537,15 @@ Singleton {
                 }
             }
 
+            property JsonObject island: JsonObject {
+                property bool autoHide: true
+                property bool enabled: true
+                property bool bottom: false
+                property bool reserve: true
+                property bool translucent: true
+                property bool visualizer: true
+                property string style: "prism_blade"
+            }
             property JsonObject bar: JsonObject {
                 property JsonObject autoHide: JsonObject {
                     property bool enable: false

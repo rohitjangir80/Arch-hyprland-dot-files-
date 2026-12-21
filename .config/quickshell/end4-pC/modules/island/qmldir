@@ -1,0 +1,8 @@
+singleton Theme 1.0 Theme.qml
+AudioVisualizer 1.0 AudioVisualizer.qml
+CollapsedBar 1.0 CollapsedBar.qml
+IslandBatteryIndicator 1.0 IslandBatteryIndicator.qml
+IslandMediaIndicators 1.0 IslandMediaIndicators.qml
+IslandPanel 1.0 IslandPanel.qml
+IslandShape 1.0 IslandShape.qml
+IslandAction 1.0 IslandAction.qml

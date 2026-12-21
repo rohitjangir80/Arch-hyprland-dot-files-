@@ -633,6 +633,15 @@
             "wheelScrollAmount": 100
         }
     },
+    "island": {
+        "autoHide": true,
+        "bottom": false,
+        "enabled": true,
+        "reserve": true,
+        "style": "minimal_rail",
+        "translucent": true,
+        "visualizer": true
+    },
     "language": {
         "translator": {
             "engine": "auto",

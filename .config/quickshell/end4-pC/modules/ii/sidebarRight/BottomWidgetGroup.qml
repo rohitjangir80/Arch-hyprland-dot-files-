@@ -17,8 +17,8 @@ Rectangle {
         tint: parent?.color ?? 'transparent'
     }
     radius: 18
-    color: Appearance.m3colors.darkmode ? "#a644474f" : "#bcffffff"
-    border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000"
+    color: Qt.alpha(Appearance.m3colors.m3primary, 0.085)
+    border.color: Qt.alpha(Appearance.m3colors.m3primary, 0.14)
     clip: true
     implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : 350
     property int selectedTab: Persistent.states.sidebar.bottomGroup.tab

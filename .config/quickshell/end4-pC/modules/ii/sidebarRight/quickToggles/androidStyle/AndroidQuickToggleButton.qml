@@ -89,15 +89,15 @@ GroupButton {
     horizontalPadding: padding
     verticalPadding: padding
 
-    readonly property color activeBlue: "#0a84ff"
-    colBackground: Appearance.m3colors.darkmode ? "#a644474f" : "#bcffffff"
-    colBackgroundToggled: expandedSize ? colBackground : activeBlue
-    colBackgroundToggledHover: expandedSize ? colBackgroundHover : "#3098ff"
-    colBackgroundToggledActive: expandedSize ? colBackgroundHover : "#006bd8"
+    readonly property color activeAccent: Appearance.m3colors.m3primary
+    colBackground: Qt.alpha(Appearance.m3colors.m3primary, 0.085)
+    colBackgroundToggled: expandedSize ? colBackground : activeAccent
+    colBackgroundToggledHover: expandedSize ? colBackgroundHover : Qt.lighter(activeAccent, 1.08)
+    colBackgroundToggledActive: expandedSize ? colBackgroundHover : Qt.darker(activeAccent, 1.08)
     buttonRadius: 17
     buttonRadiusPressed: 15
     property color colText: Qt.alpha(Appearance.colors.colOnLayer2, enabled ? 1 : 0.45)
-    property color colIcon: toggled ? "white" : colText
+    property color colIcon: toggled ? Appearance.m3colors.m3onPrimary : colText
 
     onClicked: {
         if (root.expandedSize && root.altAction) root.altAction();
@@ -131,7 +131,7 @@ GroupButton {
                 anchors.fill: parent
                 implicitWidth: height
                 radius: height / 2
-                color: !root.expandedSize ? "transparent" : root.toggled ? root.activeBlue : Qt.alpha(root.colText, 0.12)
+                color: !root.expandedSize ? "transparent" : root.toggled ? root.activeAccent : Qt.alpha(root.colText, 0.12)
                 Behavior on radius { animation: Appearance.animation.elementMove.numberAnimation.createObject(this) }
                 Behavior on color { animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this) }
 

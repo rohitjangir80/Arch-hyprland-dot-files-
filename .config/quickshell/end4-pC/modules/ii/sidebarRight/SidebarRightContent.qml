@@ -105,6 +105,8 @@ Item {
             if (!GlobalStates.sidebarRightOpen) {
                 root.editMode = false;
                 root.showWifiDialog = false;
+                root.showNightLightDialog = false;
+                root.showIconPickerDialog = false;
                 root.showVpnDialog = false;
                 root.showBluetoothDialog = false;
                 root.showAudioOutputDialog = false;
@@ -113,47 +115,22 @@ Item {
         }
     }
 
-    Process {
-        id: fileChooser
-        command: ["kdialog", "--getopenfilename", Quickshell.env("HOME") + "/Pictures", "image/png image/jpg image/jpeg image/webp"]
-        
-        stdout: StdioCollector {
-            id: fileChooserOutput
-        }
-        
-        onExited: (code) => {
-            if (code === 0) {
-                const path = fileChooserOutput.text.trim()
-                if (path !== "") {
-                    Config.options.sidebar.bannerImage = path
-                }
-            }
-        }
+    readonly property bool dialogOpen: showAudioOutputDialog || showAudioInputDialog ||
+        showBluetoothDialog || showWifiDialog || showNightLightDialog || showVpnDialog || showIconPickerDialog
+    readonly property real contentHeight: {
+        const keys = sectionColumn.shownKeys()
+        return keys.reduce((total, key) => total + sectionColumn.naturalHeight(key), 0)
+            + (keys.length + 1) * sidebarPadding
     }
 
     implicitHeight: sidebarRightBackground.implicitHeight
     implicitWidth: sidebarRightBackground.implicitWidth
 
-    StyledRectangularShadow {
-        target: sidebarRightBackground
-    }
-    Rectangle {
+    Item {
         id: sidebarRightBackground
-        WindowGlass {
-            anchors.fill: parent
-            glassEnabled: (parent?.color.a ?? 0) > 0
-            cardRadius: parent?.radius ?? 0
-            tint: parent?.color ?? 'transparent'
-        }
-
         anchors.fill: parent
-        implicitHeight: parent.height - Appearance.sizes.hyprlandGapsOut * 2
-        implicitWidth: sidebarWidth - Appearance.sizes.hyprlandGapsOut * 2
-        color: Appearance.m3colors.darkmode ? "#de23252b" : "#e6edf1f7"
-        border.width: 1
-        border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000" 
-        radius: 26
-
+        implicitWidth: sidebarWidth
+        implicitHeight: 800
         ReorderableColumn {
             id: sectionColumn
             anchors.fill: parent
@@ -161,8 +138,6 @@ Item {
             itemSpacing: sidebarPadding
             order: root.sectionOrder
             editMode: root.editMode && root.editTab === "layout"
-            fillKey: "notifications"
-            fillMinHeight: 120
             onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
             componentForKey: key => root.sectionComponents[key] ?? null
             isKeyActive: key => root.sectionActive(key)
@@ -170,29 +145,16 @@ Item {
     }
 
     readonly property var sectionComponents: ({
-        "banner": bannerSection,
+        "banner": systemRow,
         "quickToggles": quickTogglesSection,
-        "sliders": slidersSection,
-        "media": mediaSection,
-        "notifications": notificationsSection,
-        "bottom": bottomSection
+        "sliders": slidersSection
     })
 
     function sectionActive(key) {
-        const sidebar = Config.options.sidebar
-        switch (key) {
-        case "sliders":
-            return sidebar.quickSliders.enable && (sidebar.quickSliders.showMic || sidebar.quickSliders.showVolume || sidebar.quickSliders.showBrightness)
-        case "media":
-            return root.activePlayer !== null && sidebar.mediaPlayer
-        case "bottom":
-            return sidebar.bottomGroup
-        default:
-            return true
-        }
+        return key !== "sliders" || Config.options.sidebar.quickSliders.enable
     }
 
-    readonly property var defaultSectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom"]
+    readonly property var defaultSectionOrder: ["banner", "quickToggles", "sliders"]
     readonly property var sectionOrder: {
         const saved = Array.from(Config.options.sidebar.sectionOrder).filter(key => defaultSectionOrder.includes(key))
         const unique = saved.filter((key, i) => saved.indexOf(key) === i)
@@ -200,260 +162,7 @@ Item {
     }
 
     Component {
-        id: bannerSection
-        Loader {
-            sourceComponent: Config.options.sidebar.banner ? bannerComponent : normalComponent
-        }
-    }
-
-        Component {
-            id: bannerComponent
-            Item {
-                implicitHeight: 150
-                implicitWidth: parent?.width ?? 0
-
-                Rectangle {
-                    id: sysRect
-                    WindowGlass {
-                        anchors.fill: parent
-                        glassEnabled: (parent?.color.a ?? 0) > 0
-                        cardRadius: parent?.radius ?? 0
-                        tint: parent?.color ?? 'transparent'
-                    }
-                    border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000"
-                    readonly property real inset: 1
-                    anchors.fill: parent
-                    radius: 19
-                    color: Appearance.m3colors.darkmode ? "#a644474f" : "#bcffffff"
-
-                    Rectangle {
-                        id: wallpaperRect
-                        property bool panning: false
-                        property real dragDX: 0
-                        property real dragDY: 0
-                        readonly property real aspect: bannerImage.implicitHeight > 0 ? bannerImage.implicitWidth / bannerImage.implicitHeight : 1
-                        readonly property real coverWidth: aspect > width / height ? height * aspect : width
-                        readonly property real coverHeight: aspect > width / height ? height : width / aspect
-                        readonly property real overflowX: Math.max(0, coverWidth - width)
-                        readonly property real overflowY: Math.max(0, coverHeight - height)
-                        readonly property real focusX: overflowX > 0 ? Math.max(0, Math.min(1, Config.options.sidebar.bannerFocusX - dragDX / overflowX)) : 0.5
-                        readonly property real focusY: overflowY > 0 ? Math.max(0, Math.min(1, Config.options.sidebar.bannerFocusY - dragDY / overflowY)) : 0.5
-
-                        anchors {
-                            top: parent.top
-                            left: parent.left
-                            right: parent.right
-                            topMargin: sysRect.inset
-                            leftMargin: sysRect.inset
-                            rightMargin: sysRect.inset
-                        }
-                        height: 90
-                        radius: Math.max(0, sysRect.radius - sysRect.inset)
-                        color: "transparent"
-
-                        Item {
-                            anchors.fill: parent
-                            layer.enabled: true
-                            layer.effect: OpacityMask {
-                                maskSource: Rectangle {
-                                    width: wallpaperRect.width
-                                    height: wallpaperRect.height
-                                    radius: wallpaperRect.radius
-                                }
-                            }
-
-                            StyledImage {
-                                id: bannerImage
-                                x: -wallpaperRect.overflowX * wallpaperRect.focusX
-                                y: -wallpaperRect.overflowY * wallpaperRect.focusY
-                                width: wallpaperRect.coverWidth
-                                height: wallpaperRect.coverHeight
-                                fillMode: Image.PreserveAspectCrop
-                                source: Config.options.sidebar.bannerImage !== "" 
-                                    ? Config.options.sidebar.bannerImage 
-                                    : Config.options.background.wallpaperPath
-                                cache: false
-                                antialiasing: true
-                                sourceSize.width: wallpaperRect.width * 2
-                                sourceSize.height: wallpaperRect.height * 2
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Qt.alpha(Appearance.colors.colPrimary, 0.12) }
-                                    GradientStop { position: 0.53; color: "transparent" }
-                                    GradientStop { position: 1; color: sysRect.color }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: wallpaperRect.radius
-                            color: ColorUtils.transparentize(Appearance.colors.colPrimary, 0.8)
-                            border.width: 2
-                            border.color: Appearance.colors.colPrimary
-                            opacity: wallpaperRect.panning ? 1 : 0
-                            visible: opacity > 0
-
-                            Behavior on opacity {
-                                animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                            }
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 44
-                                height: 44
-                                radius: height / 2
-                                color: Appearance.colors.colPrimary
-
-                                MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: "open_with"
-                                    iconSize: 24
-                                    color: Appearance.colors.colOnPrimary
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            property real lastX: 0
-                            property real lastY: 0
-                            anchors.fill: parent
-                            cursorShape: wallpaperRect.panning ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            onPressed: mouse => {
-                                lastX = mouse.x
-                                lastY = mouse.y
-                            }
-                            onPressAndHold: mouse => {
-                                if (mouse.button === Qt.LeftButton) wallpaperRect.panning = true
-                            }
-                            onPositionChanged: mouse => {
-                                if (!wallpaperRect.panning) return
-                                wallpaperRect.dragDX += mouse.x - lastX
-                                wallpaperRect.dragDY += mouse.y - lastY
-                                lastX = mouse.x
-                                lastY = mouse.y
-                            }
-                            onReleased: {
-                                if (!wallpaperRect.panning) return
-                                Config.options.sidebar.bannerFocusX = wallpaperRect.focusX
-                                Config.options.sidebar.bannerFocusY = wallpaperRect.focusY
-                                wallpaperRect.dragDX = 0
-                                wallpaperRect.dragDY = 0
-                                wallpaperRect.panning = false
-                            }
-                            onCanceled: {
-                                wallpaperRect.dragDX = 0
-                                wallpaperRect.dragDY = 0
-                                wallpaperRect.panning = false
-                            }
-                            onClicked: (event) => {
-                                if (event.button === Qt.LeftButton) {
-                                    fileChooser.running = true
-                                    GlobalStates.sidebarRightOpen = false
-                                } else if (event.button === Qt.RightButton) {
-                                    Config.options.sidebar.bannerImage = ""
-                                    Config.options.sidebar.bannerFocusX = 0.5
-                                    Config.options.sidebar.bannerFocusY = 0.5
-                                }
-                            }
-                        }
-                    }
-
-                    Column {
-                        anchors {
-                            left: parent.left
-                            bottom: parent.bottom
-                            leftMargin: sysRect.inset + 8
-                            bottomMargin: 8
-                        }
-                        spacing: 1
-
-                        Rectangle {
-                            width: 56
-                            height: width
-                            radius: width / 2
-                            color: sysRect.color
-                            border.width: 2
-                            border.color: "#bfffffff"
-                            UserAvatar {
-                                anchors.centerIn: parent
-                                width: 48
-                                height: width
-                            }
-                        }
-
-                        StyledText {
-                            text: (Config.options.profile.displayName === "" ? SystemInfo.username : Config.options.profile.displayName)
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            font.weight: Font.Bold
-                            color: Appearance.colors.colOnLayer1
-                        }
-
-                        StyledText {
-                            text: Translation.tr("Up • %1").arg(DateTime.uptime)
-                            font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnLayer1
-                            opacity: 0.8
-                        }
-                    }
-
-                    ButtonGroup {
-                        anchors {
-                            right: parent.right
-                            bottom: parent.bottom
-                            margins: 4
-                        }
-                        color: "transparent"
-                        padding: 4
-
-                        QuickToggleButton {
-                            toggled: root.editMode
-                                        buttonIcon: "edit"
-                            onClicked: root.editMode = !root.editMode
-                            StyledToolTip {
-                                text: Translation.tr("Edit sidebar")
-                            }
-                        }
-                        QuickToggleButton {
-                            toggled: false
-                            buttonIcon: "restart_alt"
-                            onClicked: {
-                                Quickshell.execDetached(["hyprctl", "reload"])
-                                Quickshell.reload(true);
-                            }
-                            StyledToolTip {
-                                text: Translation.tr("Reload Hyprland & Quickshell")
-                            }
-                        }
-                        QuickToggleButton {
-                            toggled: GlobalStates.settingsOpen
-                            buttonIcon: "settings"
-                            onClicked: {
-                                GlobalStates.sidebarRightOpen = false;
-                                GlobalStates.settingsOpen = !GlobalStates.settingsOpen
-                            }
-                            StyledToolTip {
-                                text: Translation.tr("Settings")
-                            }
-                        }
-                        QuickToggleButton {
-                            toggled: false
-                            buttonIcon: "mode_off_on"
-                            onClicked: GlobalStates.sessionOpen = true
-                            StyledToolTip {
-                                text: Translation.tr("Session")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-    Component {
-        id: normalComponent
+        id: systemRow
         SystemButtonRow {}
     }
 
@@ -520,38 +229,6 @@ Item {
         Loader {
             active: root.sectionActive("sliders")
             sourceComponent: QuickSliders {}
-        }
-    }
-
-    Component {
-        id: mediaSection
-        Loader {
-            active: root.sectionActive("media") && GlobalStates.sidebarRightOpen
-            sourceComponent: Item {
-                implicitHeight: 160 - Appearance.sizes.elevationMargin * 2
-
-                Player {
-                    anchors.fill: parent
-                    anchors.margins: -Appearance.sizes.elevationMargin
-                    player: root.activePlayer
-                    allowLyrics: false
-                    visualizerPoints: GlobalStates.visualizerPoints
-                    radius: Appearance.rounding.normal
-                }
-            }
-        }
-    }
-
-    Component {
-        id: notificationsSection
-        CenterWidgetGroup {}
-    }
-
-    Component {
-        id: bottomSection
-        Loader {
-            active: root.sectionActive("bottom")
-            sourceComponent: BottomWidgetGroup {}
         }
     }
 
@@ -731,7 +408,7 @@ Item {
                 buttonIcon: "edit"
                 onClicked: root.editMode = !root.editMode
                 StyledToolTip {
-                    text: Translation.tr("Edit sidebar")
+                    text: Translation.tr("Edit controls")
                 }
             }
             QuickToggleButton {

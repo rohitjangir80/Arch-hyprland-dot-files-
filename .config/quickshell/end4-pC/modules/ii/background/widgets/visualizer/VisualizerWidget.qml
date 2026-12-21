@@ -14,6 +14,7 @@ AbstractBackgroundWidget {
 
     configEntryName: "visualizer"
 
+    // Rebuild Mirror with qsb after editing shaders/prism-peaks.frag.
     // "bars" is the original Rectangle visualizer, the others are shaders/<style>.frag.qsb
     readonly property string style: configEntry.style ?? "bars"
     readonly property bool shaderStyle: ["aurora", "ring", "dots", "mirror"].includes(style)
@@ -130,7 +131,7 @@ AbstractBackgroundWidget {
 
             VisualizerShader {
                 anchors.fill: parent
-                style: root.style
+                style: root.style === "mirror" ? "prism-peaks" : root.style
                 engine: levelEngine
                 color1: root.visualizerColors[0]
                 color2: root.visualizerColors[1]

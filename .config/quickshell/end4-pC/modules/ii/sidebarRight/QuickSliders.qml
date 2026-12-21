@@ -23,8 +23,8 @@ Rectangle {
     implicitWidth: contentItem.implicitWidth + root.horizontalPadding * 2
     implicitHeight: contentItem.implicitHeight + root.verticalPadding * 2
     radius: 18
-    color: Appearance.m3colors.darkmode ? "#a644474f" : "#bcffffff"
-    border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000"
+    color: Qt.alpha(Appearance.m3colors.m3primary, 0.085)
+    border.color: Qt.alpha(Appearance.m3colors.m3primary, 0.14)
     property real verticalPadding: 8
     property real horizontalPadding: 16
 
@@ -85,7 +85,7 @@ Rectangle {
         Loader {
             anchors { left: parent.left; right: parent.right }
             visible: active
-            active: Config.options.sidebar.quickSliders.showMic
+            active: true
             sourceComponent: QuickSlider {
                 materialSymbol: "mic"
                 value: Audio.source?.audio?.volume ?? 0
@@ -118,14 +118,14 @@ Rectangle {
                 height: parent.height
                 width: height + (parent.width - height) * quickSlider.position
                 radius: height / 2
-                color: "#f6f7fb"
+                color: Appearance.m3colors.m3primary
             }
             MaterialSymbol {
                 anchors.left: parent.left
                 anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 iconSize: 17
-                color: "#565960"
+                color: Appearance.m3colors.m3onPrimary
                 text: quickSlider.secondaryMaterialSymbol && quickSlider.value < 0.3 ? quickSlider.secondaryMaterialSymbol : quickSlider.materialSymbol
             }
         }
