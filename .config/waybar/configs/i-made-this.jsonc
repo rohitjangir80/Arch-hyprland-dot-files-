@@ -1,0 +1,38 @@
+{
+"include": [
+    "$HOME/.config/waybar/Modules",
+    //"$HOME/.config/waybar/ModulesWorkspaces",
+    "$HOME/.config/waybar/ModulesCustom",
+    "$HOME/.config/waybar/ModulesGroups",
+    "$HOME/.config/waybar/UserModules"
+  ],
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["pulseaudio", "network", "bluetooth","power-profile-daemon", "battery", "tray"],
+
+
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "󰈀",
+    "tooltip-format": "{essid}"
+  },
+
+  "bluetooth": {
+    "format": ""
+  },
+
+  "battery": {
+    "format": "{capacity}%"
+  },
+
+  "pulseaudio": {
+    "format": "󰕾"
+  },
+
+  "tray": {
+    "spacing": 8
+  }
+}

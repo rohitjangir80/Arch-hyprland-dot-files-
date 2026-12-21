@@ -1,0 +1,30 @@
+* {
+  border: none;
+  border-radius: 14px;
+  font-family: JetBrainsMono Nerd Font;
+  font-size: 14px;
+}
+
+window#waybar {
+  background: transparent;
+}
+
+#workspaces,
+#clock,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery,
+#tray {
+  padding: 0 12px;
+  margin: 6px 4px;
+  background: rgba(30,30,30,0.75);
+}
+
+#workspaces button {
+  padding: 0 8px;
+}
+
+#workspaces button.active {
+  min-width: 24px;
+}

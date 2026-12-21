@@ -1,0 +1,227 @@
+{
+    "layout": {
+        "mode": "freeform",
+        "alignment": "center",
+        "vertical_offset": 0,
+        "module_spacing": 20,
+        "corner_power_buttons": false,
+        "corner_session_badge": false
+    },
+    "positions": {
+        "clock": {
+            "x": 0.5,
+            "y": 0.11118729488982654,
+            "preset": "custom",
+            "scale": 1.6
+        },
+        "quote": {
+            "x": 0.5,
+            "y": 0.18878393583042974,
+            "preset": "custom",
+            "scale": 1
+        },
+        "avatar": {
+            "x": 0.5,
+            "y": 0.45,
+            "preset": "custom",
+            "scale": 1
+        },
+        "weather": {
+            "x": 0.5,
+            "y": 0.24628691983122364,
+            "preset": "custom",
+            "scale": 1.3
+        },
+        "media_player": {
+            "x": 0.25,
+            "y": 0.88,
+            "preset": "custom",
+            "scale": 1
+        },
+        "system_stats": {
+            "x": 0.9124472573839663,
+            "y": 0.95,
+            "preset": "custom",
+            "scale": 1
+        },
+        "user_avatar": {
+            "x": 0.5,
+            "y": 0.5,
+            "scale": 1.4,
+            "preset": "custom"
+        },
+        "username": {
+            "x": 0.5,
+            "y": 0.6439425105485233,
+            "scale": 1.4,
+            "preset": "custom"
+        },
+        "session_lock": {
+            "x": 0.88,
+            "y": 0.85,
+            "scale": 1,
+            "preset": "custom"
+        },
+        "input_field": {
+            "x": 0.5,
+            "y": 0.7140939990623535,
+            "scale": 1,
+            "preset": "custom"
+        },
+        "audio_visualizer": {
+            "x": 0.1294798259493671,
+            "y": 0.9484282700421941,
+            "scale": 1.85,
+            "preset": "custom"
+        }
+    },
+    "clock": {
+        "enabled": true,
+        "format_24h": false,
+        "show_am_pm": true,
+        "size": 96,
+        "weight": "Bold",
+        "preset": "editorial_split",
+        "hours_font_family": "Outfit",
+        "hours_weight": "Black",
+        "hours_color_mode": "foreground",
+        "hours_letter_spacing": -1.5,
+        "minutes_font_family": "Outfit",
+        "minutes_weight": "Light",
+        "minutes_color_mode": "accent",
+        "minutes_letter_spacing": 0.5,
+        "minutes_size_ratio": 1.0,
+        "separator_glyph": ":",
+        "separator_size_ratio": 0.85,
+        "separator_color_mode": "accent",
+        "separator_blinking": false,
+        "show_line": true,
+        "line_orientation": "vertical",
+        "line_thickness": 2,
+        "line_length": 64,
+        "line_radius": 1,
+        "line_style": "gradient",
+        "line_color_mode": "accent",
+        "show_circle": false,
+        "circle_position": "left",
+        "circle_size": 8,
+        "circle_style": "solid",
+        "circle_color_mode": "accent",
+        "am_pm_style": "text",
+        "am_pm_font_family": "JetBrainsMono Nerd Font",
+        "am_pm_weight": "Bold",
+        "am_pm_size": 12,
+        "am_pm_color_mode": "accent",
+        "surface_radius": 20,
+        "surface_opacity": 0.55,
+        "surface_border_width": 1,
+        "surface_specular": true
+    },
+    "date": {
+        "enabled": true,
+        "format": "split_lines",
+        "font_family": "Outfit",
+        "weight": "Bold",
+        "size": 13,
+        "letter_spacing": 2.2,
+        "uppercase": true,
+        "color_mode": "foreground"
+    },
+    "avatar": {
+        "enabled": true,
+        "size": 140,
+        "breathing_enabled": true,
+        "orbit_satellites_enabled": true,
+        "glow_enabled": true,
+        "show_username": true,
+        "show_status": true,
+        "custom_path": "/home/jangir/.hyprconf/hypr/.cache/.face"
+    },
+    "modules": {
+        "media_player": false,
+        "custom_quote": false,
+        "quote_text": "So, Welcome Back",
+        "system_stats": true,
+        "weather_widget": true,
+        "weather_city": "S\u012bkar,rajasthan",
+        "weather_country": "India",
+        "user_avatar": true,
+        "username": true,
+        "session_lock": false,
+        "input_field": true,
+        "audio_visualizer": true
+    },
+    "stats": {
+        "show_uptime": true,
+        "show_ram": true,
+        "show_cpu": true,
+        "show_disk": true,
+        "show_battery": false,
+        "unit_format": "gb",
+        "separator": "\u2022"
+    },
+    "backdrop": {
+        "blur": 0,
+        "vignette": 0,
+        "dimming": 0
+    },
+    "username_style": {
+        "font_family": "Outfit",
+        "weight": "DemiBold",
+        "size": 18,
+        "letter_spacing": 1.0,
+        "uppercase": false,
+        "color_mode": "foreground"
+    },
+    "input_field_style": {
+        "width": 300,
+        "height": 46,
+        "radius": 23,
+        "glass_opacity": 0.65,
+        "show_icon": true,
+        "border_accent": true
+    },
+    "weather_style": {
+        "layout": "pill",
+        "font_family": "Outfit",
+        "temp_size": 22,
+        "show_city": true,
+        "unit": "c"
+    },
+    "visualizer_style": {
+        "bar_count": 14,
+        "bar_width": 4,
+        "bar_spacing": 4,
+        "bar_radius": 2,
+        "height_scale": 1.0,
+        "symmetrical": true,
+        "color_mode": "accent"
+    },
+    "system_stats_style": {
+        "display_mode": "graphs",
+        "graph_thickness": 2
+    },
+    "quote_style": {
+        "font_family": "Outfit",
+        "italic": true,
+        "size": 14,
+        "show_decorations": true
+    },
+    "session_lock_style": {
+        "badge_style": "pill",
+        "show_icon": true,
+        "text": "Session Locked"
+    },
+    "widget_backgrounds": {
+        "clock": false,
+        "quote": true,
+        "user_avatar": true,
+        "username": false,
+        "session_lock": true,
+        "input_field": true,
+        "audio_visualizer": false,
+        "weather": false,
+        "media_player": true,
+        "system_stats": false
+    }
+}

@@ -1,0 +1,151 @@
+{
+  "position": "top",
+  "auto_hide": true,
+  "style": "minimal_rail",
+  "matrix_stream": true,
+  "pages": {
+    "weather_enabled": false,
+    "status_enabled": false,
+    "swap_sides": true
+  },
+  "collapsed_pills": {
+    "workspaces": true,
+    "clock": true,
+    "battery": true,
+    "volume": false,
+    "notifications": false
+  },
+  "visualizer": {
+    "enabled": true,
+    "bar_count": 16,
+    "style": "wave",
+    "move_to_bottom_on_hover": true
+  },
+  "control_center": {
+    "sections": [
+      {
+        "id": "header",
+        "name": "Header Bar",
+        "desc": "Live clock, current date, RAM load & settings",
+        "enabled": false
+      },
+      {
+        "id": "profile",
+        "name": "User Profile Card",
+        "desc": "Avatar, host, uptime, system modes & power actions",
+        "enabled": true
+      },
+      {
+        "id": "palette",
+        "name": "Color Palette / Theme Strip",
+        "desc": "Wallpaper extracted swatches & harmony variant pills",
+        "enabled": false
+      },
+      {
+        "id": "quick_controls",
+        "name": "Quick Controls Grid",
+        "desc": "4-column matrix hosting quick toggles & volume/brightness sliders",
+        "enabled": true
+      },
+      {
+        "id": "notifications",
+        "name": "Notifications & Weather Panel",
+        "desc": "Notification deck, weather pill & active media indicators",
+        "enabled": false
+      },
+      {
+        "id": "footer",
+        "name": "Footer Bar",
+        "desc": "Weather button, carousel navigation dots, and system status switch",
+        "enabled": false
+      }
+    ],
+    "grid": {
+      "columns": 4,
+      "items": [
+        {
+          "id": "network",
+          "type": "toggle",
+          "name": "Network",
+          "x": 0,
+          "y": 0,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "bluetooth",
+          "type": "toggle",
+          "name": "Bluetooth",
+          "x": 1,
+          "y": 0,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "caffeine",
+          "type": "toggle",
+          "name": "Caffeine",
+          "x": 0,
+          "y": 1,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "nightlight",
+          "type": "toggle",
+          "name": "Night Light",
+          "x": 1,
+          "y": 1,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "dnd",
+          "type": "toggle",
+          "name": "DND",
+          "x": 0,
+          "y": 2,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "performance",
+          "type": "toggle",
+          "name": "Performance",
+          "x": 1,
+          "y": 2,
+          "colSpan": 1,
+          "rowSpan": 1,
+          "enabled": true
+        },
+        {
+          "id": "brightness",
+          "type": "slider",
+          "name": "Brightness",
+          "x": 2,
+          "y": 0,
+          "colSpan": 1,
+          "rowSpan": 3,
+          "orientation": "vertical",
+          "enabled": true
+        },
+        {
+          "id": "volume",
+          "type": "slider",
+          "name": "Volume",
+          "x": 3,
+          "y": 0,
+          "colSpan": 1,
+          "rowSpan": 3,
+          "orientation": "vertical",
+          "enabled": true
+        }
+      ]
+    }
+  }
+}

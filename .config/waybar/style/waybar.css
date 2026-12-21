@@ -1,0 +1,88 @@
+/* Universal Styles */
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "SF Pro Display", "Inter", "JetBrainsMono Nerd Font", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(255, 255, 255, 0.15); /* Frosted Glass Effect */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  transition-property: background-color;
+  transition-duration: 0.5s;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Left Modules */
+#custom-apple {
+  font-size: 16px;
+  padding-left: 15px;
+  padding-right: 10px;
+  color: #ffffff;
+}
+
+#workspaces {
+  background: rgba(255, 255, 255, 0.1);
+  margin: 4px 4px;
+  padding: 0px 5px;
+  border-radius: 12px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+#window {
+  font-weight: 500;
+  padding-left: 10px;
+}
+
+/* Center Module (Clock) */
+#clock {
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 4px 0px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+
+/* Right Modules */
+#network,
+#bluetooth,
+#pulseaudio,
+#battery {
+  background: rgba(255, 255, 255, 0.1);
+  margin: 4px 3px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+
+#custom-power {
+  color: #ff5f56; /* Mac Close button red */
+  font-size: 14px;
+  padding-left: 10px;
+  padding-right: 15px;
+  margin-left: 5px;
+}
+
+/* Hover Effects */
+#workspaces button:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#battery:hover,
+#custom-apple:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transition: all 0.3s ease;
+}

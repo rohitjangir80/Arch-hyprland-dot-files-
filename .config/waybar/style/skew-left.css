@@ -1,0 +1,60 @@
+
+/* Import Pywal's generated color palette variables */
+@import "../../.cache/wal/colors-waybar.css";
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+window#waybar {
+    background-color: rgba(15, 15, 21, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* The Color Shifting Wave Animation */
+@keyframes shifting-gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Base style for modules using dynamic wallpaper colors */
+#workspaces button.active,
+#clock,
+#cpu,
+#memory,
+#battery,
+#pulseaudio {
+    color: @foreground;
+    padding: 0px 15px;
+    margin: 4px;
+    border-radius: 6px;
+    
+    /* Using Pywal colors: color1 (accent), color2 (mid), color4 (alternate) */
+    background: linear-gradient(45deg, @color1, @color2, @color4, @color1);
+    background-size: 300% 300%;
+    
+    /* Apply continuous loop */
+    animation: shifting-gradient 12s ease infinite;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+#workspaces {
+    background: rgba(0, 0, 0, 0.3);
+    margin: 4px;
+    border-radius: 6px;
+}
+
+#workspaces button { color: @color7; padding: 0 6px; }
+#workspaces button.active { margin: 0; }
+
+#tray {
+    background: rgba(0, 0, 0, 0.4);
+    margin: 4px;
+    padding: 0 10px;
+    border-radius: 6px;
+}

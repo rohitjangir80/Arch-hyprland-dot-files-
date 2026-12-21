@@ -1,0 +1,29 @@
+add_newline = true
+format = "[╭─](bright-black) $directory$git_branch$python$cmd_duration$line_break[╰─](bright-black)$character"
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "bold cyan"
+home_symbol = "  ~"
+truncation_length = 4
+truncation_symbol = "…/"
+
+[git_branch]
+format = "[ $branch]($style) "
+style = "bold green"
+
+[python]
+format = "[$virtualenv]($style) "
+style = "magenta"
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+[cmd_duration]
+min_time = 1500
+format = "[◷ $duration]($style)"
+style = "bright-black"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

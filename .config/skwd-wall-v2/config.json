@@ -1,0 +1,132 @@
+{
+  "components": {
+    "wallpaperSelector": {
+      "activePreset": {
+        "hand": "Style 1",
+        "hex": "Style 1",
+        "sandy": ""
+      },
+      "displayMode": "hand",
+      "enabled": true,
+      "hexCurve": "s",
+      "hexShape": "hexagon",
+      "presets": {
+        "hand": [
+          {
+            "name": "Style 1",
+            "params": {
+              "handArch": 20.0,
+              "handBackdrop": true,
+              "handBackdropBlur": 100.0,
+              "handBob": false,
+              "handCardHeight": 432.0,
+              "handCardWidth": 168.0,
+              "handCornerRadius": 0.0,
+              "handCount": 5,
+              "handCut": "straight",
+              "handCutVariance": "none",
+              "handFanAngle": 12.0,
+              "handFanRoll": 8.5,
+              "handGhosts": true,
+              "handMove": "cycle",
+              "handMoveCascade": true,
+              "handMoveCorkscrew": true,
+              "handMoveRibbon": true,
+              "handMoveShuffle": true,
+              "handMoveSpiral": true,
+              "handPerspective": 1700.0,
+              "handRibbonAxis": "rows",
+              "handRibbons": 6,
+              "handSkew": 0.0,
+              "handSpeed": 100.0,
+              "handSpread": 126.0,
+              "handStageX": 0.0,
+              "handStageY": 0.0,
+              "handTilt": 100.0
+            }
+          }
+        ],
+        "hex": [
+          {
+            "name": "Style 1",
+            "params": {
+              "hexArc": true,
+              "hexArcIntensity": 1.2000000476837158,
+              "hexAspect": 100.0,
+              "hexCols": 7,
+              "hexCurve": "s",
+              "hexCurveFrequency": 1.0,
+              "hexGapX": 6.0,
+              "hexGapY": 6.0,
+              "hexLens": 0.0,
+              "hexLensRadius": 620.0,
+              "hexOrbit": 0.0,
+              "hexOrbitRadius": 620.0,
+              "hexRadius": 140.0,
+              "hexRows": 3,
+              "hexScatter": 0.0,
+              "hexScrollStep": 1,
+              "hexShape": "hexagon",
+              "hexStageDepthAngle": 0.0,
+              "hexStagePerspective": 0.0,
+              "hexStageRotation": 0.0,
+              "hexStageScale": 100.0,
+              "hexStageShearX": 0.0,
+              "hexStageShearY": 0.0,
+              "hexStageX": 0.0,
+              "hexStageY": 0.0,
+              "hexStagger": 50.0,
+              "hexTwist": 0.0
+            }
+          }
+        ],
+        "sandy": [
+          {
+            "name": "Style 1",
+            "params": {
+              "sandyArc": 100.0,
+              "sandyBlend": 700.0,
+              "sandyCenter": 440.0,
+              "sandyDuration": 1250.0,
+              "sandyEdgeSpeed": 100.0,
+              "sandyFan": 100.0,
+              "sandyFront": 100.0,
+              "sandyGrain": 3.0,
+              "sandyLod": 2.0,
+              "sandyLodAuto": true,
+              "sandyOrbit": 100.0,
+              "sandyOutgoingLive": true,
+              "sandyResScale": 100.0,
+              "sandyRingBlend": 100.0,
+              "sandyRingHold": 200.0,
+              "sandyRingSize": 100.0,
+              "sandyRingSoft": 100.0,
+              "sandyRingSpin": 100.0,
+              "sandyRingWave": 100.0,
+              "sandySkew": 12.0,
+              "sandySliceHeight": 180.0,
+              "sandySliceWidth": 96.0,
+              "sandySpacing": 26.0,
+              "sandyStageX": 0.0,
+              "sandyStageY": 0.0,
+              "sandyStrands": 22.0,
+              "sandySwapLoop": false,
+              "sandySwapStyle": "vortex",
+              "sandyTurbulence": 100.0,
+              "sandyTwist": 100.0,
+              "sandyWaist": 100.0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "wallpaper": "~/Pictures/wallpapers"
+  },
+  "theme": {
+    "authority": "skwd",
+    "engine": "skwd-wallust",
+    "policy": "wallpaper"
+  }
+}

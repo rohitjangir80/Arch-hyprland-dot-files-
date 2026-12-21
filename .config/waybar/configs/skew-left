@@ -1,0 +1,66 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 5,
+
+    "modules-left": ["hyprland/workspaces","custom/asus-profile", "tray"],
+    "modules-center": ["custom/music", "clock"],
+    "modules-right": ["cpu", "memory", "battery", "pulseaudio"],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "active-only": false,
+        "format": "{icon}",
+        "format-icons": {
+            "active": "",
+            "default": ""
+        }
+    },
+
+    "clock": {
+        "format": "  {:%H:%M  󰃭  %a, %b %d}"
+    },
+
+    "cpu": {
+        "format": "  {usage}%"
+    },
+
+    "memory": {
+        "format": "  {}%"
+    },
+
+    "battery": {
+        "format": "{icon}  {capacity}%",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-icons": {
+            "default": ["", "", ""]
+        }
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    },
+
+    "custom/music": {
+        "format": "󰎆 {}",
+        "escape": true,
+        "interval": 2,
+        "exec": "playerctl -p mpv metadata --format '{{title}}' 2>/dev/null",
+        "on-click": "playerctl -p mpv previous",
+        "on-click-right": "playerctl -p mpv next",
+        "on-click-middle": "playerctl -p mpv play-pause",
+        "max-length": 30
+    }
+}
+"custom/asus-profile": {
+    "exec": "asusctl profile -p",
+    "interval": 2,
+    "format": "󰓅 {}"
+}

@@ -1,0 +1,6 @@
+[
+    {
+        "key": "ctrl+alt+f9",
+        "command": "workbench.view.extension.cphNgContainer"
+    }
+]

@@ -1,0 +1,37 @@
+{
+  "include": [
+    "$HOME/.config/waybar/Modules",
+    //"$HOME/.config/waybar/ModulesWorkspaces",
+    "$HOME/.config/waybar/ModulesCustom",
+    "$HOME/.config/waybar/ModulesGroups",
+    "$HOME/.config/waybar/UserModules"
+  ],
+
+  "layer": "top",
+  "exclusive": true,
+  "passthrough": false,
+  "position": "bottom",
+  "spacing": 4,
+  "fixed-center": true,
+  "ipc": true,
+
+ // "margin-top": 0,
+  //"margin-bottom": 0,
+  //"margin-left": 0,
+  //"margin-right": 0,
+
+  "modules-left": [
+    "hyprland/workspaces",
+	"group/notify"
+  ],
+
+  "modules-center": [
+    "clock#3"
+  ],
+
+  "modules-right": [
+    "power-profiles-daemon",
+    "battery",
+    "tray"
+  ]
+}

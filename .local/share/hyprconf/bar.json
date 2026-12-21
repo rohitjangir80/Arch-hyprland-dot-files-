@@ -1,0 +1,48 @@
+{
+  "top_panel": "island",
+  "height": 36,
+  "margin_top": 6,
+  "margin_left": 10,
+  "margin_right": 10,
+  "padding": 8,
+  "widget_spacing": 6,
+  "capsule_radius": 12,
+  "capsule_padding": 6,
+  "capsule_style": "islands",
+  "trail_style": "matrix",
+  "screen_frame": false,
+  "frame_thickness": 8,
+  "frame_corner_radius": 14,
+  "opacity": 0.95,
+  "hide_pkg_empty": false,
+  "start": [
+    "workspaces",
+    "tray",
+    "weather"
+  ],
+  "center": [
+    "power_profile",
+    "media",
+    "clock",
+    "notification"
+  ],
+  "end": [
+    "pkg_update",
+    "quick_toggles",
+    "system_info",
+    "volume",
+    "power"
+  ],
+  "widget_settings": {
+    "system_info": {
+      "show_disk": true
+    },
+    "visualizer": {
+      "alignment": "bottom",
+      "bars": 15,
+      "bar_width": 3,
+      "spacing": 2.5,
+      "hide_when_idle": false
+    }
+  }
+}
