@@ -1,0 +1,32 @@
+[CompactMode]
+IconSize=32
+
+[DetailsMode]
+IconSize=24
+PreviewSize=48
+
+[General]
+GlobalViewProps=false
+RememberOpenedTabs=false
+ShowFullPath=true
+ShowStatusBar=Small
+Version=202
+
+[IconsMode]
+IconSize=80
+MaximumTextLines=2
+PreviewSize=96
+TextWidthIndex=2
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PreviewSettings]
+Plugins=ffmpegthumbnailer,appimagethumbnail,audiothumbnail,avif,blenderthumbnail,comicbookthumbnail,imagethumbnail,jpegthumbnail,svgthumbnail,ffmpegthumbs,directorythumbnail
+
+[UiSettings]
+ColorScheme=TidalGlass
