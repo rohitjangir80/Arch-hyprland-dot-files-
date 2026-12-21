@@ -29,4 +29,4 @@ MenuBar=Disabled
 Plugins=ffmpegthumbnailer,appimagethumbnail,audiothumbnail,avif,blenderthumbnail,comicbookthumbnail,imagethumbnail,jpegthumbnail,svgthumbnail,ffmpegthumbs,directorythumbnail
 
 [UiSettings]
-ColorScheme=TidalGlass
+ColorScheme=MoonlitIris
