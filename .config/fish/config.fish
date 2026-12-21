@@ -12,20 +12,31 @@ if status is-interactive
     end
     
     # Colors
-    if isatty stdout; and test -f ~/.local/state/quickshell/user/generated/terminal/sequences.txt
+    if isatty stdout; and not set -q KITTY_WINDOW_ID; and test -f ~/.local/state/quickshell/user/generated/terminal/sequences.txt
         cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
     end
 
-    set -g fish_color_command brblue --bold
+    set -g fish_color_command cyan --bold
     set -g fish_color_param normal
     set -g fish_color_quote green
     set -g fish_color_operator magenta
     set -g fish_color_error brred
     set -g fish_color_autosuggestion brblack --dim
+    set -g fish_color_comment brblack --italics
+    set -g fish_color_redirection blue --bold
+    set -g fish_color_end magenta
+    set -g fish_color_escape yellow
+    set -g fish_color_selection --background=blue black
+    set -g fish_pager_color_prefix cyan --bold
+    set -g fish_pager_color_description brblack
+    set -g fish_pager_color_selected_background --background=blue
+    set -g fish_pager_color_selected_completion black --bold
     set -g fish_color_cwd cyan
     alias neofetch fastfetch
     if isatty stdout; and not set -q fish_private_mode
-        if test "$COLUMNS" -lt 62
+        if test "$LINES" -lt 13; or test "$COLUMNS" -lt 38
+            fastfetch --logo none --structure title:os:shell
+        else if test "$COLUMNS" -lt 64; or not set -q KITTY_WINDOW_ID
             fastfetch --logo none
         else
             fastfetch

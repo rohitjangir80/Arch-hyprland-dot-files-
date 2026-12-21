@@ -628,7 +628,7 @@ AbstractBackgroundWidget {
                                 duration: 16000
                                 loops: Animation.Infinite
                                 running: discArt.status === Image.Ready && discArt.visible
-                                paused: !(root.currentPlayer?.isPlaying ?? false)
+                                paused: running && !(root.currentPlayer?.isPlaying ?? false)
                             }
                         }
                         Rectangle {

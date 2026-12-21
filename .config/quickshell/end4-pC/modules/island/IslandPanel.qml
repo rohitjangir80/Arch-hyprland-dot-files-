@@ -19,18 +19,44 @@ PanelWindow {
         ["volume", "brightness"].includes(GlobalStates.osdIndicatorType)
     readonly property bool revealed: expanded || !prefs.autoHide || pointer.hovered || linger.running || showingOsd
     readonly property var player: MprisController.activePlayer
-    readonly property bool planner: GlobalStates.islandPage === "planner"
-    readonly property bool inbox: GlobalStates.viewingNotifications
+    // Keep the outgoing tab until the close transition finishes.
+    property string renderedPage: "controls"
+    Binding on renderedPage {
+        when: panel.expanded || panel.expansion === 0
+        value: GlobalStates.islandPage
+        restoreMode: Binding.RestoreNone
+    }
+    readonly property bool planner: renderedPage === "planner"
+    readonly property bool screenTime: renderedPage === "screentime"
+    readonly property bool inbox: renderedPage === "notifications"
+    property real expansion: expanded ? 1 : 0
+    property real reveal: revealed ? 1 : 0
+    Behavior on expansion {
+        NumberAnimation { duration: panel.expanded ? 170 : 135; easing.type: Easing.OutCubic }
+    }
+    Behavior on reveal {
+        NumberAnimation { duration: panel.revealed ? 115 : 100; easing.type: Easing.OutQuad }
+    }
     readonly property int headerHeight: showingOsd ? 48 : 10
     readonly property int controlsHeight: Math.max(controls.dialogOpen ? 600 : 0,
         Math.ceil(controls.contentHeight) + (controls.editMode ? 94 : 0))
     readonly property int inboxHeight: Math.min(460, 184 + Notifications.appNameList.length * 90)
     readonly property int bodyHeight: Math.min(height, headerHeight + 52 +
-        (planner ? (player ? 520 : 364) : inbox ? inboxHeight : controlsHeight))
+        (planner ? (player ? 520 : 364) : inbox ? inboxHeight : screenTime ? 450 : controlsHeight))
+    property real pageHeight: bodyHeight
+    Behavior on pageHeight {
+        enabled: panel.expanded && panel.expansion === 1
+        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+    }
     IpcHandler {
         target: "island"
         function planner(): void { GlobalStates.openIsland("planner") }
         function controls(): void { GlobalStates.openIsland("controls") }
+        function screentime(): void { GlobalStates.openIsland("screentime") }
+        function toggleScreenTime(): void {
+            if (panel.expanded && panel.screenTime) panel.closeControls()
+            else GlobalStates.openIsland("screentime")
+        }
         function notifications(): void { GlobalStates.openIsland("notifications") }
         function close(): void { panel.closeControls() }
     }
@@ -54,7 +80,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: panel.prefs.bottom ? panel.height - height : 0
         width: panel.expanded ? panel.openWidth : panel.compactWidth
-        height: panel.expanded ? surface.height : panel.revealed ? 44 : 4
+        height: panel.expanded ? panel.bodyHeight : panel.revealed ? 44 : 4
         HoverHandler {
             id: pointer
             blocking: false
@@ -64,7 +90,7 @@ PanelWindow {
             }
         }
     }
-    Timer { id: linger; interval: 420 }
+    Timer { id: linger; interval: 150 }
     onPlannerChanged: if (planner && plannerGroup.collapsed) plannerGroup.setCollapsed(false)
     function closeControls() { GlobalStates.sidebarRightOpen = false }
     function showSettings() {
@@ -74,6 +100,7 @@ PanelWindow {
     }
     onExpandedChanged: {
         if (expanded) {
+            linger.stop()
             GlobalFocusGrab.addDismissable(panel)
             surface.forceActiveFocus()
         } else {
@@ -89,23 +116,46 @@ PanelWindow {
         function onRequestBluetoothDialog() { GlobalStates.islandPage = "controls" }
     }
     Component.onDestruction: GlobalFocusGrab.removeDismissable(panel)
+    // Draw outside the clipped card without extending its input region.
+    ShaderEffect {
+        id: orbit
+        anchors.fill: surface
+        anchors.margins: -18
+        z: 1
+        enabled: false
+        visible: panel.prefs.orbitGlow && panel.reveal > 0
+        opacity: surface.opacity
+        readonly property vector2d extent: Qt.vector2d(width, height)
+        readonly property real corner: Math.min(surface.radius, surface.height / 2)
+        readonly property color tint: Theme.primary
+        readonly property color accent: Theme.palette.m3tertiary
+        property real phase: 0
+        fragmentShader: Qt.resolvedUrl("orbit.frag.qsb")
+        UniformAnimator {
+            target: orbit
+            uniform: "phase"
+            from: 0
+            to: 1
+            duration: 9400
+            loops: Animation.Infinite
+            running: orbit.visible
+        }
+    }
     Rectangle {
         id: surface
         anchors.horizontalCenter: parent.horizontalCenter
-        y: panel.prefs.bottom ? panel.height - height : 0
-        width: panel.expanded ? panel.openWidth : panel.compactWidth
-        height: panel.expanded ? panel.bodyHeight
-                               : panel.revealed ? 44 : 4
-        opacity: panel.revealed ? 1 : 0
+        // Move a fixed-height rail at the edge. Only the panel morph changes its bounds.
+        y: panel.prefs.bottom ? panel.height - height + offset : -offset
+        readonly property real offset: (1 - panel.reveal) * 38
+        width: panel.compactWidth + (panel.openWidth - panel.compactWidth) * panel.expansion
+        height: 44 + (panel.pageHeight - 44) * panel.expansion
+        opacity: panel.reveal
         visible: opacity > 0
         clip: true
-        radius: panel.expanded ? 28 : 20
-        color: Theme.alpha(Theme.background, panel.prefs.translucent ? (panel.expanded ? 0.97 : 0.92) : 1)
+        radius: 20 + 8 * panel.expansion
+        color: Theme.alpha(Theme.background, panel.prefs.translucent ? 0.92 + 0.05 * panel.expansion : 1)
         border.width: 1
         border.color: Theme.alpha(Theme.primary, 0.42)
-        Behavior on opacity { NumberAnimation { duration: 75 } }
-        Behavior on height { NumberAnimation { duration: panel.expanded ? 145 : 90; easing.type: Easing.OutCubic } }
-        Behavior on width { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
         Keys.onEscapePressed: panel.closeControls()
         Rectangle {
             anchors.fill: parent
@@ -131,7 +181,9 @@ PanelWindow {
         CollapsedBar {
             id: bar
             width: panel.expanded ? panel.openWidth - 24 : requiredWidth
-            visible: !panel.expanded || panel.showingOsd
+            opacity: panel.showingOsd ? 1 : Math.max(0, 1 - panel.expansion * 3)
+            visible: opacity > 0
+            enabled: !panel.expanded
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.prefs.bottom ? surface.height - 40 : 4
             isBottom: panel.prefs.bottom
@@ -165,7 +217,8 @@ PanelWindow {
             height: panel.bodyHeight - panel.headerHeight - 10
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.prefs.bottom ? 10 : panel.headerHeight
-            visible: panel.expanded
+            opacity: Math.max(0, (panel.expansion - 0.25) / 0.75)
+            visible: opacity > 0
             enabled: panel.expanded
             RowLayout {
                 id: tabs
@@ -173,7 +226,7 @@ PanelWindow {
                 width: parent.width - 16
                 height: 38
                 spacing: 5
-                IslandAction { label: "Controls"; icon: "tune"; selected: !panel.planner && !panel.inbox; onClicked: GlobalStates.islandPage = "controls" }
+                IslandAction { label: "Controls"; icon: "tune"; selected: panel.renderedPage === "controls"; onClicked: GlobalStates.islandPage = "controls" }
                 IslandAction {
                     label: Notifications.unread > 0 ? "Inbox · " + Notifications.unread : "Inbox"
                     icon: "notifications"
@@ -181,7 +234,15 @@ PanelWindow {
                     onClicked: GlobalStates.islandPage = "notifications"
                 }
                 IslandAction { label: "Planner"; icon: "event"; selected: panel.planner; onClicked: GlobalStates.islandPage = "planner" }
+                IslandAction { label: "Time"; icon: "hourglass_top"; selected: panel.screenTime; onClicked: GlobalStates.islandPage = "screentime" }
                 IslandAction { label: ""; icon: "close"; Layout.fillWidth: false; implicitWidth: 34; onClicked: panel.closeControls() }
+            }
+            ScreenTimePage {
+                anchors.fill: parent
+                anchors.topMargin: 46
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                visible: panel.screenTime
             }
             Controls.CenterWidgetGroup {
                 anchors.fill: parent
@@ -196,7 +257,7 @@ PanelWindow {
                 anchors.fill: parent
                 anchors.topMargin: 42
                 sidebarWidth: width
-                visible: !panel.planner && !panel.inbox
+                visible: panel.renderedPage === "controls"
             }
             Column {
                 visible: panel.planner

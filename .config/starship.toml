@@ -1,29 +1,51 @@
+# Use terminal colors so the prompt follows the desktop palette.
 add_newline = true
-format = "[╭─](bright-black) $directory$git_branch$python$cmd_duration$line_break[╰─](bright-black)$character"
+format = "$os$directory$git_branch$git_status$python$line_break$character"
+right_format = "$cmd_duration$time"
+
+[os]
+disabled = false
+format = "[](cyan)[ $symbol ](bg:cyan fg:black bold)[](cyan) "
+[os.symbols]
+Arch = ""
 
 [directory]
 format = "[$path]($style)[$read_only]($read_only_style) "
-style = "bold cyan"
+style = "bold bright-blue"
 home_symbol = "  ~"
 truncation_length = 4
 truncation_symbol = "…/"
+read_only = " "
 
 [git_branch]
-format = "[ $branch]($style) "
-style = "bold green"
+format = "[·](bright-black) [ $branch]($style) "
+style = "bold purple"
+truncation_length = 22
+
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = "yellow"
+modified = "~$count"
+untracked = ""
+staged = "+$count"
 
 [python]
-format = "[$virtualenv]($style) "
-style = "magenta"
+format = '([ $virtualenv]($style) )'
+style = "green"
 detect_extensions = []
 detect_files = []
 detect_folders = []
 
 [cmd_duration]
 min_time = 1500
-format = "[◷ $duration]($style)"
-style = "bright-black"
+format = "[󱎫 $duration](yellow)  "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[  $time](bright-black)"
 
 [character]
-success_symbol = "[❯](bold green)"
+success_symbol = "[❯](bold cyan)"
 error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold purple)"

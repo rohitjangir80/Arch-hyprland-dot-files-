@@ -10,7 +10,7 @@
     "editor.wordWrap": "on",
     "editor.cursorBlinking": "expand",
     "terminal.integrated.fontSize": 18,
-    "workbench.iconTheme": "vs-seti",
+    "workbench.iconTheme": "material-icon-theme",
     "workbench.colorTheme": "Dark Magic OLED",
     "git.enableSmartCommit": true,
     "files.autoSave": "afterDelay",

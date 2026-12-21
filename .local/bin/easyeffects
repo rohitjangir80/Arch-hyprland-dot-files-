@@ -1,0 +1,8 @@
+#!/bin/sh
+base="$HOME/.local/opt/eq/usr"
+if [ ! -x "$base/bin/easyeffects" ]; then
+    exec /usr/bin/easyeffects "$@"
+fi
+export LV2_PATH="$base/lib/lv2:${LV2_PATH:-$HOME/.lv2:/usr/local/lib/lv2:/usr/lib/lv2}"
+export XDG_DATA_DIRS="$base/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+exec "$base/bin/easyeffects" "$@"

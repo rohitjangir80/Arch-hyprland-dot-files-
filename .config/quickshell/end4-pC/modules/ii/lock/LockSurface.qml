@@ -32,7 +32,9 @@ MouseArea {
     }
 
     property var    artUrl:      activePlayer?.trackArtUrl ?? ""
-    readonly property color toolbarColor: Config.options.appearance.uiBackground === "oled" ? "#000000" : Appearance.m3colors.m3surfaceContainer
+    readonly property color toolbarColor: "#da242033"
+    readonly property color ink: "#e2d9f4"
+    readonly property color accent: GlobalStates.screenUnlockFailed ? "#ff9995" : "#ffd1af"
 
     // Force focus on entry
     function forceFieldFocus() {
@@ -136,6 +138,16 @@ MouseArea {
         }
     }
 
+    Twilight {
+        anchors.fill: parent
+        visible: Config.options.lock.centerClock && !Config.options.lock.showWidgets
+        wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
+        timeLabel: DateTime.hourStr + ":" + DateTime.minuteStr
+        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd  ·  d MMMM")
+            + (DateTime.use12HourFormat ? "  ·  " + Qt.formatTime(DateTime.clock.date, "AP") : "")
+        showLock: Config.options.lock.showLockedText
+    }
+
     // Clicking the centered wallpaper (a square around the screen center
     // matching its locked size) plays the heartbeat thump on the background.
     // Keeps the password field focused like any other lock-screen press.
@@ -167,15 +179,26 @@ MouseArea {
     }
 
     // Main toolbar: password box
+    TwilightPill {
+        anchors.fill: mainIsland
+        scale: mainIsland.scale
+        opacity: mainIsland.opacity
+        failed: GlobalStates.screenUnlockFailed
+        typing: passwordBox.length > 0
+    }
+
     Toolbar {
         id: mainIsland
-        colBackground: root.toolbarColor
-        glass: true
+        height: 62
+        padding: 9
+        enableShadow: false
+        colBackground: "transparent"
+        glass: false
         glassFullscreen: true
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
-            bottomMargin: 20
+            bottomMargin: Math.max(20, root.height * 0.065)
         }
         Behavior on anchors.bottomMargin {
             animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -197,18 +220,29 @@ MouseArea {
                 fill: 1
                 text: "fingerprint"
                 iconSize: Appearance.font.pixelSize.hugeass
-                color: Appearance.colors.colOnSurfaceVariant
+                color: root.ink
             }
+        }
+
+        MaterialSymbol {
+            visible: !root.context.fingerprintsConfigured
+            Layout.leftMargin: 12
+            Layout.alignment: Qt.AlignVCenter
+            text: "key"
+            iconSize: 21
+            color: root.accent
         }
 
         ToolbarTextField {
             id: passwordBox
-            Layout.rightMargin: -Layout.leftMargin
+            implicitWidth: Math.max(150, Math.min(230, root.width * 0.16))
+            colBackground: "transparent"
+            placeholderTextColor: GlobalStates.screenUnlockFailed ? root.accent : root.ink
             placeholderText: GlobalStates.screenUnlockFailed ? Translation.tr("Incorrect password") : Translation.tr("Enter password")
 
             // Style
             clip: true
-            font.pixelSize: Appearance.font.pixelSize.small
+            font.pixelSize: 15
             selectedTextColor: materialShapeChars ? "transparent" : Appearance.colors.colOnSecondaryContainer
             selectionColor: materialShapeChars ? "transparent" : Appearance.colors.colSecondaryContainer
 
@@ -256,7 +290,7 @@ MouseArea {
 
             // We're drawing dots manually
             property bool materialShapeChars: Config.options.lock.materialShapeChars
-            color: ColorUtils.transparentize(Appearance.colors.colOnLayer1, materialShapeChars ? 1 : 0)
+            color: materialShapeChars ? "transparent" : root.ink
             Loader {
                 active: passwordBox.materialShapeChars
                 anchors {
@@ -265,6 +299,8 @@ MouseArea {
                     rightMargin: passwordBox.padding
                 }
                 sourceComponent: PasswordChars {
+                    color: root.accent
+                    charSize: 17
                     length: root.context.currentText.length
                     selectionStart: passwordBox.selectionStart
                     selectionEnd: passwordBox.selectionEnd
@@ -278,7 +314,8 @@ MouseArea {
             implicitWidth: height
             toggled: true
             enabled: !root.context.unlockInProgress
-            colBackgroundToggled: Appearance.colors.colPrimary
+            colBackgroundToggled: root.accent
+            colBackgroundToggledHover: "#ffe4ce"
 
             onClicked: root.context.tryUnlock()
 
@@ -296,7 +333,7 @@ MouseArea {
                         return "restart_alt";
                     }
                 }
-                color: confirmButton.enabled ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext
+                color: confirmButton.enabled ? "#302139" : root.ink
             }
         }
     }
@@ -305,14 +342,14 @@ MouseArea {
     Toolbar {
         id: leftIsland
         colBackground: root.toolbarColor
-        glass: true
+        glass: false
         glassFullscreen: true
         visible: Config.options.lock.showToolbars
         anchors {
             right: mainIsland.left
             top: mainIsland.top
             bottom: mainIsland.bottom
-            rightMargin: 10
+            rightMargin: 16
         }
         scale: root.toolbarScale
         opacity: root.toolbarOpacity
@@ -406,7 +443,7 @@ MouseArea {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             width: Math.min(implicitWidth, 180) 
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: root.ink
                             text: {
                                 var artist = activePlayer?.trackArtist || " ";
                                 return artist.length > 25 ? artist.substring(0, 25) + "..." : artist;
@@ -419,7 +456,7 @@ MouseArea {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             width: Math.min(implicitWidth, 180) 
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: root.ink
                             text: {
                                 var title = cleanedTitle;
                                 return title.length > 30 ? title.substring(0, 30) + "..." : title;
@@ -435,7 +472,7 @@ MouseArea {
                         lineWidth: Appearance.rounding.unsharpen
                         value: activePlayer?.position / activePlayer?.length
                         implicitSize: 24
-                        colPrimary: Appearance.colors.colOnSurfaceVariant
+                        colPrimary: root.ink
                         enableAnimation: false
                         
                         Item {
@@ -448,7 +485,7 @@ MouseArea {
                                 fill: 1
                                 text: "music_note"
                                 iconSize: Appearance.font.pixelSize.normal
-                                color: Appearance.colors.colOnSurfaceVariant
+                                color: root.ink
                             }
                         }
                     }
@@ -471,13 +508,13 @@ MouseArea {
                     fill: 1
                     text: "keyboard_alt"
                     iconSize: Appearance.font.pixelSize.huge
-                    color: Appearance.colors.colOnSurfaceVariant
+                    color: root.ink
                 }
                 Loader {
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: StyledText {
                         text: HyprlandXkb.currentLayoutCode
-                        color: Appearance.colors.colOnSurfaceVariant
+                        color: root.ink
                         animateChange: true
                     }
                 }
@@ -499,14 +536,14 @@ MouseArea {
     Toolbar {
         id: rightIsland
         colBackground: root.toolbarColor
-        glass: true
+        glass: false
         glassFullscreen: true
         visible: Config.options.lock.showToolbars
         anchors {
             left: mainIsland.right
             top: mainIsland.top
             bottom: mainIsland.bottom
-            leftMargin: 10
+            leftMargin: 16
         }
 
         scale: root.toolbarScale
@@ -516,11 +553,13 @@ MouseArea {
             visible: Battery.available
             icon: Battery.isCharging ? "bolt" : "battery_android_full"
             text: Math.round(Battery.percentage * 100)
-            color: (Battery.isLow && !Battery.isCharging) ? Appearance.colors.colError : Appearance.colors.colOnSurfaceVariant
+            color: (Battery.isLow && !Battery.isCharging) ? Appearance.colors.colError : root.ink
         }
 
         IconToolbarButton {
             id: sleepButton
+            colText: root.ink
+            colBackgroundHover: "#504460"
             onClicked: Session.suspend()
             text: "dark_mode"
         }
@@ -540,6 +579,10 @@ MouseArea {
 
     component PasswordGuardedIconToolbarButton: IconToolbarButton {
         id: guardedBtn
+        colText: toggled ? "#302139" : root.ink
+        colBackgroundHover: "#504460"
+        colBackgroundToggled: root.accent
+        colBackgroundToggledHover: "#ffe4ce"
         required property var targetAction
 
         toggled: root.context.targetAction === guardedBtn.targetAction
@@ -562,7 +605,7 @@ MouseArea {
         id: pair
         required property string icon
         required property string text
-        property color color: Appearance.colors.colOnSurfaceVariant
+        property color color: root.ink
 
         spacing: 4
         Layout.fillHeight: true

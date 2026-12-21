@@ -546,6 +546,7 @@ Singleton {
             }
 
             property JsonObject island: JsonObject {
+                property bool orbitGlow: true
                 property bool autoHide: true
                 property bool enabled: true
                 property bool bottom: false

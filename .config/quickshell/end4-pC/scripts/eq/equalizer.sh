@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export PATH="$HOME/.local/bin:$PATH"
 #
 # Live 10-band equalizer backend for illogical-impulse / end-4's pC fork,
 # ported from ilyaMiro's Serpantinum shell.

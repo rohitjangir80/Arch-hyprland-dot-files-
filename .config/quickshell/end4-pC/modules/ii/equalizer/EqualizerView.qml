@@ -1,4 +1,5 @@
 pragma ComponentBehavior: Bound
+import qs
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
@@ -97,9 +98,9 @@ Item {
     // popup reads as one consistent set of cards instead of each side
     // picking its own numbers. Anything wrapped in the Panel component
     // below automatically follows this.
-    readonly property int panelRadius: Appearance.rounding.normal
+    readonly property int panelRadius: 22
     readonly property int panelPadding: 16
-    readonly property color panelColor: ColorUtils.transparentize(root.blendedColors.colLayer1, 0.55)
+    readonly property color panelColor: Qt.alpha(root.blendedColors.colLayer1, 0.76)
     readonly property color panelBorderColor: ColorUtils.transparentize(root.blendedColors.colSubtext, 0.88)
 
     // Mirrors equalizer.sh's save_preset() calls exactly, so tapping a
@@ -214,7 +215,11 @@ Item {
     // cheap continuous gradient across the cluster instead of one flat color.
     function bandAccentColor(index) {
         const t = root.bandLabels.length > 1 ? index / (root.bandLabels.length - 1) : 0
-        return ColorUtils.mix(root.blendedColors.colPrimary, root.blendedColors.colSecondary, t)
+        const dark = root.blendedColors.colLayer1.hslLightness < 0.5
+        const low = dark ? "#5eead4" : "#007c78"
+        const mid = dark ? "#87adff" : "#335bc1"
+        const high = dark ? "#e5a4ff" : "#983ba5"
+        return t < 0.5 ? ColorUtils.mix(mid, low, t * 2) : ColorUtils.mix(high, mid, t * 2 - 1)
     }
 
     function refresh() {
@@ -720,9 +725,9 @@ Item {
     // re-typing the font size/weight/color on every StyledText.
     component PanelHeader: StyledText {
         Layout.fillWidth: true
-        font.pixelSize: Appearance.font.pixelSize.small
-        font.bold: true
-        color: root.blendedColors.colSubtext
+        font.pixelSize: Appearance.font.pixelSize.normal
+        font.weight: Font.DemiBold
+        color: root.blendedColors.colOnLayer0
     }
 
     // One band, built on the shell's own StyledSlider - the same real
@@ -747,6 +752,10 @@ Item {
 
         StyledSlider {
             id: bandSlider
+            trackWidth: 12
+            trackRadius: 6
+            handleDefaultWidth: 6
+            handleHeight: 26
             Layout.fillWidth: true
             Layout.fillHeight: true
             configuration: StyledSlider.Configuration.M
@@ -1116,7 +1125,7 @@ Item {
             Panel {
                 id: railPanel
                 Layout.fillWidth: false
-                Layout.preferredWidth: Math.round(bodyRow.width * 0.34)
+                Layout.preferredWidth: Math.round(root.width * 0.33)
                 Layout.fillHeight: true
 
                 ColumnLayout {

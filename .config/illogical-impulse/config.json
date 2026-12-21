@@ -116,8 +116,7 @@
             "widgetsFactor": 1.2,
             "workspaceZoom": 1.07
         },
-        "screenList": [
-        ],
+        "screenList": [],
         "showBlur": false,
         "showGrid": true,
         "showSnapLines": true,
@@ -132,7 +131,8 @@
                 "media",
                 "resources",
                 "userCard",
-                "visualizer"
+                "visualizer",
+                "gpu"
             ],
             "blurRadius": 32,
             "blurWidgets": true,
@@ -142,7 +142,7 @@
                 "sizeMode": "2x2",
                 "x": 1488,
                 "y": 24,
-                "z": 24
+                "z": 33
             },
             "clock": {
                 "color": "",
@@ -197,7 +197,7 @@
                 "styleLocked": "dusk",
                 "x": 264,
                 "y": 528,
-                "z": 19
+                "z": 30
             },
             "customImage": {
                 "enable": false,
@@ -233,6 +233,13 @@
                 "tintStrength": 0.3,
                 "vividness": 1.3
             },
+            "gpu": {
+                "enable": true,
+                "placementStrategy": "free",
+                "x": 24,
+                "y": 276,
+                "z": 34
+            },
             "imageCard": {
                 "enable": false,
                 "path": "",
@@ -259,7 +266,7 @@
                 "sizeMode": "1x3",
                 "x": 24,
                 "y": 12,
-                "z": 22
+                "z": 31
             },
             "menuHidden": [
                 "weather",
@@ -286,13 +293,12 @@
                 "vertical": true,
                 "x": 1788,
                 "y": 24,
-                "z": 18
+                "z": 35
             },
             "shadow": true,
             "sticker": {
                 "enable": false,
-                "items": [
-                ],
+                "items": [],
                 "outlineColor": "#ffffff",
                 "outlineWidth": 8,
                 "path": "",
@@ -324,7 +330,7 @@
                 "sizeMode": "1x2",
                 "x": 24,
                 "y": 144,
-                "z": 23
+                "z": 26
             },
             "visualizer": {
                 "colorSource": "cover",
@@ -447,8 +453,7 @@
             "style": "filled",
             "swapWarningThreshold": 85
         },
-        "screenList": [
-        ],
+        "screenList": [],
         "showBackground": true,
         "showFrame": false,
         "tooltips": {
@@ -477,8 +482,7 @@
             "fetchInterval": 10,
             "useUSCS": false
         },
-        "widgetStyles": [
-        ],
+        "widgetStyles": [],
         "workspaces": {
             "alwaysShowNumbers": true,
             "indicatorStyle": "icon",
@@ -531,8 +535,7 @@
         "hoverToReveal": true,
         "iconSize": 33,
         "iconSpacing": 0,
-        "ignoredAppRegexes": [
-        ],
+        "ignoredAppRegexes": [],
         "magnification": 1.2,
         "magnify": false,
         "monochromeIcons": true,
@@ -562,8 +565,7 @@
             "enable": true
         },
         "autostartApps": {
-            "apps": [
-            ],
+            "apps": [],
             "enable": false
         },
         "decoration": {
@@ -637,6 +639,7 @@
         "autoHide": true,
         "bottom": false,
         "enabled": true,
+        "orbitGlow": true,
         "reserve": true,
         "style": "minimal_rail",
         "translucent": true,
@@ -775,8 +778,7 @@
         "savePath": ""
     },
     "search": {
-        "clipboardPins": [
-        ],
+        "clipboardPins": [],
         "clipboardPreviewPopup": false,
         "engineBaseUrl": "https://www.google.com/search?q=",
         "excludedSites": [
@@ -813,8 +815,7 @@
         "animationSpeed": 1,
         "borderColor": "layer0Border",
         "borderSize": 1,
-        "collapsedSections": [
-        ],
+        "collapsedSections": [],
         "style": "dashboard"
     },
     "sidebar": {

@@ -32,10 +32,14 @@ import Quickshell.Services.Mpris
 // rather than a hand-rolled QML slide.
 Scope {
     id: root
+    IpcHandler {
+        target: "equalizer"
+        function toggle(): void { GlobalStates.equalizerOpen = !GlobalStates.equalizerOpen }
+    }
 
     readonly property real popupWidth: 820
     readonly property real popupHeight: 600
-    readonly property real popupRounding: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+    readonly property real popupRounding: 30
 
     // No standalone "equalizer" bar entry anymore - it only opens via the
     // button inside the media popup, so position it the same way the media
@@ -209,7 +213,7 @@ Scope {
                 radius: root.popupRounding
                 color: ColorUtils.applyAlpha(root.blendedColors.colLayer0, 1)
                 border.width: 2
-                border.color: Qt.rgba(0, 0, 0, 0.55)
+                border.color: Qt.alpha(root.blendedColors.colOnLayer0, 0.22)
 
                 // root.blendedColors settles onto new album art in place (see
                 // EqualizerView's colorSignature fix for the same issue on the

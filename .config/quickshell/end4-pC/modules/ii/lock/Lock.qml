@@ -8,6 +8,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 LockScreen {
     id: root
@@ -137,6 +138,60 @@ LockScreen {
         model: Quickshell.screens
         delegate: Scope {
             required property ShellScreen modelData
+            id: monitor
+            // Keep a noninteractive copy beneath the secure surface so it
+            // can fade out after the compositor removes the session lock.
+            PanelWindow {
+                id: reveal
+                screen: monitor.modelData
+                color: "transparent"
+                anchors { top: true; bottom: true; left: true; right: true }
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.namespace: "end4-twilight-reveal"
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region {}
+                readonly property bool enabledStyle: Config.options.lock.centerClock && !Config.options.lock.showWidgets
+                property bool presenting: false
+                Component.onCompleted: presenting = GlobalStates.screenLocked
+                visible: enabledStyle && presenting
+
+                Connections {
+                    target: GlobalStates
+                    function onScreenLockedChanged() {
+                        departure.stop()
+                        copy.opacity = 1
+                        copy.scale = 1
+                        if (GlobalStates.screenLocked)
+                            reveal.presenting = true
+                        else if (reveal.enabledStyle)
+                            departure.start()
+                        else
+                            reveal.presenting = false
+                    }
+                }
+
+                Loader {
+                    id: copy
+                    anchors.fill: parent
+                    active: reveal.visible
+                    sourceComponent: Twilight {
+                        entering: false
+                        wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
+                        timeLabel: DateTime.hourStr + ":" + DateTime.minuteStr
+                        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd  ·  d MMMM")
+                            + (DateTime.use12HourFormat ? "  ·  " + Qt.formatTime(DateTime.clock.date, "AP") : "")
+                        showLock: false
+                    }
+                }
+
+                ParallelAnimation {
+                    id: departure
+                    onFinished: reveal.presenting = false
+                    NumberAnimation { target: copy; property: "scale"; to: 1.09; duration: 480; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: copy; property: "opacity"; to: 0; duration: 480; easing.type: Easing.InOutQuad }
+                }
+            }
             property bool shouldPush: GlobalStates.screenLocked
             property string targetMonitorName: modelData.name
             property int verticalMovementDistance: modelData.height

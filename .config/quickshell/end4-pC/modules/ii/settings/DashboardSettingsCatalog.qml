@@ -116,6 +116,7 @@ QtObject {
         "island:bottom": { type: "switch", get: () => Config.options.island.bottom, set: v => { Config.options.island.bottom = v; } },
         "island:reserve": { type: "switch", get: () => Config.options.island.reserve, set: v => { Config.options.island.reserve = v; } },
         "island:translucent": { type: "switch", get: () => Config.options.island.translucent, set: v => { Config.options.island.translucent = v; } },
+        "island:orbitGlow": { type: "switch", get: () => Config.options.island.orbitGlow, set: v => { Config.options.island.orbitGlow = v; } },
         "island:visualizer": { type: "switch", get: () => Config.options.island.visualizer, set: v => { Config.options.island.visualizer = v; } },
         "bar:Claude Code": { type: "switch", get: () => Config.options.bar.aiUsage.claudeEnabled, set: v => { Config.options.bar.aiUsage.claudeEnabled = v; } },
         "bar:Codex": { type: "switch", get: () => Config.options.bar.aiUsage.codexEnabled, set: v => { Config.options.bar.aiUsage.codexEnabled = v; } },
@@ -237,6 +238,7 @@ QtObject {
                 { type: "toggle", key: "island:autoHide", title: Translation.tr("Auto-hide island"), icon: "visibility_off" },
                 { type: "toggle", key: "island:reserve", title: Translation.tr("Reserve space when pinned"), icon: "space_bar" },
                 { type: "toggle", key: "island:translucent", title: Translation.tr("Translucent background"), icon: "opacity" },
+                { type: "toggle", key: "island:orbitGlow", title: Translation.tr("Orbit glow"), icon: "auto_awesome" },
                 { type: "toggle", key: "island:visualizer", title: Translation.tr("Media visualizer"), icon: "graphic_eq" },
             ]
         },
