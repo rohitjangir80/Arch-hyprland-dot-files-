@@ -1,13 +1,13 @@
-# Oreo Spark Blue
+# Rosé Pine Dawn
 
-The 24 px theme is bundled in `.local/share/icons/oreo_spark_blue_cursors`. Copy that folder into `~/.local/share/icons/` with symlinks preserved before loading the Hyprland configuration.
+The 28 px theme is bundled in `.local/share/icons/BreezeX-RosePineDawn-Linux`. Copy that folder into `~/.local/share/icons/` with symlinks preserved before loading the Hyprland configuration.
 
 To apply it to the current session, run
 
 ```sh
-gsettings set org.gnome.desktop.interface cursor-theme oreo_spark_blue_cursors
-gsettings set org.gnome.desktop.interface cursor-size 24
-hyprctl setcursor oreo_spark_blue_cursors 24
+gsettings set org.gnome.desktop.interface cursor-theme BreezeX-RosePineDawn-Linux
+gsettings set org.gnome.desktop.interface cursor-size 28
+hyprctl setcursor BreezeX-RosePineDawn-Linux 28
 ```
 
-The theme comes from Arch's oreo-cursors-bin 2025.10.27-1. The [upstream project](https://github.com/varlesh/oreo-cursors) artwork, build scripts, credits and license are in [cursor-source](cursor-source/).
+Bundled from [Rosé Pine cursors v1.1.0](https://github.com/rose-pine/cursors/releases/tag/v1.1.0). The source archive is included at the repository root. The previous Oreo theme remains available as an alternative with its source in `cursor-source/`.

@@ -8,8 +8,8 @@ local xdg_data_dirs_old = os.getenv("XDG_DATA_DIRS") or ""
 hl.env("XDG_DATA_DIRS", home_dir .. "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:" .. xdg_data_dirs_old)
 
 -- Themes
-hl.env("XCURSOR_THEME", "oreo_spark_blue_cursors")
-hl.env("XCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "BreezeX-RosePineDawn-Linux")
+hl.env("XCURSOR_SIZE", "28")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("XDG_MENU_PREFIX", "plasma-")
