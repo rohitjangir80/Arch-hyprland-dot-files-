@@ -18,7 +18,20 @@ MouseArea { // Notification group area
     property bool multipleNotifications: notificationCount > 1
     property bool expanded: false
     property bool popup: false
-    property real padding: 10
+    property real padding: popup ? 14 : 10
+    readonly property bool critical: notifications.some(n => n?.urgency === NotificationUrgency.Critical.toString())
+    readonly property color accent: critical ? Appearance.m3colors.m3error : Appearance.m3colors.m3primary
+    readonly property string sourceName: notificationGroup?.appName ?? ""
+    readonly property bool showSource: popup && !multipleNotifications && sourceName.length > 0 &&
+        sourceName.toLowerCase() !== (notifications[0]?.summary ?? "").toLowerCase()
+    transform: Translate {
+        id: arrival
+        NumberAnimation on y {
+            running: root.popup
+            from: -12; to: 0; duration: 210
+            easing.type: Easing.OutCubic
+        }
+    }
     implicitHeight: background.implicitHeight
 
     property real dragConfirmThreshold: 70 // Drag further to discard notification
@@ -40,16 +53,6 @@ MouseArea { // Notification group area
     }
 
     hoverEnabled: true
-    onContainsMouseChanged: {
-        if (!root.popup) return;
-        if (root.containsMouse) root.notifications.forEach(notif => {
-            Notifications.cancelTimeout(notif.notificationId);
-        });
-        else root.notifications.forEach(notif => {
-            Notifications.timeoutNotification(notif.notificationId);
-        });
-    }
-
     SequentialAnimation { // Drag finish animation
         id: destroyAnimation
         property bool left: true
@@ -127,8 +130,23 @@ MouseArea { // Notification group area
         }
         anchors.left: parent.left
         width: parent.width
-        color: popup ? Appearance.colors.colBackgroundSurfaceContainer : Appearance.colors.colLayer2
-        radius: Appearance.rounding.normal
+        color: root.popup ? Qt.alpha(Appearance.m3colors.m3surface, 0.94) : Appearance.colors.colLayer2
+        radius: root.popup ? 22 : Appearance.rounding.normal
+        border.width: root.popup ? 1 : 0
+        border.color: Qt.alpha(root.accent, root.containsMouse ? 0.55 : 0.28)
+        Behavior on border.color { ColorAnimation { duration: 130 } }
+        Rectangle {
+            visible: root.popup
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: parent.radius - 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(root.accent, 0.16) }
+                GradientStop { position: 0.46; color: Qt.alpha(root.accent, 0.05) }
+                GradientStop { position: 1; color: Qt.alpha(root.accent, 0.018) }
+            }
+        }
         anchors.leftMargin: root.xOffset
 
         Behavior on anchors.leftMargin {
@@ -143,7 +161,7 @@ MouseArea { // Notification group area
         clip: true
         implicitHeight: root.expanded ? 
             row.implicitHeight + padding * 2 :
-            Math.min(80, row.implicitHeight + padding * 2)
+            Math.min(root.popup ? 130 : 80, row.implicitHeight + padding * 2)
 
         Behavior on implicitHeight {
             id: implicitHeightAnim
@@ -156,10 +174,12 @@ MouseArea { // Notification group area
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: root.padding
-            spacing: 10
+            spacing: root.popup ? 13 : 10
 
             NotificationAppIcon { // Icons
-                Layout.alignment: Qt.AlignTop
+                Layout.alignment: root.popup && !root.expanded ? Qt.AlignVCenter : Qt.AlignTop
+                implicitSize: root.popup ? 44 : 38 * scale
+                appIconScale: root.popup ? 0.70 : 0.8
                 Layout.fillWidth: false
                 image: root?.multipleNotifications ? "" : notificationGroup?.notifications[0]?.image ?? ""
                 appIcon: root.notificationGroup?.appIcon
@@ -176,6 +196,17 @@ MouseArea { // Notification group area
                 // spacing: 00
                 Behavior on spacing {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                }
+
+                StyledText {
+                    visible: root.showSource
+                    Layout.fillWidth: true
+                    text: root.sourceName
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: root.accent
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
                 }
 
                 Item { // App name (or summary when there's only 1 notif) and time
@@ -199,10 +230,11 @@ MouseArea { // Notification group area
                             text: (topRow.showAppName ?
                                 notificationGroup?.appName :
                                 notificationGroup?.notifications[0]?.summary) || ""
-                            font.pixelSize: topRow.showAppName ?
+                            font.weight: root.popup ? Font.DemiBold : Font.Normal
+                            font.pixelSize: root.popup ? 15 : topRow.showAppName ?
                                 topRow.fontSize :
                                 Appearance.font.pixelSize.small
-                            color: topRow.showAppName ?
+                            color: root.popup ? Appearance.m3colors.m3onSurface : topRow.showAppName ?
                                 Appearance.colors.colSubtext :
                                 Appearance.colors.colOnLayer2
                         }
@@ -250,6 +282,7 @@ MouseArea { // Notification group area
                         required property int index
                         required property var modelData
                         notificationObject: modelData
+                        incoming: root.popup
                         expanded: root.expanded
                         onlyNotification: (root.notificationCount === 1)
                         opacity: (!root.expanded && index == 1 && root.notificationCount > 2) ? 0.5 : 1

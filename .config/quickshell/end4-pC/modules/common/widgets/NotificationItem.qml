@@ -13,7 +13,8 @@ Item { // Notification item area
     property var notificationObject
     property bool expanded: false
     property bool onlyNotification: false
-    property real fontSize: Appearance.font.pixelSize.small
+    property bool incoming: false
+    property real fontSize: incoming ? 13 : Appearance.font.pixelSize.small
     property real padding: onlyNotification ? 0 : 8
     property real summaryElideRatio: 0.85
 
@@ -149,7 +150,7 @@ Item { // Notification item area
                 id: summaryRow
                 visible: !root.onlyNotification || !root.expanded
                 Layout.fillWidth: true
-                implicitHeight: summaryText.implicitHeight
+                implicitHeight: root.incoming && root.onlyNotification ? preview.implicitHeight : summaryText.implicitHeight
                 StyledText {
                     id: summaryText
                     Layout.fillWidth: summaryTextMetrics.width >= root.width * root.summaryElideRatio
@@ -160,6 +161,7 @@ Item { // Notification item area
                     text: root.notificationObject.summary || ""
                 }
                 StyledText {
+                    id: preview
                     opacity: !root.expanded ? 1 : 0
                     visible: opacity > 0
                     Layout.fillWidth: true
@@ -167,10 +169,10 @@ Item { // Notification item area
                         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                     }
                     font.pixelSize: root.fontSize
-                    color: Appearance.colors.colSubtext
+                    color: root.incoming ? Appearance.m3colors.m3onSurfaceVariant : Appearance.colors.colSubtext
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap // Needed for proper eliding????
-                    maximumLineCount: 1
+                    maximumLineCount: root.incoming && root.onlyNotification ? 2 : 1
                     textFormat: Text.StyledText
                     text: {
                         return NotificationUtils.processNotificationBody(notificationObject.body, notificationObject.appName || notificationObject.summary).replace(/\n/g, "<br/>")
@@ -191,7 +193,7 @@ Item { // Notification item area
                     }
                     Layout.fillWidth: true
                     font.pixelSize: root.fontSize
-                    color: Appearance.colors.colSubtext
+                    color: root.incoming ? Appearance.m3colors.m3onSurfaceVariant : Appearance.colors.colSubtext
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     textFormat: Text.RichText

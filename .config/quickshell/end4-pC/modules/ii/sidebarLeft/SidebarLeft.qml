@@ -262,7 +262,7 @@ Scope { // Scope
                 anchors.topMargin: Appearance.sizes.hyprlandGapsOut
                 width: panelWindow.sidebarWidth - Appearance.sizes.hyprlandGapsOut - Appearance.sizes.elevationMargin
                 height: parent.height - Appearance.sizes.hyprlandGapsOut * 2
-                color: Appearance.m3colors.darkmode ? "#de23252b" : "#e6edf1f7"
+                color: Appearance.m3colors.darkmode ? "#a623252b" : "#bfedf1f7"
                 border.width: 1
                 border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000" 
                 radius: 26
@@ -339,7 +339,7 @@ Scope { // Scope
             Rectangle {
                 id: detachedSidebarBackground
                 anchors.fill: parent
-                color: Appearance.m3colors.darkmode ? "#de23252b" : "#e6edf1f7"
+                color: Appearance.m3colors.darkmode ? "#a623252b" : "#bfedf1f7"
 
                 Keys.onPressed: (event) => {
                     if (event.modifiers === Qt.ControlModifier) {

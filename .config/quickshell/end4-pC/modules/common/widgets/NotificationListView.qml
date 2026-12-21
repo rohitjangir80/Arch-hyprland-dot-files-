@@ -9,7 +9,8 @@ StyledListView { // Scrollable window
     id: root
     property bool popup: false
 
-    spacing: 3
+    spacing: popup ? 10 : 3
+    popin: !popup
 
     model: ScriptModel {
         values: root.popup ? Notifications.popupAppNameList : Notifications.appNameList

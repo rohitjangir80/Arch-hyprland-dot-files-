@@ -805,7 +805,7 @@ Singleton {
             }
 
             property JsonObject notifications: JsonObject {
-                property int timeout: 7000
+                property int timeout: 4000
                 property string position: "top_right"
             }
 

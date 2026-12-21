@@ -13,7 +13,7 @@ Scope {
 
     PanelWindow {
         id: root
-        visible: (Notifications.popupList.length > 0) && !GlobalStates.screenLocked && !GlobalStates.dynamicIslandEnabled
+        visible: (Notifications.popupList.length > 0) && !GlobalStates.screenLocked
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? null
 
         property string position: {
@@ -48,10 +48,10 @@ Scope {
 
         NotificationListView {
             id: listview
-            anchors.leftMargin: root.isLeft ? 4 : 0
-            anchors.rightMargin: root.isRight ? 4 : 0
-            anchors.topMargin: 4
-            anchors.bottomMargin: 4
+            anchors.leftMargin: root.isLeft ? 14 : 0
+            anchors.rightMargin: root.isRight ? 14 : 0
+            anchors.topMargin: 14
+            anchors.bottomMargin: 14
             width: Appearance.sizes.notificationPopupWidth
             popup: true
             verticalLayoutDirection: root.isBottom ? ListView.BottomToTop : ListView.TopToBottom

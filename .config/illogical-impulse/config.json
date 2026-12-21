@@ -142,7 +142,7 @@
                 "sizeMode": "2x2",
                 "x": 1488,
                 "y": 24,
-                "z": 4
+                "z": 24
             },
             "clock": {
                 "color": "",
@@ -197,7 +197,7 @@
                 "styleLocked": "dusk",
                 "x": 264,
                 "y": 528,
-                "z": 16
+                "z": 19
             },
             "customImage": {
                 "enable": false,
@@ -259,7 +259,7 @@
                 "sizeMode": "1x3",
                 "x": 24,
                 "y": 12,
-                "z": 1
+                "z": 22
             },
             "menuHidden": [
                 "weather",
@@ -286,7 +286,7 @@
                 "vertical": true,
                 "x": 1788,
                 "y": 24,
-                "z": 15
+                "z": 18
             },
             "shadow": true,
             "sticker": {
@@ -324,7 +324,7 @@
                 "sizeMode": "1x2",
                 "x": 24,
                 "y": 144,
-                "z": 13
+                "z": 23
             },
             "visualizer": {
                 "colorSource": "cover",
@@ -700,7 +700,7 @@
     },
     "notifications": {
         "position": "top_right",
-        "timeout": 6000
+        "timeout": 4000
     },
     "osd": {
         "timeout": 1000
@@ -843,7 +843,7 @@
             "clicklessCornerVerticalOffset": 1,
             "cornerRegionHeight": 5,
             "cornerRegionWidth": 250,
-            "enable": true,
+            "enable": false,
             "valueScroll": true,
             "visualize": false
         },
@@ -870,7 +870,7 @@
         "media": {
             "artColors": true,
             "artShape": "Oval",
-            "blurredBackground": false,
+            "blurredBackground": true,
             "enable": true,
             "shapeArt": false,
             "showLyrics": false

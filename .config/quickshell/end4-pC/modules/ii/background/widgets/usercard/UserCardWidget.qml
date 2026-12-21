@@ -170,55 +170,79 @@ AbstractBackgroundWidget {
         Component {
             id: oneByTwoContent
             WidgetCard {
-                auroraAccent: "#68ebc9"
+                id: compactCard
+                auroraAccent: "#ff996f"
                 anchors.fill: parent
                 widget: root
                 shadowed: false
 
-                RowLayout {
-                    anchors { fill: parent; margins: 10 }
-                    spacing: 12
+                readonly property color ink: Appearance.colors.colOnPrimaryContainer
+                readonly property color highlight: aurora && ink.hslLightness > 0.5 ? "#ffc59e" : ink
 
-                    UserAvatar {
-                        Layout.preferredWidth: parent.height
-                        Layout.preferredHeight: parent.height
-                        radius: root.auroraStyle ? height / 2 : (Appearance.rounding?.verylarge ?? 30) - 6
-                        color: Appearance.colors.colLayer0
+                Rectangle {
+                    id: portrait
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 88
+                    height: width
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: compactCard.highlight }
+                        GradientStop { position: 1; color: "#9887da" }
                     }
 
-                    ColumnLayout {
+                    UserAvatar {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: width / 2
+                        color: Appearance.colors.colLayer0
+                    }
+                }
+
+                ColumnLayout {
+                    anchors {
+                        left: portrait.right
+                        leftMargin: 14
+                        right: parent.right
+                        rightMargin: 10
+                        verticalCenter: parent.verticalCenter
+                    }
+                    spacing: 4
+
+                    Row {
+                        spacing: 5
+                        MaterialSymbol {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: DateTime.hour24 >= 18 || DateTime.hour24 < 5 ? "dark_mode" : "light_mode"
+                            iconSize: 15
+                            color: compactCard.highlight
+                        }
+                        StyledText {
+                            text: root.greetingText.toUpperCase()
+                            font.pixelSize: 10
+                            font.letterSpacing: 1
+                            font.weight: Font.DemiBold
+                            color: compactCard.highlight
+                        }
+                    }
+
+                    StyledText {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 2
+                        text: root.username
+                        font.pixelSize: 22
+                        font.weight: Font.Bold
+                        color: compactCard.ink
+                        elide: Text.ElideRight
+                    }
 
-                        Item { Layout.fillHeight: true }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: "Hi, " + root.username + "!"
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
-                            elide: Text.ElideRight
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.greetingText
-                            font.pixelSize: Appearance.font.pixelSize.small
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.8
-                            elide: Text.ElideRight
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: root.todayString
-                            font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
-                            elide: Text.ElideRight
-                        }
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: DateTime.clock.date.toLocaleDateString(Qt.locale(), "ddd, d MMM")
+                        font.pixelSize: 13
+                        color: compactCard.ink
+                        opacity: 0.82
+                        elide: Text.ElideRight
                     }
                 }
             }

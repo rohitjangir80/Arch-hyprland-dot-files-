@@ -220,7 +220,7 @@ Item {
                         title: modelData.name
                         subtitle: root.subtitleFor(modelData.key)
                         live: root.isLive(modelData.key)
-                        colContainer: Appearance.m3colors.darkmode ? "#a644474f" : "#bcffffff"
+                        colContainer: Appearance.m3colors.darkmode ? "#7344474f" : "#8cffffff"
                         colOnContainer: Appearance.colors.colOnLayer1
                         colAccent: ({ai: "#7253da", translator: "#007aff", media: "#ed3153", sports: "#219e55", anime: "#e87924"})[modelData.key] ?? "#007aff"
                         active: root.active

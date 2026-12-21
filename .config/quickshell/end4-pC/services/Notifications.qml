@@ -61,7 +61,7 @@ Singleton {
 
     component NotifTimer: Timer {
         required property int notificationId
-        interval: 7000
+        interval: Config.options.notifications.timeout
         running: true
         onTriggered: () => {
             const index = root.list.findIndex((notif) => notif?.notificationId === notificationId);
@@ -178,12 +178,9 @@ Singleton {
             // Popup
             if (!root.popupInhibited) {
                 newNotifObject.popup = true;
-                if (notification.expireTimeout != 0) {
-                    newNotifObject.timer = notifTimerComponent.createObject(root, {
-                        "notificationId": newNotifObject.notificationId,
-                        "interval": notification.expireTimeout < 0 ? (Config?.options.notifications.timeout ?? 7000) : notification.expireTimeout,
-                    });
-                }
+                newNotifObject.timer = notifTimerComponent.createObject(root, {
+                    "notificationId": newNotifObject.notificationId
+                });
                 root.unread++;
             }
             root.notify(newNotifObject);
