@@ -6,7 +6,6 @@ import Quickshell.Io
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets as Widgets
 import qs.modules.ii.bar as Bar
 import qs.modules.ii.sidebarRight as Controls
 import "."
@@ -18,7 +17,6 @@ PanelWindow {
     readonly property bool showingOsd: GlobalStates.osdVolumeOpen &&
         ["volume", "brightness"].includes(GlobalStates.osdIndicatorType)
     readonly property bool revealed: expanded || !prefs.autoHide || pointer.hovered || linger.running || showingOsd
-    readonly property var player: MprisController.activePlayer
     // Keep the outgoing tab until the close transition finishes.
     property string renderedPage: "controls"
     Binding on renderedPage {
@@ -26,7 +24,6 @@ PanelWindow {
         value: GlobalStates.islandPage
         restoreMode: Binding.RestoreNone
     }
-    readonly property bool planner: renderedPage === "planner"
     readonly property bool screenTime: renderedPage === "screentime"
     readonly property bool inbox: renderedPage === "notifications"
     property real expansion: expanded ? 1 : 0
@@ -42,7 +39,7 @@ PanelWindow {
         Math.ceil(controls.contentHeight) + (controls.editMode ? 94 : 0))
     readonly property int inboxHeight: Math.min(460, 184 + Notifications.appNameList.length * 90)
     readonly property int bodyHeight: Math.min(height, headerHeight + 52 +
-        (planner ? (player ? 520 : 364) : inbox ? inboxHeight : screenTime ? 450 : controlsHeight))
+        (inbox ? inboxHeight : screenTime ? 450 : controlsHeight))
     property real pageHeight: bodyHeight
     Behavior on pageHeight {
         enabled: panel.expanded && panel.expansion === 1
@@ -50,7 +47,7 @@ PanelWindow {
     }
     IpcHandler {
         target: "island"
-        function planner(): void { GlobalStates.openIsland("planner") }
+        function cleanup(): void { panel.openCleanup() }
         function controls(): void { GlobalStates.openIsland("controls") }
         function screentime(): void { GlobalStates.openIsland("screentime") }
         function toggleScreenTime(): void {
@@ -91,8 +88,16 @@ PanelWindow {
         }
     }
     Timer { id: linger; interval: 150 }
-    onPlannerChanged: if (planner && plannerGroup.collapsed) plannerGroup.setCollapsed(false)
     function closeControls() { GlobalStates.sidebarRightOpen = false }
+    function openCleanup() {
+        closeControls()
+        const existing = ToplevelManager.toplevels.values.find(window => window.appId === "cache-panel")
+        if (existing) {
+            existing.activate()
+            return
+        }
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/cache-panel"])
+    }
     function showSettings() {
         closeControls()
         GlobalStates.dashboardPage = 4
@@ -266,7 +271,7 @@ PanelWindow {
                     selected: panel.inbox
                     onClicked: GlobalStates.islandPage = "notifications"
                 }
-                IslandAction { label: "Planner"; icon: "event"; selected: panel.planner; onClicked: GlobalStates.islandPage = "planner" }
+                IslandAction { label: "Cleanup"; icon: "cleaning_services"; onClicked: panel.openCleanup() }
                 IslandAction { label: "Time"; icon: "hourglass_top"; selected: panel.screenTime; onClicked: GlobalStates.islandPage = "screentime" }
                 IslandAction { label: ""; icon: "close"; Layout.fillWidth: false; implicitWidth: 34; onClicked: panel.closeControls() }
             }
@@ -291,26 +296,6 @@ PanelWindow {
                 anchors.topMargin: 42
                 sidebarWidth: width
                 visible: panel.renderedPage === "controls"
-            }
-            Column {
-                visible: panel.planner
-                y: 48
-                width: parent.width - 20
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 10
-                Loader {
-                    width: parent.width
-                    height: active ? 146 : 0
-                    visible: active
-                    active: panel.planner && !!panel.player
-                    sourceComponent: Widgets.Player {
-                        player: panel.player
-                        allowLyrics: false
-                        visualizerPoints: GlobalStates.visualizerPoints
-                        radius: 20
-                    }
-                }
-                Controls.BottomWidgetGroup { id: plannerGroup; width: parent.width }
             }
         }
     }
