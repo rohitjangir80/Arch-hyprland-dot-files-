@@ -1,10 +1,6 @@
 #!/usr/bin/python3
-import os, stat, threading, subprocess, shutil
+import os, stat, sys, json, hashlib, subprocess, shutil
 from pathlib import Path
-import gi
-gi.require_version('Gtk','3.0')
-from gi.repository import Gtk as G, Gdk, GLib
-
 home=Path.home()
 cache=home/'.cache'
 items=[
@@ -71,159 +67,36 @@ def scan():
   if p.is_dir(): rows.append((name,hint,[p],None,size(p),False))
  return rows
 
-class Panel(G.Window):
- def __init__(self):
-  super().__init__(title='Storage Cleanup')
-  self.set_default_size(548,658)
-  self.connect('delete-event',lambda *_: self.working)
-  self.connect('destroy',G.main_quit)
-  css=G.CssProvider()
-  css.load_from_data(b"""
-  window,viewport,scrolledwindow {background:#171823;color:#eef0ff}
-  label {color:#eef0ff}
-  .sub {color:#b1b7ce;font-size:12px}
-  .title {font-size:23px;font-weight:800}
-  .section {color:#86dfc7;font-weight:bold;font-size:12px}
-  .card {background:#242636;border-radius:12px;padding:11px}
-  button {background:#35394e;color:#eef0ff;border:none;border-radius:10px;box-shadow:none;text-shadow:none;padding:8px 13px}
-  button:hover {background:#49516a}
-  .accent {background:#96e3cc;color:#112924;font-weight:bold}
-  button:disabled {background:#303244;color:#9397ae}
-  .hero {background:linear-gradient(110deg,#244345,#302d50);border-radius:18px;padding:16px 20px}
-  .figure {color:#adf5df;font-weight:800;font-size:29px}
-  .name {font-weight:700;font-size:14px}
-  .card:hover {background:#303447}
-  .card {padding:10px 14px}
-  check {background:#191c2a;border:1px solid #686d87;border-radius:6px;min-width:18px;min-height:18px}
-  check:checked {background:#96e3cc;color:#182233}
-  button:checked {background:#474461;color:#ded6ff}
-  .accent:hover {background:#bff9e7}
-  progressbar trough,progressbar progress {border:none;min-height:6px;border-radius:6px;background:#171b2c}
-  progressbar progress {background:linear-gradient(to right,#93e6cd,#bdaaff)}
-  """)
-  G.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,800)
-  box=G.Box(orientation=1,spacing=14,margin=20)
-  self.add(box)
-  head=G.Box(spacing=10)
-  box.pack_start(head,False,False,0)
-  head.pack_start(self.label('Storage cleanup','title'),True,True,0)
-  self.refresh=G.Button(label='Rescan')
-  self.refresh.connect('clicked',lambda *_:self.run([]))
-  head.add(self.refresh)
-  hero=G.Box(orientation=1,spacing=7)
-  hero.get_style_context().add_class('hero')
-  line=G.Box(spacing=10)
-  self.figure=self.label('…','figure')
-  line.add(self.figure)
-  line.add(self.label('rebuildable','sub'))
-  self.info=self.label('','sub')
-  line.pack_end(self.info,False,False,0)
-  hero.add(line)
-  self.meter=G.ProgressBar()
-  hero.add(self.meter)
-  self.usage=self.label('','sub')
-  hero.add(self.usage)
-  box.pack_start(hero,False,False,0)
-  self.pages=G.Stack()
-  tabs=G.StackSwitcher(stack=self.pages,homogeneous=True)
-  box.pack_start(tabs,False,False,0)
-  box.pack_start(self.pages,True,True,0)
-  self.bodies=[]
-  for key,title in [('clean','Caches'),('inspect','Inspect only')]:
-   scroll=G.ScrolledWindow()
-   scroll.set_policy(G.PolicyType.NEVER,G.PolicyType.AUTOMATIC)
-   body=G.Box(orientation=1,spacing=7)
-   self.bodies.append(body)
-   scroll.add(body)
-   self.pages.add_titled(scroll,key,title)
-  foot=G.Box(spacing=10)
-  self.status=self.label('','sub')
-  self.status.set_line_wrap(True)
-  foot.pack_start(self.status,True,True,0)
-  self.action=G.Button(label='Review cleanup')
-  self.action.get_style_context().add_class('accent')
-  self.action.connect('clicked',self.confirm)
-  foot.add(self.action)
-  box.pack_end(foot,False,False,0)
-  self.run([])
-  self.show_all()
- def label(self,s,style=''):
-  l=G.Label(label=s,xalign=0)
-  if style:l.get_style_context().add_class(style)
-  return l
- def run(self,chosen):
-  self.working=True
-  self.set_sensitive(False)
-  self.status.set_text('Clearing…' if chosen else 'Scanning…')
-  def work():
-   errors=[]
-   for name,_,paths,apps,*rest in chosen:
-    try:
-     if apps is None or busy(apps): raise OSError()
-     for path in paths: clear(path)
-    except OSError: errors.append(name)
-   msg='Skipped or incomplete: '+', '.join(errors) if errors else ('Cleanup complete' if chosen else 'Select caches to review')
-   try: rows=scan()
-   except Exception: rows,msg=[],'Scan failed. Try Rescan.'
-   GLib.idle_add(self.render,rows,msg)
-  threading.Thread(target=work,daemon=True).start()
- def render(self,rows,msg):
-  self.working=False
-  self.set_sensitive(True)
-  for body in self.bodies:
-   for w in body.get_children(): w.destroy()
-  self.checks=[]
-  self.action.set_sensitive(False)
-  self.status.set_text(msg)
-  disk=shutil.disk_usage(home)
-  self.figure.set_text(fmt(sum(r[4] for r in rows if r[3] is not None)))
-  self.info.set_text(fmt(disk.free)+' free')
-  self.meter.set_fraction(disk.used/disk.total)
-  self.usage.set_text(f'Home drive    ·    {fmt(disk.used)} of {fmt(disk.total)} used')
-  for manual,title in enumerate(['Close active apps and rescan to unlock their caches.', 'These folders are excluded from cleanup.']):
-   body=self.bodies[manual]
-   body.add(self.label(title,'sub'))
-   for row in sorted(rows,key=lambda r:-r[4]):
-    name,hint,paths,apps,n,locked=row
-    if (apps is None)!=manual:continue
-    card=G.Box(spacing=10)
-    card.get_style_context().add_class('card')
-    card.set_tooltip_text('\n'.join(map(str,paths)))
-    if not manual:
-     c=G.CheckButton()
-     c.set_sensitive(not locked)
-     self.checks.append((c,row))
-     c.connect('toggled',self.update)
-     card.add(c)
-    icon={'VS Code · C/C++':'code','Brave':'brave-browser','Firefox':'firefox','Zen':'zen-browser','Thumbnails':'image-x-generic','Trash':'user-trash','Spotify':'spotify','Go':'utilities-terminal','pip':'text-x-python'}.get(name,'folder')
-    if not G.IconTheme.get_default().has_icon(icon): icon='folder' if manual else 'applications-internet'
-    card.add(G.Image.new_from_icon_name(icon,G.IconSize.LARGE_TOOLBAR))
-    labels=G.Box(orientation=1,spacing=3)
-    labels.add(self.label(name,"name"))
-    labels.add(self.label('App running · close and rescan' if locked else hint,'sub'))
-    card.pack_start(labels,True,True,0)
-    card.add(self.label(fmt(n)))
-    if manual:
-     b=G.Button(label='Open')
-     b.connect('clicked',lambda _,p=paths[0]:subprocess.Popen(['xdg-open','trash:///' if p==home/'.local/share/Trash' else str(p)]))
-     card.add(b)
-    body.add(card)
-  self.pages.show_all()
- def update(self,*_):
-  total=sum(r[4] for c,r in self.checks if c.get_active())
-  self.status.set_text(fmt(total)+' selected · estimated')
-  self.action.set_sensitive(total>0)
- def confirm(self,*_):
-  selected=[r for c,r in self.checks if c.get_active()]
-  dialog=G.MessageDialog(transient_for=self,modal=True,message_type=G.MessageType.WARNING,text='Permanently clear selected caches?')
-  dialog.format_secondary_text('\n'.join(r[0]+'  ·  '+fmt(r[4]) for r in selected)+'\n\nQuit related apps and pause builds first. Files bypass Trash and may need downloading again.')
-  dialog.add_button('Cancel',0)
-  dialog.add_button('Clear caches',1)
-  dialog.set_default_response(0)
-  result=dialog.run()
-  dialog.destroy()
-  if result==1:self.run(selected)
+
+def key(name,paths):
+ return hashlib.sha256(json.dumps([name,*map(str,paths)]).encode()).hexdigest()
+
+def report(requested):
+ rows=scan()
+ failed=set(requested)
+ if requested:
+  for name,hint,paths,apps,n,locked in rows:
+   token=key(name,paths)
+   if token not in failed or apps is None or locked or busy(apps): continue
+   try:
+    for path in paths: clear(path)
+    failed.remove(token)
+   except OSError: pass
+  rows=scan()
+ disk=shutil.disk_usage(home)
+ print(json.dumps(dict(free=fmt(disk.free), used=disk.used/disk.total,
+  message=('Some caches skipped or incomplete' if failed else 'Cleanup complete') if requested else '',
+  rows=[dict(name=name,hint=hint,token=key(name,paths),locked=locked,
+             manual=apps is None,size=n)
+        for name,hint,paths,apps,n,locked in sorted(rows,key=lambda row:-row[4])])))
+
 if __name__=='__main__':
- GLib.set_prgname('cache-panel')
- panel=Panel()
- G.main()
+ if len(sys.argv)==1:
+  os.execlp('qs','qs','-c','end4-pC','ipc','call','island','cleanup')
+ elif sys.argv[1]=='--scan': report([])
+ elif sys.argv[1]=='--confirmed' and len(sys.argv)>2: report(sys.argv[2:])
+ elif sys.argv[1]=='--inspect' and len(sys.argv)==3:
+  for name,_,path in review:
+   if name==sys.argv[2]:
+    os.execlp('xdg-open','xdg-open','trash:///' if name=='Trash' else str(path))
+ else: sys.exit(2)

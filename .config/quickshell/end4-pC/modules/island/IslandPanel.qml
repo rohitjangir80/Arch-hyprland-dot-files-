@@ -25,6 +25,7 @@ PanelWindow {
         restoreMode: Binding.RestoreNone
     }
     readonly property bool screenTime: renderedPage === "screentime"
+    readonly property bool cleanupActive: renderedPage === "cleanup"
     readonly property bool inbox: renderedPage === "notifications"
     property real expansion: expanded ? 1 : 0
     property real reveal: revealed ? 1 : 0
@@ -39,7 +40,7 @@ PanelWindow {
         Math.ceil(controls.contentHeight) + (controls.editMode ? 94 : 0))
     readonly property int inboxHeight: Math.min(460, 184 + Notifications.appNameList.length * 90)
     readonly property int bodyHeight: Math.min(height, headerHeight + 52 +
-        (inbox ? inboxHeight : screenTime ? 450 : controlsHeight))
+        (cleanupActive ? 508 : inbox ? inboxHeight : screenTime ? 450 : controlsHeight))
     property real pageHeight: bodyHeight
     Behavior on pageHeight {
         enabled: panel.expanded && panel.expansion === 1
@@ -47,7 +48,7 @@ PanelWindow {
     }
     IpcHandler {
         target: "island"
-        function cleanup(): void { panel.openCleanup() }
+        function cleanup(): void { GlobalStates.openIsland("cleanup") }
         function controls(): void { GlobalStates.openIsland("controls") }
         function screentime(): void { GlobalStates.openIsland("screentime") }
         function toggleScreenTime(): void {
@@ -89,15 +90,6 @@ PanelWindow {
     }
     Timer { id: linger; interval: 150 }
     function closeControls() { GlobalStates.sidebarRightOpen = false }
-    function openCleanup() {
-        closeControls()
-        const existing = ToplevelManager.toplevels.values.find(window => window.appId === "cache-panel")
-        if (existing) {
-            existing.activate()
-            return
-        }
-        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/cache-panel"])
-    }
     function showSettings() {
         closeControls()
         GlobalStates.dashboardPage = 4
@@ -271,9 +263,16 @@ PanelWindow {
                     selected: panel.inbox
                     onClicked: GlobalStates.islandPage = "notifications"
                 }
-                IslandAction { label: "Cleanup"; icon: "cleaning_services"; onClicked: panel.openCleanup() }
+                IslandAction { label: "Cleanup"; icon: "cleaning_services"; selected: panel.cleanupActive; onClicked: GlobalStates.islandPage = "cleanup" }
                 IslandAction { label: "Time"; icon: "hourglass_top"; selected: panel.screenTime; onClicked: GlobalStates.islandPage = "screentime" }
                 IslandAction { label: ""; icon: "close"; Layout.fillWidth: false; implicitWidth: 34; onClicked: panel.closeControls() }
+            }
+            CleanupPage {
+                anchors.fill: parent
+                anchors.topMargin: 46
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                visible: panel.cleanupActive && panel.expanded
             }
             ScreenTimePage {
                 anchors.fill: parent
