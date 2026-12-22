@@ -83,7 +83,6 @@ AbstractBackgroundWidget {
     }
 
     property bool downloaded: false
-    property bool showLyrics: false
 
     property string displayedArtFilePath: {
         if (!root.artUrl || root.artUrl.length === 0) return ""
@@ -140,7 +139,7 @@ AbstractBackgroundWidget {
         implicitWidth: root.widgetWidth
         implicitHeight: (root.sizeMode === "2x3" || root.sizeMode === "2x2")
             ? root.doubleCardHeight
-            : (root.cardHeight + (root.sizeMode === "1x3" && root.showLyrics ? 264 : 0))
+            : root.cardHeight
         clip: true
 
         Behavior on implicitHeight {
@@ -153,7 +152,6 @@ AbstractBackgroundWidget {
                 if (root.sizeMode === "1x1") return oneByOneContent
                 if (root.sizeMode === "1x2") return oneByTwoContent
                 if (root.sizeMode === "2x2") return twoByTwoContent
-                if (root.sizeMode === "2x3") return twoByThreeContent
                 return oneByThreeContent
             }
         }
@@ -547,406 +545,238 @@ AbstractBackgroundWidget {
             }
         }
 
-        // 1x3
+        // Both wide sizes share one transport and artwork animation.
         Component {
             id: oneByThreeContent
-            Column {
-                anchors.fill: parent
-                spacing: 0
-
-                // Main Row
-                Item {
-                    width: parent.width
-                    height: root.cardHeight
-
-                    Item {
-                        id: artRect
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 102
-                        height: width
-
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: -3
-                            radius: width / 2
-                            color: Qt.alpha(Appearance.m3colors.m3primary, 0.18)
-                            border.color: Qt.alpha(Appearance.m3colors.m3primary, 0.34)
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "#13151d"
-                        }
-                        // The foil reflects a fixed light source as the printed face spins.
-                        ConicalGradient {
-                            anchors.fill: parent
-                            anchors.margins: 1
-                            cached: true
-                            source: Rectangle { width: 100; height: 100; radius: 50 }
-                            gradient: Gradient {
-                                GradientStop { position: 0; color: "#53576a" }
-                                GradientStop { position: 0.10; color: "#f8fcff" }
-                                GradientStop { position: 0.17; color: "#93dfef" }
-                                GradientStop { position: 0.23; color: "#9683b2" }
-                                GradientStop { position: 0.34; color: "#424859" }
-                                GradientStop { position: 0.45; color: "#f9e2bc" }
-                                GradientStop { position: 0.51; color: "#acb5c6" }
-                                GradientStop { position: 0.64; color: "#535969" }
-                                GradientStop { position: 0.76; color: "#ccacf0" }
-                                GradientStop { position: 0.82; color: "#fffefe" }
-                                GradientStop { position: 0.90; color: "#a8dbe0" }
-                                GradientStop { position: 1; color: "#53576a" }
-                            }
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 5
-                            radius: width / 2
-                            color: "#191b23"
-                            border.color: "#bcffffff"
-                        }
-                        Image {
-                            id: discArt
-                            anchors.centerIn: parent
-                            width: 88
-                            height: width
-                            fillMode: Image.PreserveAspectCrop
-                            source: root.displayedArtFilePath
-                            sourceSize: Qt.size(256, 256)
-                            asynchronous: true
-                            smooth: true
-                            layer.enabled: true
-                            layer.smooth: true
-                            layer.effect: OpacityMask {
-                                maskSource: Rectangle { width: discArt.width; height: width; radius: width / 2 }
-                            }
-                            NumberAnimation on rotation {
-                                from: 0
-                                to: 360
-                                duration: 16000
-                                loops: Animation.Infinite
-                                running: discArt.status === Image.Ready && discArt.visible
-                                paused: running && !(root.currentPlayer?.isPlaying ?? false)
-                            }
-                        }
-                        Rectangle {
-                            anchors.centerIn: parent
-                            visible: discArt.status === Image.Ready
-                            width: 20
-                            height: width
-                            radius: width / 2
-                            color: "#b5222430"
-                            border.color: "#adffffff"
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 10
-                                height: width
-                                radius: width / 2
-                                color: Appearance.m3colors.m3surface
-                                border.color: "#c1d2db"
-                            }
-                        }
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            visible: discArt.status !== Image.Ready
-                            text: "music_note"
-                            iconSize: 36
-                            color: "#d7dbea"
-                        }
-                    }
-
-                    ColumnLayout {
-                        anchors {
-                            left: artRect.right
-                            right: parent.right
-                            top: parent.top
-                            bottom: parent.bottom
-                            leftMargin: 16
-                            rightMargin: 14
-                        }
-                        spacing: 0
-
-                        // Title + artist
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 2
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: root.currentPlayer?.trackTitle || Translation.tr("Music")
-                                font.pixelSize: 17
-                                font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnPrimaryContainer
-                                elide: Text.ElideRight
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: root.currentPlayer?.trackArtist || ""
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.65
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        // Controls 
-                        Rectangle {
-                            id: controlsPill
-                            Layout.bottomMargin: 6
-                            Layout.alignment: Qt.AlignRight
-                            implicitWidth: controlsRow.implicitWidth + 10
-                            implicitHeight: root.buttonSize + 8
-                            radius: Appearance.rounding?.full ?? 999
-                            color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.9)
-
-                            RowLayout {
-                                id: controlsRow
-                                anchors.centerIn: parent
-                                spacing: 2
-                        
-                                RippleButton {
-                                    implicitWidth: root.buttonSize
-                                    implicitHeight: root.buttonSize
-                                    buttonRadius: Appearance.rounding?.full ?? 999
-                                    colBackground: root.showLyrics
-                                        ? Appearance.colors.colPrimary
-                                        : "transparent"
-                                    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                                    colRipple: Appearance.colors.colPrimaryContainerActive
-                                    downAction: () => { root.showLyrics = !root.showLyrics }
-
-                                    MaterialSymbol {
-                                        anchors.centerIn: parent
-                                        text: "lyrics"
-                                        iconSize: root.buttonIconSize
-                                        fill: root.showLyrics ? 1 : 0
-                                        color: root.showLyrics
-                                            ? Appearance.colors.colOnPrimary
-                                            : Appearance.colors.colOnPrimaryContainer
-                                    }
-                                }
-
-                                MaterialShapeWrappedMaterialSymbol {
-                                    shape: MaterialShape.Shape.Cookie12Sided
-                                    color: Appearance.colors.colPrimary
-                                    colSymbol: Appearance.colors.colOnPrimary
-                                    text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
-                                    iconSize: root.buttonIconSize + 12
-                                    fill: 1
-                                    padding: 8
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: root.currentPlayer?.togglePlaying()
-                                    }
-                                }
-
-                                RippleButton {
-                                    implicitWidth: root.buttonSize
-                                    implicitHeight: root.buttonSize
-                                    buttonRadius: Appearance.rounding?.full ?? 999
-                                    colBackground: "transparent"
-                                    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                                    colRipple: Appearance.colors.colPrimaryContainerActive
-                                    downAction: () => root.currentPlayer?.next()
-                                    altAction: () => root.currentPlayer?.previous()
-
-                                    MaterialSymbol {
-                                        anchors.centerIn: parent
-                                        text: "skip_next"
-                                        iconSize: root.buttonIconSize
-                                        fill: 1
-                                        color: Appearance.colors.colOnPrimaryContainer
-                                    }
-                                }
-                            }
-                        }
+            Item {
+                id: wide
+                readonly property bool large: root.sizeMode === "2x3"
+                readonly property color accent: "#8de6d2"
+                readonly property bool playing: root.currentPlayer?.isPlaying ?? false
+                function clock(seconds) {
+                    const n = Math.max(0, Math.floor(seconds || 0))
+                    return Math.floor(n / 60) + ":" + String(n % 60).padStart(2,"0")
+                }
+                Timer {
+                    running: wide.visible && wide.playing
+                    interval: 1000
+                    repeat: true
+                    onTriggered: root.currentPlayer?.positionChanged()
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: card.radius
+                    border.color: "#428ce5db"
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Qt.alpha("#294649", 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 0.55; color: Qt.alpha("#16222d", 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 1; color: Qt.alpha("#302b47", 1 - root.glassLevel * 0.47) }
                     }
                 }
-
-                // Divisor
                 Item {
-                    width: parent.width
-                    height: root.showLyrics ? 2 : 0
-                    visible: root.showLyrics
+                    id: artRect
+                    anchors.left: parent.left
+                    anchors.leftMargin: wide.large ? 39 : 13
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 96
+                    scale: wide.large ? 1.55 : 1
+                    height: width
 
                     Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width - 48
-                        height: 1
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: width / 2
+                        color: Qt.alpha(wide.accent, 0.18)
+                        border.color: Qt.alpha(wide.accent, 0.34)
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "#13151d"
+                    }
+                    // The foil reflects a fixed light source as the printed face spins.
+                    ConicalGradient {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        cached: true
+                        source: Rectangle { width: 100; height: 100; radius: 50 }
                         gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "transparent" }
-                            GradientStop { position: 0.2; color: Appearance.colors.colOnPrimaryContainer }
-                            GradientStop { position: 0.8; color: Appearance.colors.colOnPrimaryContainer }
-                            GradientStop { position: 1.0; color: "transparent" }
+                            GradientStop { position: 0; color: "#53576a" }
+                            GradientStop { position: 0.10; color: "#f8fcff" }
+                            GradientStop { position: 0.17; color: "#93dfef" }
+                            GradientStop { position: 0.23; color: "#9683b2" }
+                            GradientStop { position: 0.34; color: "#424859" }
+                            GradientStop { position: 0.45; color: "#f9e2bc" }
+                            GradientStop { position: 0.51; color: "#acb5c6" }
+                            GradientStop { position: 0.64; color: "#535969" }
+                            GradientStop { position: 0.76; color: "#ccacf0" }
+                            GradientStop { position: 0.82; color: "#fffefe" }
+                            GradientStop { position: 0.90; color: "#a8dbe0" }
+                            GradientStop { position: 1; color: "#53576a" }
                         }
-                        opacity: 0.15
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 5
+                        radius: width / 2
+                        color: "#191b23"
+                        border.color: "#bcffffff"
+                    }
+                    Image {
+                        id: discArt
+                        anchors.centerIn: parent
+                        width: 88
+                        height: width
+                        fillMode: Image.PreserveAspectCrop
+                        source: root.displayedArtFilePath
+                        sourceSize: Qt.size(256, 256)
+                        asynchronous: true
+                        smooth: true
+                        layer.enabled: true
+                        layer.smooth: true
+                        layer.effect: OpacityMask {
+                            maskSource: Rectangle { width: discArt.width; height: width; radius: width / 2 }
+                        }
+                        NumberAnimation on rotation {
+                            from: 0
+                            to: 360
+                            duration: 16000
+                            loops: Animation.Infinite
+                            running: discArt.status === Image.Ready && discArt.visible
+                            paused: running && !(root.currentPlayer?.isPlaying ?? false)
+                        }
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        visible: discArt.status === Image.Ready
+                        width: 20
+                        height: width
+                        radius: width / 2
+                        color: "#b5222430"
+                        border.color: "#adffffff"
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 10
+                            height: width
+                            radius: width / 2
+                            color: Appearance.m3colors.m3surface
+                            border.color: "#c1d2db"
+                        }
+                    }
+                    MaterialSymbol {
+                        anchors.centerIn: parent
+                        visible: discArt.status !== Image.Ready
+                        text: "music_note"
+                        iconSize: 36
+                        color: "#d7dbea"
                     }
                 }
 
                 Item {
-                    width: parent.width
-                    height: root.showLyrics ? 250 : 0
-                    visible: root.showLyrics
-
-                    Lyrics {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
-                        dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                    anchors.left: artRect.right
+                    anchors.leftMargin: wide.large ? 47 : 16
+                    anchors.right: parent.right
+                    anchors.rightMargin: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: wide.large ? 192 : 102
+                    Text {
+                        visible: wide.large
+                        text: wide.playing ? "NOW PLAYING" : root.currentPlayer ? "PAUSED" : "MUSIC"
+                        color: wide.accent
+                        font { pixelSize: 10; bold: true; letterSpacing: 1.8 }
                     }
-                }
-            }
-        }
-
-        // 2x3
-        Component {
-            id: twoByThreeContent
-
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
-
-                Rectangle {
-                    id: labelArea
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 82
-                    color: Appearance.colors.colSurfaceContainerLow
-                    topLeftRadius: root.auroraStyle ? 16 : card.radius
-                    topRightRadius: card.radius
-                    bottomLeftRadius: 0
-                    bottomRightRadius: root.auroraStyle ? 16 : 0
-
-                    RowLayout {
-                        anchors {
-                            fill: parent
-                            leftMargin: 14
-                            rightMargin: 16
-                            topMargin: 14
-                            bottomMargin: 14
-                        }
-                        spacing: 12
-
+                    Text {
+                        id: title
+                        y: wide.large ? 25 : 0
+                        width: parent.width
+                        text: root.currentPlayer?.trackTitle || "Music"
+                        textFormat: Text.PlainText
+                        font { pixelSize: wide.large ? 20 : 16; weight: Font.DemiBold }
+                        maximumLineCount: wide.large ? 2 : 1
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideRight
+                        color: "#f3f8ff"
+                    }
+                    Text {
+                        anchors.top: title.bottom
+                        anchors.topMargin: 2
+                        width: parent.width
+                        text: root.currentPlayer?.trackArtist || root.currentPlayer?.identity || "Nothing playing"
+                        textFormat: Text.PlainText
+                        font.pixelSize: wide.large ? 14 : 12
+                        elide: Text.ElideRight
+                        color: "#bbcad8"
+                    }
+                    Rectangle {
+                        id: progress
+                        width: parent.width
+                        y: wide.large ? 107 : 46
+                        height: 4
+                        radius: 2
+                        color: "#25ffffff"
                         Rectangle {
-                            id: labelArt
-                            Layout.preferredWidth: 54
-                            Layout.preferredHeight: 54
-                            Layout.alignment: Qt.AlignVCenter
-                            color: Appearance.colors.colPrimaryContainer
-                            radius: Appearance.rounding?.normal ?? 12
-                            clip: true
-                            layer.enabled: true
-                            layer.effect: OpacityMask {
-                                maskSource: Rectangle {
-                                    width: labelArt.width
-                                    height: labelArt.height
-                                    radius: labelArt.radius
+                            height: parent.height
+                            width: parent.width * root.mediaProgress
+                            radius: 2
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: wide.accent }
+                                GradientStop { position: 1; color: "#c1adff" }
+                            }
+                            Behavior on width { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+                        }
+                    }
+                    Text {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: transport.verticalCenter
+                        text: wide.clock(root.currentPlayer?.position)
+                        font.pixelSize: 11
+                        color: "#c3d4db"
+                    }
+                    Row {
+                        id: transport
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: wide.large ? 8 : 2
+                        spacing: wide.large ? 3 : 9
+                        Repeater {
+                            model: ["skip_previous",wide.playing ? "pause" : "play_arrow","skip_next"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                required property int index
+                                width: index === 1 ? 40 : 32
+                                height: width
+                                anchors.verticalCenter: parent.verticalCenter
+                                radius: width / 2
+                                color: index === 1 ? wide.accent : hover.hovered ? "#37ffffff" : "#12ffffff"
+                                scale: press.pressed ? 0.91 : hover.hovered ? 1.08 : 1
+                                Behavior on scale { NumberAnimation { duration: 125; easing.type: Easing.OutCubic } }
+                                MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData
+                                    fill: 1
+                                    iconSize: parent.index === 1 ? 24 : 19
+                                    color: parent.index === 1 ? "#123833" : "#e6f3fa"
                                 }
-                            }
-
-                            StyledImage {
-                                anchors.fill: parent
-                                source: root.displayedArtFilePath
-                                fillMode: Image.PreserveAspectCrop
-                                cache: false
-                                antialiasing: true
-                                sourceSize.width: labelArt.width * 2
-                                sourceSize.height: labelArt.height * 2
-                                visible: root.displayedArtFilePath !== ""
-                            }
-
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                fill: 1
-                                text: "music_note"
-                                iconSize: 22
-                                color: Appearance.colors.colOnPrimaryContainer
-                                visible: root.displayedArtFilePath === ""
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 2
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: root.currentPlayer?.trackTitle ?? Translation.tr("Play")
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                font.weight: Font.DemiBold
-                                font.italic: true
-                                color: Appearance.colors.colOnPrimaryContainer
-                                elide: Text.ElideRight
-                            }
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: root.currentPlayer?.trackArtist ?? "Something"
-                                font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.65
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        // Controls
-                        RowLayout { 
-                            spacing: 2 // There were buttons here but I removed them.
-
-                            MaterialShapeWrappedMaterialSymbol {
-                                shape: MaterialShape.Shape.Cookie12Sided
-                                color: Appearance.colors.colPrimary
-                                colSymbol: Appearance.colors.colOnPrimary
-                                text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
-                                iconSize: root.buttonIconSize + 10
-                                fill: 1
-                                padding: 6
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    onClicked: (mouse) => {
-                                        if (mouse.button === Qt.RightButton) {
-                                            root.currentPlayer?.next()
-                                        } else {
-                                            root.currentPlayer?.togglePlaying()
-                                        }
+                                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                                TapHandler {
+                                    id: press
+                                    onTapped: {
+                                        if (parent.index === 0) root.currentPlayer?.previous()
+                                        else if (parent.index === 1) root.currentPlayer?.togglePlaying()
+                                        else root.currentPlayer?.next()
                                     }
                                 }
                             }
                         }
                     }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.88)
-                    topLeftRadius: 0
-                    topRightRadius: root.auroraStyle ? 16 : 0
-                    bottomLeftRadius: root.auroraStyle ? 16 : card.radius
-                    bottomRightRadius: card.radius
-                    clip: true
-
-                    Lyrics {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
-                        dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                    Text {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: transport.verticalCenter
+                        text: root.currentPlayer?.length > 0 ? wide.clock(root.currentPlayer.length) : "–:––"
+                        font.pixelSize: 11
+                        color: "#c3d4db"
                     }
                 }
             }

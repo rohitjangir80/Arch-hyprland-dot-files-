@@ -284,6 +284,7 @@ Singleton {
                 property bool showSnapLines: true
                 property JsonObject widgets: JsonObject {
                     property bool blurWidgets: false
+                    property int glassIntensity: 20
                     property real blurRadius: 32
                     property JsonObject glass: JsonObject {
                         property bool enable: false

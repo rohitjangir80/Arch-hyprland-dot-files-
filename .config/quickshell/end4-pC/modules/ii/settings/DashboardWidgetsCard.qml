@@ -80,6 +80,8 @@ DashboardCard {
             }
         }
 
+        WidgetGlassControl {}
+
         GridLayout {
             id: grid
             Layout.fillWidth: true

@@ -119,11 +119,13 @@ AbstractBackgroundWidget {
         property bool currentMonth: true
         property bool isToday: false
         property bool bold: false
+        property bool weekend: false
+        readonly property bool styled: root.sizeMode === "2x2"
 
         implicitWidth: 28
         implicitHeight: 28
         radius: 14
-        color: isToday ? (root.auroraStyle ? "#da325d" : Appearance.colors.colPrimary) : "transparent"
+        color: isToday ? (styled ? "#8de6d2" : root.auroraStyle ? "#da325d" : Appearance.colors.colPrimary) : "transparent"
 
         StyledText {
             anchors.centerIn: parent
@@ -131,8 +133,8 @@ AbstractBackgroundWidget {
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.weight: parent.bold || parent.isToday ? Font.Bold : Font.Normal
             color: parent.isToday
-                ? (root.auroraStyle ? "white" : Appearance.colors.colOnPrimary)
-                : Appearance.colors.colOnLayer0
+                ? (parent.styled ? "#102d30" : root.auroraStyle ? "white" : Appearance.colors.colOnPrimary)
+                : parent.styled ? (parent.weekend ? "#d0bcff" : "#f2f7ff") : Appearance.colors.colOnLayer0
             opacity: parent.currentMonth ? 1.0 : 0.3
         }
     }
@@ -145,6 +147,19 @@ AbstractBackgroundWidget {
                       : root.sizeMode === "1x2" ? root.cardHeight
                       : root.cardHeight * 2 + root.cardSpacing
         widget: root
+
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            border.color: "#478de6d2"
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha("#254044", 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 0.52; color: Qt.alpha("#17232e", 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 1; color: Qt.alpha("#302b47", 1 - root.glassLevel * 0.47) }
+            }
+            visible: root.sizeMode === "2x2"
+        }
 
         Loader {
             anchors.fill: parent
@@ -302,22 +317,24 @@ AbstractBackgroundWidget {
 
                     StyledText {
                         Layout.fillWidth: true
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.weight: Font.Medium
-                        color: Appearance.colors.colOnPrimaryContainer
+                        font.pixelSize: 17
+                        font.weight: Font.DemiBold
+                        color: "#f2f7ff"
                         text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                        elide: Text.ElideRight
+                        TapHandler { onTapped: root.monthShift = 0 }
                     }
 
                     Rectangle {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        color: backHover.hovered ? "#408de6d2" : "#18ffffff"
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        HoverHandler { id: backHover }
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_left"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: "#f2f7ff"
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -328,14 +345,14 @@ AbstractBackgroundWidget {
 
                     Rectangle {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        color: navHover.hovered ? "#408de6d2" : "#18ffffff"
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        HoverHandler { id: navHover }
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_right"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: "#f2f7ff"
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -347,7 +364,7 @@ AbstractBackgroundWidget {
 
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: 4
+                    spacing: 7
                     Repeater {
                         model: ["Mo","Tu","We","Th","Fr","Sa","Su"]
                         delegate: StyledText {
@@ -355,8 +372,7 @@ AbstractBackgroundWidget {
                             horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: index >= 5 ? "#cfbaff" : "#8de6d2"
                             text: modelData
                         }
                     }
@@ -365,22 +381,24 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                    color: "#3404101c"
                     radius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
                         anchors.centerIn: parent
-                        spacing: -3
+                        spacing: -2
 
                         Repeater {
                             model: root.weeks
                             delegate: RowLayout {
                                 required property var modelData
-                                spacing: 4
+                                spacing: 7
                                 Repeater {
                                     model: parent.modelData
                                     delegate: DayCell {
                                         required property var modelData
+                                        required property int index
+                                        weekend: index >= 5
                                         day: modelData.day
                                         currentMonth: modelData.currentMonth
                                         isToday: modelData.isToday

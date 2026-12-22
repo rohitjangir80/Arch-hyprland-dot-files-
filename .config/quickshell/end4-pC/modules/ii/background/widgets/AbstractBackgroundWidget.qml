@@ -18,6 +18,22 @@ AbstractWidget {
 
     readonly property bool auroraStyle: Config.options.background.widgets.auroraWidgets.includes(configEntryName)
     property Item wallpaperItem: null
+    readonly property bool supportsGlass: configEntryName !== "clock" && configEntryName !== "visualizer"
+    readonly property real glassLevel: supportsGlass ? Math.max(0, Math.min(1, Config.options.background.widgets.glassIntensity / 100)) : 0
+    // Freestanding widgets keep their transparent silhouette at the default level.
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        radius: 24
+        visible: ["customText", "customImage", "sticker"].includes(root.configEntryName)
+            || (root.configEntryName === "userCard" && root.configEntry.sizeMode !== "1x2")
+        opacity: root.glassLevel
+        border.color: "#54ffffff"
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#29ffffff" }
+            GradientStop { position: 1; color: "#1916222d" }
+        }
+    }
 
     property bool visibleWhenLocked: Config.options.lock.showWidgets
     property var configEntry: Config.options.background.widgets[configEntryName]

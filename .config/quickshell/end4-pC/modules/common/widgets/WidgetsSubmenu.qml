@@ -44,6 +44,8 @@ Item {
             checked: Config.options.background.widgets.shadow 
             onCheckedChanged: Config.options.background.widgets.shadow = checked
         }
+        WidgetGlassControl {}
+
         ConfigSwitch {
             Layout.fillWidth: true
             buttonIcon: "blur_on"

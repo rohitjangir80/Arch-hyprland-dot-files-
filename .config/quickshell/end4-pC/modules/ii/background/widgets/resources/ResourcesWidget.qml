@@ -30,67 +30,65 @@ AbstractBackgroundWidget {
         property string icon: ""
         property string value: ""
         property string label: ""
-        property int shape: MaterialShape.Shape.Cookie12Sided
-        property color bgColor: Appearance.colors.colPrimaryContainer
-        property color shapeColor: Appearance.colors.colPrimary
-
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
-        color: statCard.bgColor
-        auroraAccent: label === "CPU" ? "#68caff" : label === "RAM" ? "#c690ff" : "#61e2b7"
+        auroraAccent: label === "CPU" ? "#82d9ff" : label === "RAM" ? "#c9adff" : "#8de6d2"
         Rectangle {
-            visible: root.auroraStyle
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 8
-            width: parent.width - 36
-            height: 4
-            radius: 2
-            color: "#4083838a"
-            Rectangle {
-                height: 4
-                width: parent.width * Math.min(1, (parseInt(statCard.value) || 0) / 100)
-                radius: 2
-                color: statCard.auroraAccent
+            anchors.fill: parent
+            radius: statCard.radius
+            border.color: Qt.alpha(statCard.auroraAccent, 0.32)
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(Qt.tint("#17232e", Qt.alpha(statCard.auroraAccent, 0.15)), 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 1; color: Qt.alpha("#151d2c", 1 - root.glassLevel * 0.47) }
             }
         }
-
-        ColumnLayout {
-            anchors {
-                fill: parent
-                margins: 14
+        Canvas {
+            id: gauge
+            anchors.centerIn: parent
+            width: 104; height: 104
+            property real fraction: Math.max(0,Math.min(1,(parseInt(statCard.value) || 0)/100))
+            Behavior on fraction { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+            onFractionChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.clearRect(0,0,width,height)
+                ctx.lineCap = "round"
+                ctx.lineWidth = 5
+                const start = Math.PI * 0.74
+                const sweep = Math.PI * 1.52
+                ctx.strokeStyle = "#25ffffff"
+                ctx.beginPath()
+                ctx.arc(52,52,46,start,start+sweep)
+                ctx.stroke()
+                if (fraction > 0) {
+                    ctx.strokeStyle = statCard.auroraAccent
+                    ctx.beginPath()
+                    ctx.arc(52,52,46,start,start+sweep*fraction)
+                    ctx.stroke()
+                }
             }
-            spacing: -4
-
-            MaterialShapeWrappedMaterialSymbol {
-                Layout.alignment: Qt.AlignRight
-                shape: root.auroraStyle ? MaterialShape.Shape.Circle : statCard.shape
-                color: root.auroraStyle ? statCard.auroraAccent : statCard.shapeColor
-                colSymbol: root.auroraStyle ? "#171923" : Appearance.colors.colOnPrimary
-                text: statCard.icon
-                iconSize: 18
-                fill: 1
-                padding: 6
-                implicitWidth: 34
-                implicitHeight: 34
-            }
-
-            Item { Layout.fillHeight: true }
-
-            StyledText {
-                text: statCard.value
-                font.pixelSize: Appearance.font.pixelSize.hugeass
-                font.weight: Font.Bold
-                color: Appearance.colors.colOnPrimaryContainer
-            }
-
-            StyledText {
-                text: statCard.label
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colOnPrimaryContainer
-                opacity: 0.6
-            }
+        }
+        MaterialSymbol {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 26
+            text: statCard.icon
+            iconSize: 20
+            color: statCard.auroraAccent
+            fill: 1
+        }
+        Text {
+            anchors.centerIn: parent
+            text: statCard.value
+            font { pixelSize: 23; weight: Font.DemiBold }
+            color: "#f3f8ff"
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 87
+            text: statCard.label.toUpperCase()
+            font { pixelSize: 10; weight: Font.Bold; letterSpacing: 1.1 }
+            color: statCard.auroraAccent
         }
     }
 
@@ -105,18 +103,14 @@ AbstractBackgroundWidget {
         }
 
         StatCard {
-            icon: "planner_review"
+            icon: "developer_board"
             value: Math.round(ResourceUsage.cpuUsage * 100) + "%"
             label: "CPU"
-            shape: MaterialShape.Shape.Gem
         }
         StatCard {
             icon: "memory"
             value: Math.round(ResourceUsage.memoryUsedPercentage * 100) + "%"
             label: "RAM"
-            shape: MaterialShape.Shape.Cookie4Sided
-            bgColor: Appearance.colors.colSecondaryContainer
-            shapeColor: Appearance.colors.colSecondary
         }
         StatCard {
             icon: root.hasBattery ? "battery_full" : "storage"
@@ -124,9 +118,6 @@ AbstractBackgroundWidget {
                 ? Math.round(Battery.percentage * 100) + "%"
                 : Math.round(ResourceUsage.diskUsedPercentage * 100) + "%"
             label: root.hasBattery ? "Battery" : "Disk"
-            shape: MaterialShape.Shape.Cookie12Sided
-            bgColor: Appearance.colors.colTertiaryContainer
-            shapeColor: Appearance.colors.colTertiary
         }
     }
     WidgetFlipHandle {
