@@ -732,12 +732,16 @@ ContentPage {
                 ConfigSelectionArray {
                     text: Translation.tr("Colors")
                     icon: "palette"
-                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     currentValue: settingsVisualizer.entry.colorSource
                     onSelected: newValue => {
                         settingsVisualizer.entry.colorSource = newValue;
                     }
                     options: [
+                        {
+                            displayName: Translation.tr("Aurora"),
+                            icon: "auto_awesome",
+                            value: "aurora"
+                        },
                         {
                             displayName: Translation.tr("Theme"),
                             icon: "palette",

@@ -110,11 +110,6 @@ Item {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
 
-            var grad = ctx.createLinearGradient(0, height, 0, 0)
-            grad.addColorStop(0.0, root.barColor)
-            grad.addColorStop(1.0, root.tipColor)
-            ctx.fillStyle = grad
-
             var bCount = root.barCount
             var bw = root.barW
             var gp = root.gap
@@ -125,6 +120,16 @@ Item {
                 var h = Math.max(3.2, Math.min(height, (root.barHeights[i] !== undefined ? root.barHeights[i] : 3.2)))
                 var x = startX + i * (bw + gp)
 
+                // Mirror the green-to-violet sweep and brighten louder bands.
+                var band = root.getU(i, bCount, root.wingMode)
+                var level = h / height
+                var hue = 0.42 + 0.31 * band + 0.025 * level
+                var body = Qt.hsva(hue, 0.78, 0.76 + 0.24 * level, 1)
+                var peak = Qt.hsva(hue + 0.035, 0.42, 1, 1)
+                var grad = ctx.createLinearGradient(0, height, 0, 0)
+                grad.addColorStop(0, body)
+                grad.addColorStop(1, peak)
+
                 if (root.style === "cava") {
                     // ── CAVA SPECTRUM BARS (EQUALIZER WITH NEON PEAK CAP) ────
                     var barH = Math.max(2.5, h)
@@ -133,7 +138,7 @@ Item {
                     ctx.fillRect(x, topY, bw, barH)
 
                     // Peak line cap floating 2px above bar
-                    ctx.fillStyle = root.tipColor
+                    ctx.fillStyle = peak
                     var peakY = Math.max(0, topY - 2.5)
                     ctx.fillRect(x, peakY, bw, 1.2)
                 } else if (root.style === "blocks") {
@@ -144,7 +149,7 @@ Item {
                     var numBlocks = Math.max(1, Math.floor(h / step))
                     for (var b = 0; b < numBlocks; b++) {
                         var blockY = height - (b + 1) * step + blockGap
-                        ctx.fillStyle = (b >= numBlocks - 1) ? root.tipColor : root.barColor
+                        ctx.fillStyle = (b >= numBlocks - 1) ? peak : body
                         ctx.fillRect(x, blockY, bw, blockH)
                     }
                 } else if (root.style === "hairline") {

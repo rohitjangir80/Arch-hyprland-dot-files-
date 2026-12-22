@@ -16,7 +16,7 @@ AbstractBackgroundWidget {
 
     readonly property string style: DesktopWidgets.visualizerStyle
     readonly property bool shaderStyle: style !== "bars"
-    readonly property bool useCoverColors: shaderStyle && !root.wallPalette && !root.auroraStyle && configEntry.colorSource === "cover"
+    readonly property bool useCoverColors: configEntry.colorSource === "cover"
     implicitWidth: screenWidth
     implicitHeight: shaderStyle ? (configEntry.height ?? 260) : 240
     x: 0
@@ -38,7 +38,22 @@ AbstractBackgroundWidget {
         const lifted = colors.map(c => Qt.hsla(Math.max(c.hslHue, 0), Math.max(c.hslSaturation, 0.45), Math.min(Math.max(c.hslLightness, 0.62), 0.85), 1));
         return lifted.slice(0, 3);
     }
-    readonly property var visualizerColors: root.wallPalette ? [root.wallPalette.primary, root.wallPalette.third, root.wallPalette.secondary] : root.auroraStyle ? [Qt.color("#65ebd6"), Qt.color("#809bff"), Qt.color("#ee9cff")] : (root.useCoverColors && root.coverPalette) ? root.coverPalette : root.themePalette
+    readonly property bool auroraColors: configEntry.colorSource === "aurora"
+    readonly property var visualizerColors: {
+        if (auroraColors) {
+            const drift = 0.035 * Math.sin(levelEngine.time * 0.36)
+            const pulse = Math.max(0, Math.min(1, levelEngine.bass))
+            return [
+                Qt.hsva(0.43 + drift, 0.76, 0.88 + 0.12 * pulse, 1),
+                Qt.hsva(0.56 - drift * 0.65, 0.74, 0.92 + 0.08 * pulse, 1),
+                Qt.hsva(0.76 + drift, 0.56 - 0.22 * pulse, 1, 1)
+            ]
+        }
+        if (useCoverColors && coverPalette) return coverPalette
+        if (wallPalette) return [wallPalette.primary, wallPalette.third, wallPalette.secondary]
+        if (auroraStyle) return [Qt.color("#65ebd6"), Qt.color("#809bff"), Qt.color("#ee9cff")]
+        return themePalette
+    }
 
     // Cover art of the current track, cached like the media widget does
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
@@ -179,12 +194,18 @@ AbstractBackgroundWidget {
                     anchors.bottom: parent.bottom
 
                     property real intensity: pointValue / bars.maxBarHeight
-                    color: Qt.rgba(
-                        Appearance.colors.colPrimary.r * intensity + Appearance.colors.colPrimaryContainer.r * (1 - intensity),
-                        Appearance.colors.colPrimary.g * intensity + Appearance.colors.colPrimaryContainer.g * (1 - intensity),
-                        Appearance.colors.colPrimary.b * intensity + Appearance.colors.colPrimaryContainer.b * (1 - intensity),
-                        1
-                    )
+                    color: {
+                        const t = index / Math.max(1, bars.barCount - 1)
+                        const colors = root.visualizerColors
+                        const base = t < 0.5 ? colors[0] : colors[1]
+                        const next = t < 0.5 ? colors[1] : colors[2]
+                        const blend = t < 0.5 ? t * 2 : t * 2 - 1
+                        const glow = 0.24 * Math.min(1, intensity)
+                        return Qt.rgba(
+                            (base.r + (next.r - base.r) * blend) * (1 - glow) + glow,
+                            (base.g + (next.g - base.g) * blend) * (1 - glow) + glow,
+                            (base.b + (next.b - base.b) * blend) * (1 - glow) + glow, 1)
+                    }
 
                     Behavior on height {
                         NumberAnimation { duration: bars.smoothingDuration; easing.type: Easing.OutQuad }
