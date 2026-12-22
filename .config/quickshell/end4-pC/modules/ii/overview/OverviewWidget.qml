@@ -27,7 +27,7 @@ Item {
     property var windowAddresses: HyprlandData.addresses
     property var monitorData: HyprlandData.monitors.find(m => m.id === root.monitor?.id)
     property real scale: Config.options.overview.scale
-    property color activeBorderColor: Appearance.colors.colSecondary
+    property color activeBorderColor: Appearance.m3colors.darkmode ? "#92ddf0" : "#326da2"
 
     property real workspaceImplicitWidth: (monitorData?.transform % 2 === 1) ? 
         ((monitor.height - monitorData?.reserved[0] - monitorData?.reserved[2]) * root.scale / monitor.scale) :
@@ -35,15 +35,15 @@ Item {
     property real workspaceImplicitHeight: (monitorData?.transform % 2 === 1) ? 
         ((monitor.width - monitorData?.reserved[1] - monitorData?.reserved[3]) * root.scale / monitor.scale) :
         ((monitor.height - monitorData?.reserved[1] - monitorData?.reserved[3]) * root.scale / monitor.scale)
-    property real largeWorkspaceRadius: Appearance.rounding.large
-    property real smallWorkspaceRadius: Appearance.rounding.verysmall
+    property real largeWorkspaceRadius: 19
+    property real smallWorkspaceRadius: 17
 
     property real workspaceNumberMargin: 80
     property real workspaceNumberSize: 250 * monitor.scale
     property int workspaceZ: 0
     property int windowZ: 1
     property int windowDraggingZ: 99999
-    property real workspaceSpacing: 5
+    property real workspaceSpacing: 9
 
     property int draggingFromWorkspace: -1
     property int draggingTargetWorkspace: -1
@@ -80,14 +80,25 @@ Item {
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
         }
-        property real padding: 10
+        property real padding: 12
         anchors.fill: parent
         anchors.margins: Appearance.sizes.elevationMargin
 
         implicitWidth: workspaceColumnLayout.implicitWidth + padding * 2
         implicitHeight: workspaceColumnLayout.implicitHeight + padding * 2
         radius: root.largeWorkspaceRadius + padding
-        color: Appearance.colors.colUiSurfaceContainer
+        color: Qt.alpha(Appearance.colors.colUiSurfaceContainer, 0.92)
+        border.color: Qt.alpha(root.activeBorderColor, 0.32)
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#2056e3d2" }
+                GradientStop { position: 0.5; color: "#098daafb" }
+                GradientStop { position: 1; color: "#24bf8aea" }
+            }
+        }
 
         Column { // Workspaces
             id: workspaceColumnLayout
@@ -110,14 +121,17 @@ Item {
                             required property int index
                             property int colIndex: index
                             property int workspaceValue: root.workspaceGroup * root.workspacesShown + getWsInCell(row.index, colIndex)
-                            property color defaultWorkspaceColor: Appearance.colors.colSurfaceContainerLow
+                            readonly property bool selected: workspaceValue === root.effectiveActiveWorkspaceId
+                            readonly property color tone: ["#66daca", "#8dafff", "#c09afb", "#f4a6bc", "#f7c385"][index % 5]
+                            property color defaultWorkspaceColor: Qt.tint(Appearance.colors.colSurfaceContainerLow, Qt.alpha(tone, selected ? 0.22 : 0.095))
                             property color hoveredWorkspaceColor: ColorUtils.mix(defaultWorkspaceColor, Appearance.colors.colLayer1Hover, 0.1)
                             property color hoveredBorderColor: Appearance.colors.colLayer2Hover
                             property bool hoveredWhileDragging: false
 
                             implicitWidth: root.workspaceImplicitWidth
                             implicitHeight: root.workspaceImplicitHeight
-                            color: hoveredWhileDragging ? hoveredWorkspaceColor : defaultWorkspaceColor
+                            color: hoveredWhileDragging ? hoveredWorkspaceColor : workspaceArea.containsMouse ? Qt.tint(defaultWorkspaceColor, Qt.alpha(tone, 0.15)) : defaultWorkspaceColor
+                            Behavior on color { ColorAnimation { duration: 160 } }
                             property bool workspaceAtLeft: colIndex === 0
                             property bool workspaceAtRight: colIndex === Config.options.overview.columns - 1
                             property bool workspaceAtTop: row.index === 0
@@ -127,23 +141,25 @@ Item {
                             bottomLeftRadius: (workspaceAtLeft && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             border.width: 2
-                            border.color: hoveredWhileDragging ? hoveredBorderColor : "transparent"
+                            border.color: hoveredWhileDragging ? hoveredBorderColor : Qt.alpha(tone, workspaceArea.containsMouse ? 0.55 : 0.12)
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: workspace.workspaceValue
+                                text: String(workspace.workspaceValue).padStart(2, "0")
                                 font {
                                     pixelSize: root.workspaceNumberSize * root.scale
                                     weight: Font.DemiBold
                                     family: Appearance.font.family.expressive
                                 }
-                                color: ColorUtils.transparentize(Appearance.colors.colOnLayer1, 0.8)
+                                color: Qt.alpha(Appearance.colors.colOnLayer1, workspace.selected ? 0.58 : 0.33)
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
 
                             MouseArea {
                                 id: workspaceArea
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
                                 anchors.fill: parent
                                 acceptedButtons: Qt.LeftButton
                                 onPressed: {
@@ -373,6 +389,15 @@ Item {
                 bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                 border.width: 2
                 border.color: root.activeBorderColor
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 4
+                    width: Math.min(44, parent.width * 0.28)
+                    height: 4
+                    radius: 2
+                    color: root.activeBorderColor
+                }
                 Behavior on x {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                 }

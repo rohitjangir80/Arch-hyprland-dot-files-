@@ -17,7 +17,7 @@ ContentPage {
     }
 
     property var allWidgets: [
-        { id: "leftSidebarButton", name: Translation.tr("Left Sidebar Button"),  icon: "left_panel_open" },
+        { id: "leftSidebarButton", name: Translation.tr("Music Player Button"),  icon: "left_panel_open" },
         { id: "workspaces",        name: Translation.tr("Workspaces"),           icon: "steppers" },
         { id: "weatherBar",        name: Translation.tr("Weather"),              icon: "flare" },
         { id: "liveWallpaper",     name: Translation.tr("Live wallpaper"),        icon: "play_pause" },
@@ -81,7 +81,7 @@ ContentPage {
     readonly property var widgetSections: ({
         dynamicIsland: Translation.tr("Dynamic Island"),
         sysTray: Translation.tr("Tray"),
-        leftSidebarButton: Translation.tr("Left sidebar button"),
+        leftSidebarButton: Translation.tr("Music player button"),
         divisor: Translation.tr("Divider"),
         utilButtons: Translation.tr("Utility buttons"),
         workspaces: Translation.tr("Workspaces"),
@@ -501,7 +501,7 @@ ContentPage {
         ContentSection {
             icon: "right_panel_open"
             shape: MaterialShape.Shape.Pentagon
-            title: Translation.tr("Left sidebar button")
+            title: Translation.tr("Music player button")
             visible: page.isUsed("leftSidebarButton")
 
             GroupedList {

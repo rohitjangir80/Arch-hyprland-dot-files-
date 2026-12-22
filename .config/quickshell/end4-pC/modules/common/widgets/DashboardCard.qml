@@ -17,15 +17,19 @@ Rectangle {
     property real travelX: 0
     property real travelY: 0
 
-    property real animScale: 0.25
+    property real animScale: 0.95
     property real animOpacity: 0
-    property real offsetX: travelX
-    property real offsetY: travelY
+    property real offsetX: Math.sign(travelX) * 16
+    property real offsetY: Math.sign(travelY) * 20
 
     readonly property bool glassDimmed: Config.options.background.widgets.glass.enable && Qt.colorEqual(tint, Appearance.colors.colLayer1)
 
     color: blurSource ? "transparent" : glassDimmed ? ColorUtils.applyAlpha(ColorUtils.mix(tint, "#000000", 0.5), 0.6) : tint
     radius: cardRadius
+    border.width: 1
+    border.color: Qt.alpha(Appearance.colors.colOnLayer0, hover.hovered ? 0.21 : 0.085)
+    HoverHandler { id: hover; blocking: false }
+    Behavior on border.color { ColorAnimation { duration: 170 } }
 
     transformOrigin: Item.Center
     scale: animScale
@@ -54,10 +58,10 @@ Rectangle {
         id: enterAnim
         PauseAnimation { duration: root.animIndex * root.staggerMs }
         ParallelAnimation {
-            SpringAnimation { target: root; property: "animScale"; to: 1; spring: 2.6 * root.speed; damping: 0.32 }
-            SpringAnimation { target: root; property: "offsetX"; to: 0; spring: 2.6 * root.speed; damping: 0.32 }
-            SpringAnimation { target: root; property: "offsetY"; to: 0; spring: 2.6 * root.speed; damping: 0.32 }
-            NumberAnimation { target: root; property: "animOpacity"; to: 1; duration: 220 / root.speed; easing.type: Easing.OutQuad }
+            NumberAnimation { target: root; property: "animScale"; to: 1; duration: 340 / root.speed; easing.type: Easing.OutQuint }
+            NumberAnimation { target: root; property: "offsetX"; to: 0; duration: 320 / root.speed; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root; property: "offsetY"; to: 0; duration: 340 / root.speed; easing.type: Easing.OutQuint }
+            NumberAnimation { target: root; property: "animOpacity"; to: 1; duration: 210 / root.speed; easing.type: Easing.OutCubic }
         }
     }
 
@@ -65,10 +69,10 @@ Rectangle {
         id: exitAnim
         PauseAnimation { duration: root.animIndex * (root.staggerMs - 4) }
         ParallelAnimation {
-            NumberAnimation { target: root; property: "animScale"; to: 0.25; duration: 260 / root.speed; easing.type: Easing.InBack }
-            NumberAnimation { target: root; property: "offsetX"; to: root.travelX; duration: 280 / root.speed; easing.type: Easing.InQuad }
-            NumberAnimation { target: root; property: "offsetY"; to: root.travelY; duration: 280 / root.speed; easing.type: Easing.InQuad }
-            NumberAnimation { target: root; property: "animOpacity"; to: 0; duration: 220 / root.speed; easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "animScale"; to: 0.97; duration: 190 / root.speed; easing.type: Easing.InCubic }
+            NumberAnimation { target: root; property: "offsetX"; to: Math.sign(root.travelX) * 10; duration: 190 / root.speed; easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "offsetY"; to: Math.sign(root.travelY) * 12; duration: 190 / root.speed; easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "animOpacity"; to: 0; duration: 170 / root.speed; easing.type: Easing.InQuad }
         }
     }
 
@@ -77,6 +81,6 @@ Rectangle {
     Connections {
         target: root.pager
         ignoreUnknownSignals: true
-        function onPageExitRequested() { exitAnim.restart() }
+        function onPageExitRequested() { enterAnim.stop(); exitAnim.restart() }
     }
 }

@@ -38,12 +38,10 @@ Scope {
         sourceComponent: PanelWindow {
             id: win
             screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-            anchors { top: true; left: true }
-            margins { top: Config.options.island.bottom ? 12 : 50; left: 12 }
+            anchors { top: true; bottom: true; left: true; right: true }
+            mask: Region { item: card }
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
-            implicitWidth: Math.min(screen.width-24, root.advanced ? 838 : 550)
-            implicitHeight: Math.min(screen.height-74, root.advanced ? 656 : 510)
             color: "transparent"
             WlrLayershell.namespace: "quickshell:sidebarLeft"
             WlrLayershell.layer: WlrLayer.Overlay
@@ -55,7 +53,57 @@ Scope {
                 function onDismissed() { GlobalStates.sidebarLeftOpen = false }
             }
             Rectangle {
-                anchors.fill: parent
+                id: card
+                readonly property var prefs: Config.options.sidebar
+                width: Math.min(win.width-16, root.advanced ? 838 : 550)
+                height: Math.min(win.height-16, root.advanced ? 656 : 510)
+                readonly property real spanX: Math.max(0, win.width-width-16)
+                readonly property real spanY: Math.max(0, win.height-height-16)
+                property real dragX: 0
+                property real dragY: 0
+                x: Math.round(8 + Math.max(0, Math.min(spanX, grip.moving ? dragX : prefs.musicX < 0 ? 4 : prefs.musicX*spanX)))
+                y: Math.round(8 + Math.max(0, Math.min(spanY, grip.moving ? dragY : prefs.musicY < 0 ? (Config.options.island.bottom ? 4 : 42) : prefs.musicY*spanY)))
+                MouseArea {
+                    id: grip
+                    z: 10
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width * 0.48
+                    height: 24
+                    hoverEnabled: true
+                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    property point grab
+                    property bool moving: false
+                    onCanceled: moving = false
+                    onPressed: mouse => {
+                        grab = Qt.point(mouse.x + x, mouse.y)
+                    }
+                    onPositionChanged: mouse => {
+                        if (!pressed) return
+                        const pt = mapToItem(win.contentItem, mouse.x, mouse.y)
+                        card.dragX = pt.x - grab.x - 8
+                        card.dragY = pt.y - grab.y - 8
+                        moving = true
+                    }
+                    onReleased: {
+                        if (!moving) return
+                        if (card.spanX) card.prefs.musicX = Math.max(0, Math.min(1, card.dragX / card.spanX))
+                        if (card.spanY) card.prefs.musicY = Math.max(0, Math.min(1, card.dragY / card.spanY))
+                        moving = false
+                    }
+                    onDoubleClicked: {
+                        card.prefs.musicX = -1
+                        card.prefs.musicY = -1
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        height: 4; radius: 2
+                        width: grip.containsMouse ? 76 : 50
+                        color: root.advanced ? Appearance.colors.colPrimary : "#f4bdd8"
+                        opacity: grip.containsMouse ? 1 : 0.52
+                        Behavior on width { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
+                    }
+                }
                 radius: 19
                 color: root.advanced ? Appearance.colors.colLayer0 : "#f11a151e"
                 border.color: "#56efb4d2"
@@ -81,7 +129,7 @@ Scope {
                     opacity: 0.14
                     layer.enabled: true
                     layer.effect: OpacityMask {
-                        maskSource: Rectangle { width: win.width-4; height: win.height-4; radius: 18 }
+                        maskSource: Rectangle { width: card.width-4; height: card.height-4; radius: 18 }
                     }
                 }
                 EqualizerView {
@@ -103,7 +151,7 @@ Scope {
                 MusicDeck {
                     anchors.centerIn: parent
                     width: 506; height: 466
-                    scale: Math.min(1, (win.width-24)/width, (win.height-24)/height)
+                    scale: Math.min(1, (card.width-24)/width, (card.height-24)/height)
                     visible: !root.advanced
                     eq: parent.eqController
                     onAdvanced: root.advanced = true

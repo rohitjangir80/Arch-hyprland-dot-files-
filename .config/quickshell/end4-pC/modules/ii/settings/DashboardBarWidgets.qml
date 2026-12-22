@@ -5,7 +5,7 @@ QtObject {
     readonly property var multipleAllowed: ["visualizer", "divisor"]
 
     readonly property var all: [
-        { id: "leftSidebarButton", name: Translation.tr("Left Sidebar Button"), icon: "left_panel_open" },
+        { id: "leftSidebarButton", name: Translation.tr("Music Player Button"), icon: "left_panel_open" },
         { id: "workspaces", name: Translation.tr("Workspaces"), icon: "steppers" },
         { id: "weatherBar", name: Translation.tr("Weather"), icon: "flare" },
         { id: "liveWallpaper", name: Translation.tr("Live wallpaper"), icon: "play_pause" },

@@ -15,7 +15,7 @@ Item {
 
     property int currentPage: GlobalStates.dashboardPage
     property int pendingPage: GlobalStates.dashboardPage
-    property int staggerMs: 45 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)
+    property int staggerMs: 24 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)
     property var pageBoxes: buildPage(GlobalStates.dashboardPage)
     property int selectedIndex: 0
     property bool searchOpen: false
@@ -253,12 +253,22 @@ Item {
 
     Timer {
         id: switchTimer
-        interval: (320 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)) + Math.max(root.pageBoxes.length, 6) * (root.staggerMs - 4)
+        interval: (235 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)) + Math.max(root.pageBoxes.length, 6) * (root.staggerMs - 4)
         onTriggered: {
             root.currentPage = root.pendingPage;
             GlobalStates.dashboardPage = root.currentPage;
             root.selectedIndex = 0;
             root.pageBoxes = root.buildPage(root.currentPage);
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#1b9975ed" }
+            GradientStop { position: 0.54; color: "transparent" }
+            GradientStop { position: 1; color: "#1776cfe8" }
         }
     }
 
@@ -305,8 +315,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 radius: height / 2
                 color: ui.surface
-                border.width: 2
-                border.color: ui.accent
+                border.width: 1
+                border.color: Qt.alpha(ui.accent, 0.44)
                 implicitHeight: 44
                 implicitWidth: distroPillRow.implicitWidth + 28
 
@@ -341,6 +351,8 @@ Item {
 
                     delegate: RippleButton {
                         id: navBtn
+                        scale: down ? 0.96 : hovered ? 1.035 : 1
+                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                         required property int index
                         required property var modelData
 
@@ -706,6 +718,7 @@ Item {
             active: root.currentPage === root.homePage
 
             sourceComponent: DashboardHomePage {
+                media: mediaState
                 pager: root
                 staggerMs: root.staggerMs
             }

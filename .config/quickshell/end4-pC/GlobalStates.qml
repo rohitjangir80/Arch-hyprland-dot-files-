@@ -105,7 +105,7 @@ Singleton {
 
     readonly property var hotCornerOptions: [
         { displayName: Translation.tr("None"),                  value: "none" },
-        { displayName: Translation.tr("Left Sidebar"),           value: "sidebarLeftOpen" },
+        { displayName: Translation.tr("Music Player"),           value: "sidebarLeftOpen" },
         { displayName: Translation.tr("Island controls"),          value: "sidebarRightOpen" },
         { displayName: Translation.tr("Overview Launcher"),               value: "overviewOpen" },
         { displayName: Translation.tr("Wallpaper Selector"),     value: "wallpaperSelectorOpen" },

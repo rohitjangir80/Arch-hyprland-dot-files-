@@ -21,8 +21,8 @@ Item {
     readonly property string avatarPath: Config.options.profile.avatarPath !== "" && Config.options.profile.avatarPicture !== ""
         ? Config.options.profile.avatarPicture
         : `${FileUtils.trimFileProtocol(Directories.home)}/.face`
-    readonly property bool typing: flip.showBack || tasksCard.adding
-    readonly property int pendingTasks: Todo.list.filter(t => !t.done).length
+    readonly property bool typing: flip.showBack
+    required property var media
 
     readonly property string greeting: {
         const h = DateTime.clock.date.getHours();
@@ -221,7 +221,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 100
-                    tint: Appearance.colors.colPrimaryContainer
+                    tint: Qt.tint(Appearance.colors.colPrimaryContainer, "#29957bfa")
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 0
@@ -863,10 +863,11 @@ Item {
 
                 DashboardCard {
                     id: clockCard
+                    Layout.preferredHeight: 208
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 180
-                    tint: Appearance.colors.colPrimaryContainer
+                    tint: Qt.tint(Appearance.colors.colPrimaryContainer, "#2779c8f4")
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 3
@@ -884,387 +885,103 @@ Item {
                             }
                         }
 
-                        MaterialShape {
-                            id: sunShape
-                            shape: MaterialShape.Shape.Sunny
-                            implicitSize: Math.min(clockCard.height * 0.95, 210)
-                            color: Appearance.colors.colPrimary
-                            anchors.right: parent.right
-                            anchors.rightMargin: -sunShape.implicitSize * 0.35
-                            anchors.top: parent.top
-                            anchors.topMargin: -sunShape.implicitSize * 0.15
-                        }
-
-                        ColumnLayout {
-                            anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.margins: 16
-                            spacing: 0
-
-                            StyledText {
-                                text: Qt.locale().toString(DateTime.clock.date, "dddd MMMM d")
-                                font.pixelSize: Appearance.font.pixelSize.normal
-                                font.weight: Font.Medium
-                                color: Appearance.colors.colPrimary
+                        Rectangle {
+                            anchors.fill: parent
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: "#1b708bff" }
+                                GradientStop { position: 1; color: "#30fa9fcd" }
                             }
-
+                        }
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            spacing: 3
                             StyledText {
-                                text: DateTime.use12HourFormat ? DateTime.time.replace(/\s*[ap]\.?\s?m\.?\s*$/i, "") : DateTime.time
+                                text: Qt.locale().toString(DateTime.clock.date, "dddd, MMM d")
                                 color: Appearance.colors.colOnPrimaryContainer
-                                font {
-                                    pixelSize: 56
-                                    weight: Config.options.background.widgets.clock.digital.font.weight
-                                    family: Config.options.background.widgets.clock.digital.font.family
-                                    variableAxes: ({
-                                        "wdth": Config.options.background.widgets.clock.digital.font.width,
-                                        "ROND": Config.options.background.widgets.clock.digital.font.roundness
-                                    })
+                                font.weight: Font.Medium
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: 6
+                                StyledText {
+                                    text: Qt.formatTime(DateTime.clock.date, DateTime.use12HourFormat ? "h:mm AP" : "HH:mm").split(" ")[0]
+                                    font.pixelSize: Math.min(56, clockCard.height * 0.27, clockCard.width * 0.15)
+                                    font.weight: Font.Medium
+                                    color: Appearance.colors.colOnPrimaryContainer
+                                }
+                                StyledText {
+                                    visible: DateTime.use12HourFormat
+                                    text: Qt.locale().toString(DateTime.clock.date, "AP")
+                                    font.pixelSize: 14
+                                    color: Appearance.colors.colOnPrimaryContainer
+                                }
+                                Item { Layout.fillWidth: true }
+                                Rectangle {
+                                    implicitWidth: Math.min(58, clockCard.width * 0.17)
+                                    implicitHeight: implicitWidth
+                                    radius: width/2
+                                    color: Qt.alpha(Appearance.colors.colOnPrimaryContainer, 0.11)
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: Icons.getWeatherIcon(Weather.data.wCode) || "cloud"
+                                        iconSize: parent.width * 0.59
+                                        fill: 1
+                                        color: Appearance.m3colors.darkmode ? "#ffda98" : "#8a4b00"
+                                    }
                                 }
                             }
-
-                            StyledText {
-                                Layout.topMargin: -10
-                                visible: DateTime.use12HourFormat
-                                text: Qt.locale().toString(DateTime.clock.date, "AP")
-                                font.pixelSize: Appearance.font.pixelSize.normal
-                                font.weight: Font.Medium
-                                color: Appearance.colors.colPrimary
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 1
+                                color: Qt.alpha(Appearance.colors.colOnPrimaryContainer, 0.18)
                             }
-                        }
-
-                        ColumnLayout {
-                            anchors.left: parent.left
-                            anchors.bottom: parent.bottom
-                            anchors.margins: 16
-                            spacing: 0
-
-                            StyledText {
-                                text: Weather.data.city
-                                font.pixelSize: Appearance.font.pixelSize.normal
-                                font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnPrimaryContainer
-                            }
-                            StyledText {
-                                text: Weather.data.description
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.75
-                            }
-
                             RowLayout {
-                                Layout.topMargin: 2
-                                spacing: 8
-
-                                MaterialSymbol {
-                                    text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
-                                    iconSize: 30
-                                    fill: 1
-                                    color: Appearance.colors.colPrimary
+                                Layout.fillWidth: true
+                                Layout.topMargin: 5
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: Weather.data.city
+                                        font.weight: Font.DemiBold
+                                        color: Appearance.colors.colOnPrimaryContainer
+                                    }
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: Weather.data.description
+                                        font.pixelSize: 12
+                                        opacity: 0.8
+                                        color: Appearance.colors.colOnPrimaryContainer
+                                    }
                                 }
                                 StyledText {
                                     text: Weather.data.temp || "--"
-                                    font.pixelSize: 28
+                                    font.pixelSize: 24
                                     font.weight: Font.DemiBold
-                                    color: Appearance.colors.colPrimary
+                                    color: Appearance.colors.colOnPrimaryContainer
                                 }
                             }
                         }
                     }
                 }
 
-                DashboardCard {
+                DashboardDisc {
                     Layout.fillWidth: true
-                    id: tasksCard
-                    property bool adding: false
-                    Layout.preferredHeight: tasksContent.implicitHeight + 28
-                    tint: Appearance.colors.colSecondaryContainer
+                    Layout.fillHeight: true
+                    Layout.preferredHeight: 322
+                    Layout.minimumHeight: 260
                     pager: root.pager
+                    media: root.media
                     staggerMs: root.staggerMs
                     animIndex: 4
-                    travelX: 300
-                    travelY: 200
-
-                    ColumnLayout {
-                        id: tasksContent
-                        anchors.fill: parent
-                        anchors.margins: 14
-                        spacing: 10
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-
-                            MaterialShapeWrappedMaterialSymbol {
-                                shape: MaterialShape.Shape.Clover4Leaf
-                                text: root.pendingTasks === 0 && Todo.list.length > 0 ? "celebration" : "checklist"
-                                iconSize: 26
-                                fill: 1
-                                padding: 11
-                                color: Appearance.colors.colSecondary
-                                colSymbol: Appearance.colors.colOnSecondary
-                            }
-
-                            ColumnLayout {
-                                spacing: 0
-
-                                StyledText {
-                                    text: Translation.tr("Tasks")
-                                    font.pixelSize: Appearance.font.pixelSize.larger
-                                    font.weight: Font.DemiBold
-                                    color: Appearance.colors.colOnSecondaryContainer
-                                }
-                                StyledText {
-                                    text: Todo.list.length === 0 ? Translation.tr("Nothing to do")
-                                        : root.pendingTasks === 0 ? Translation.tr("All done")
-                                        : root.pendingTasks + " " + Translation.tr("left")
-                                    font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSecondaryContainer
-                                    opacity: 0.75
-                                }
-                            }
-
-                            Item { Layout.fillWidth: true }
-
-                            StyledText {
-                                text: `${Todo.list.length - root.pendingTasks}/${Todo.list.length}`
-                                font.pixelSize: Appearance.font.pixelSize.larger
-                                font.weight: Font.Light
-                                color: Appearance.colors.colOnSecondaryContainer
-                            }
-
-                            RippleButton {
-                                implicitWidth: 32
-                                implicitHeight: 32
-                                buttonRadius: 16
-                                colBackground: Appearance.colors.colPrimary
-                                colBackgroundHover: Appearance.colors.colPrimaryHover
-                                colRipple: Appearance.colors.colPrimaryActive
-                                downAction: () => Qt.callLater(() => tasksCard.adding = true)
-                                contentItem: Item {
-                                    MaterialSymbol {
-                                        anchors.centerIn: parent
-                                        text: "add"
-                                        iconSize: 20
-                                        color: Appearance.colors.colOnPrimary
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            implicitHeight: 8
-                            radius: 4
-                            color: Qt.rgba(1, 1, 1, 0.12)
-
-                            Rectangle {
-                                height: parent.height
-                                radius: 4
-                                color: Appearance.colors.colSecondary
-                                width: Todo.list.length === 0 ? 0 : parent.width * (Todo.list.length - root.pendingTasks) / Todo.list.length
-
-                                Behavior on width {
-                                    NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
-                                }
-                            }
-                        }
-
-                        ListView {
-                            id: homeTodos
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 3 * 40 + 2 * 6
-                            clip: true
-                            spacing: 6
-                            model: Todo.list.map((t, i) => ({ content: t.content, done: t.done, origIndex: i }))
-
-                            TouchpadScrollArea { flickable: homeTodos }
-
-                            delegate: RippleButton {
-                                required property var modelData
-
-                                width: ListView.view.width
-                                implicitHeight: 40
-                                buttonRadius: 20
-                                colBackground: Qt.rgba(1, 1, 1, modelData.done ? 0.05 : 0.1)
-                                colBackgroundHover: Qt.rgba(1, 1, 1, 0.18)
-                                colRipple: Qt.rgba(1, 1, 1, 0.3)
-                                downAction: () => {
-                                    const index = modelData.origIndex;
-                                    const done = modelData.done;
-                                    Qt.callLater(() => {
-                                        if (done) Todo.markUnfinished(index);
-                                        else Todo.markDone(index);
-                                    });
-                                }
-                                altAction: () => {
-                                    const index = modelData.origIndex;
-                                    Qt.callLater(() => Todo.deleteItem(index));
-                                }
-                                contentItem: RowLayout {
-                                    spacing: 10
-
-                                    Rectangle {
-                                        Layout.leftMargin: 4
-                                        implicitWidth: 24
-                                        implicitHeight: 24
-                                        radius: 12
-                                        color: modelData.done ? Appearance.colors.colSecondary : "transparent"
-                                        border.width: modelData.done ? 0 : 2
-                                        border.color: Appearance.colors.colOnSecondaryContainer
-
-                                        MaterialSymbol {
-                                            anchors.centerIn: parent
-                                            visible: modelData.done
-                                            text: "check"
-                                            iconSize: 16
-                                            color: Appearance.colors.colOnSecondary
-                                        }
-                                    }
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        text: modelData.content
-                                        font.pixelSize: Appearance.font.pixelSize.small
-                                        font.strikeout: modelData.done
-                                        color: Appearance.colors.colOnSecondaryContainer
-                                        opacity: modelData.done ? 0.5 : 1
-                                        elide: Text.ElideRight
-                                    }
-                                    RippleButton {
-                                        implicitWidth: 28
-                                        implicitHeight: 28
-                                        buttonRadius: 14
-                                        Layout.rightMargin: 6
-                                        colBackground: "transparent"
-                                        colBackgroundHover: Qt.rgba(1, 1, 1, 0.2)
-                                        colRipple: Qt.rgba(1, 1, 1, 0.3)
-                                        downAction: () => {
-                                            const index = modelData.origIndex;
-                                            Qt.callLater(() => Todo.deleteItem(index));
-                                        }
-                                        contentItem: Item {
-                                            MaterialSymbol {
-                                                anchors.centerIn: parent
-                                                text: "close"
-                                                iconSize: 18
-                                                color: Appearance.colors.colOnSecondaryContainer
-                                                opacity: 0.6
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Item {
-                        id: addOverlay
-                        anchors.fill: parent
-                        visible: opacity > 0
-                        opacity: tasksCard.adding ? 1 : 0
-
-                        Behavior on opacity {
-                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                        }
-
-                        onVisibleChanged: {
-                            if (visible) todoInput.forceActiveFocus();
-                            else todoInput.text = "";
-                        }
-
-                        function submit() {
-                            if (todoInput.text.length === 0) return;
-                            const text = todoInput.text;
-                            tasksCard.adding = false;
-                            Qt.callLater(() => Todo.addTask(text));
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: tasksCard.cardRadius
-                            color: Appearance.colors.colScrim
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: tasksCard.adding = false
-                            }
-                        }
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.margins: 14
-                            implicitHeight: addColumn.implicitHeight
-                            height: implicitHeight
-                            radius: Appearance.rounding.normal
-                            color: Appearance.m3colors.m3surfaceContainerHigh
-
-                            ColumnLayout {
-                                id: addColumn
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                spacing: 14
-
-                                StyledText {
-                                    Layout.topMargin: 16
-                                    Layout.leftMargin: 16
-                                    text: Translation.tr("Add task")
-                                    font.pixelSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.m3colors.m3onSurface
-                                }
-
-                                TextField {
-                                    id: todoInput
-                                    ContextMenu.menu: StyledTextEditMenu { editor: todoInput }
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: 16
-                                    Layout.rightMargin: 16
-                                    padding: 10
-                                    color: Appearance.m3colors.m3onSurface
-                                    renderType: Text.NativeRendering
-                                    selectedTextColor: Appearance.m3colors.m3onSecondaryContainer
-                                    selectionColor: Appearance.colors.colSecondaryContainer
-                                    placeholderText: Translation.tr("Task description")
-                                    placeholderTextColor: Appearance.m3colors.m3outline
-                                    onAccepted: addOverlay.submit()
-                                    Keys.onEscapePressed: event => {
-                                        tasksCard.adding = false;
-                                        event.accepted = true;
-                                    }
-
-                                    background: Rectangle {
-                                        radius: Appearance.rounding.verysmall
-                                        border.width: 2
-                                        border.color: todoInput.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                                        color: "transparent"
-                                    }
-
-                                    cursorDelegate: Rectangle {
-                                        width: 1
-                                        color: Appearance.colors.colPrimary
-                                        radius: 1
-                                    }
-                                }
-
-                                RowLayout {
-                                    Layout.bottomMargin: 16
-                                    Layout.leftMargin: 16
-                                    Layout.rightMargin: 16
-                                    Layout.alignment: Qt.AlignRight
-                                    spacing: 5
-
-                                    DialogButton {
-                                        buttonText: Translation.tr("Cancel")
-                                        onClicked: tasksCard.adding = false
-                                    }
-                                    DialogButton {
-                                        buttonText: Translation.tr("Add")
-                                        enabled: todoInput.text.length > 0
-                                        onClicked: addOverlay.submit()
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    travelX: 30
+                    travelY: 24
                 }
             }
         }

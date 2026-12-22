@@ -8,7 +8,7 @@ A Lua Hyprland setup built around Quickshell, with a compact island for controls
 
 ## Gallery
 
-Open the music panel with **Super + A**. The record spins during playback, and the waveform follows the music. Drag a frequency slider or choose one of eight presets. Use **Save** to keep manual adjustments. The tune icon opens the advanced mixer in the same panel.
+Open the music panel with **Super + A**. Drag the top handle to move the panel. It remembers its position. Double-click the handle to reset it. The record spins during playback, and the waveform follows the music. Drag a frequency slider or choose one of eight presets. Use **Save** to keep manual adjustments. The tune icon opens the advanced mixer in the same panel.
 
 | Music player and live EQ | Advanced controls |
 | --- | --- |
@@ -17,6 +17,8 @@ Open the music panel with **Super + A**. The record spins during playback, and t
 | Lagoon controls | Island planner |
 | --- | --- |
 | ![Lagoon quick toggles with gradient brightness and volume sliders](docs/images/controls.webp) | ![Island showing playback controls above the monthly calendar](docs/images/planner.webp) |
+
+The Settings home page shows a rotating CD with playback and seek controls. Tasks are available in the island’s Planner tab.
 
 Choose **Settings → Island → Control panel style** to switch between Lagoon, Rose Quartz, Graphite and Follow island.
 
