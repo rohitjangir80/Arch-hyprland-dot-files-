@@ -3,6 +3,26 @@ import QtQuick
 import qs.modules.common
 
 QtObject {
+    readonly property var panelSkin: ({
+        lagoon: { a: "#65e5cf", b: "#89b6ff", c: "#a7eaff", radius: 19, badge: 13, wash: 0.19 },
+        rose: { a: "#ffacc7", b: "#ffc696", c: "#cbb4ff", radius: 28, badge: 24, wash: 0.16 },
+        graphite: { a: "#e3e7ed", b: "#b7c1d1", c: "#f5f7fa", radius: 10, badge: 8, wash: 0.07 }
+    })[Config.options.island.panelStyle] ?? null
+    readonly property color panelAccent: panelSkin ? panelSkin.a : edge
+    readonly property color panelEnd: panelSkin ? panelSkin.b : tail
+    readonly property color panelInk: panelSkin ? "#15202a" : on_primary
+    readonly property color tile: panelSkin ? alpha(foreground, 0.085) : alpha(primary, 0.085)
+    function controlAccent(i) {
+        return panelSkin ? [panelSkin.a, panelSkin.b, panelSkin.c][Math.abs(i) % 3] : primary
+    }
+    readonly property string style: Config.options.island.style
+    readonly property var finish: ({
+        aurora_glass: { layout: "minimal_rail", start: "#55dfcc", end: "#b596ff", radius: 22 },
+        ember: { layout: "orbital", start: "#ffb268", end: "#ff728a", radius: 15 },
+        glacier: { layout: "prism_blade", start: "#72baff", end: "#9ce6ff", radius: 10 }
+    })[style] ?? null
+    readonly property color edge: finish ? finish.start : primary
+    readonly property color tail: finish ? finish.end : palette.m3tertiary
     readonly property QtObject palette: Appearance.m3colors
     readonly property color primary: palette.m3primary
     readonly property color accent: primary

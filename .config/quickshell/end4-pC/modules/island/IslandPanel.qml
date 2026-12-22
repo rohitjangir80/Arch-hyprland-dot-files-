@@ -116,6 +116,8 @@ PanelWindow {
         function onRequestBluetoothDialog() { GlobalStates.islandPage = "controls" }
     }
     Component.onDestruction: GlobalFocusGrab.removeDismissable(panel)
+    readonly property color rim: Theme.mix(Theme.edge, Theme.panelAccent, expansion)
+    readonly property color rimEnd: Theme.mix(Theme.tail, Theme.panelEnd, expansion)
     // Draw outside the clipped card without extending its input region.
     ShaderEffect {
         id: orbit
@@ -127,8 +129,8 @@ PanelWindow {
         opacity: surface.opacity
         readonly property vector2d extent: Qt.vector2d(width, height)
         readonly property real corner: Math.min(surface.radius, surface.height / 2)
-        readonly property color tint: Theme.primary
-        readonly property color accent: Theme.palette.m3tertiary
+        readonly property color tint: panel.rim
+        readonly property color accent: panel.rimEnd
         property real phase: 0
         fragmentShader: Qt.resolvedUrl("orbit.frag.qsb")
         UniformAnimator {
@@ -152,19 +154,49 @@ PanelWindow {
         opacity: panel.reveal
         visible: opacity > 0
         clip: true
-        radius: 20 + 8 * panel.expansion
+        readonly property real restRadius: Theme.finish?.radius ?? 20
+        radius: restRadius + panel.expansion * ((Theme.panelSkin ? Theme.panelSkin.radius + 7 : Theme.finish ? restRadius + 6 : 28) - restRadius)
         color: Theme.alpha(Theme.background, panel.prefs.translucent ? 0.92 + 0.05 * panel.expansion : 1)
         border.width: 1
-        border.color: Theme.alpha(Theme.primary, 0.42)
+        border.color: Theme.alpha(panel.rim, Theme.finish ? 0.57 : 0.42)
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: parent.radius
+            visible: !!Theme.panelSkin
+            opacity: panel.expansion
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.alpha(Theme.panelAccent, Theme.panelSkin?.wash ?? 0) }
+                GradientStop { position: 0.52; color: "transparent" }
+                GradientStop { position: 1; color: Theme.alpha(Theme.panelEnd, Theme.panelSkin?.wash ?? 0) }
+            }
+        }
         Keys.onEscapePressed: panel.closeControls()
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
             radius: parent.radius
+            opacity: Theme.panelSkin ? 1 - panel.expansion : 1
             gradient: Gradient {
-                GradientStop { position: 0; color: Theme.alpha(Theme.primary, 0.12) }
+                orientation: Theme.finish && Theme.style !== "glacier" ? Gradient.Horizontal : Gradient.Vertical
+                GradientStop { position: 0; color: Theme.alpha(Theme.edge, Theme.finish ? 0.26 - panel.expansion * 0.12 : 0.12) }
                 GradientStop { position: 0.45; color: Theme.alpha(Theme.primary, 0.015) }
-                GradientStop { position: 1; color: Theme.alpha(Theme.secondary, 0.08) }
+                GradientStop { position: 1; color: Theme.finish ? Theme.alpha(Theme.tail, 0.24 - panel.expansion * 0.14) : Theme.alpha(Theme.secondary, 0.08) }
+            }
+        }
+        Rectangle {
+            visible: !!Theme.finish
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: panel.prefs.bottom ? 1 : parent.height - height - 1
+            width: parent.width * (Theme.style === "ember" ? 0.34 : 0.78)
+            height: Theme.style === "ember" ? 2 : 1
+            radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 0.32; color: panel.rim }
+                GradientStop { position: 0.68; color: panel.rimEnd }
+                GradientStop { position: 1; color: "transparent" }
             }
         }
         TapHandler {
@@ -187,7 +219,7 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.prefs.bottom ? surface.height - 40 : 4
             isBottom: panel.prefs.bottom
-            islandStyle: panel.prefs.style
+            islandStyle: Theme.finish?.layout ?? panel.prefs.style
             timeString: DateTime.time
             dateString: DateTime.shortDate
             ramString: ResourceUsage.kbToGbString(ResourceUsage.memoryUsed)
@@ -206,6 +238,7 @@ PanelWindow {
             isCharging: Battery.isCharging
             batteryPct: Battery.percentage * 100
             isAudioPlaying: MprisController.activePlayer?.isPlaying ?? false
+            matrixStreamEnabled: panel.prefs.animatedDots
             visualizerEnabled: panel.prefs.visualizer
             cavaBars: GlobalStates.visualizerPoints.slice(0, 8).map(v => Math.min(1, v / 1000))
             onClockClicked: GlobalStates.sidebarRightOpen = !panel.expanded

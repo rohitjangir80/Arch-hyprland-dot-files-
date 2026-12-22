@@ -3,6 +3,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
@@ -22,9 +23,9 @@ Rectangle {
 
     implicitWidth: contentItem.implicitWidth + root.horizontalPadding * 2
     implicitHeight: contentItem.implicitHeight + root.verticalPadding * 2
-    radius: 18
-    color: Qt.alpha(Appearance.m3colors.m3primary, 0.085)
-    border.color: Qt.alpha(Appearance.m3colors.m3primary, 0.14)
+    radius: Island.Theme.panelSkin?.radius ?? 18
+    color: Island.Theme.tile
+    border.color: Qt.alpha(Island.Theme.controlAccent(0), 0.24)
     property real verticalPadding: 8
     property real horizontalPadding: 16
 
@@ -99,6 +100,7 @@ Rectangle {
 
     component QuickSlider: Slider { 
         id: quickSlider
+        readonly property int tone: materialSymbol === "volume_up" ? 1 : materialSymbol === "mic" ? 2 : 0
         property string tooltipContent: Math.round(value * 100) + "%"
         StyledToolTip { extraVisibleCondition: quickSlider.pressed; text: quickSlider.tooltipContent }
         required property string materialSymbol
@@ -111,21 +113,25 @@ Rectangle {
             y: (quickSlider.height - height) / 2
             width: quickSlider.width
             height: 26
-            radius: 13
+            radius: Math.min(13, Island.Theme.panelSkin?.badge ?? 13)
             color: "#42000000"
             border.color: "#22ffffff"
             Rectangle {
                 height: parent.height
                 width: height + (parent.width - height) * quickSlider.position
-                radius: height / 2
-                color: Appearance.m3colors.m3primary
+                radius: parent.radius
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Island.Theme.controlAccent(quickSlider.tone) }
+                    GradientStop { position: 1; color: Island.Theme.controlAccent(quickSlider.tone + 1) }
+                }
             }
             MaterialSymbol {
                 anchors.left: parent.left
                 anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 iconSize: 17
-                color: Appearance.m3colors.m3onPrimary
+                color: Island.Theme.panelInk
                 text: quickSlider.secondaryMaterialSymbol && quickSlider.value < 0.3 ? quickSlider.secondaryMaterialSymbol : quickSlider.materialSymbol
             }
         }

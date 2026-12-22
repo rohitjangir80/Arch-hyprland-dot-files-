@@ -112,10 +112,20 @@ QtObject {
     readonly property var custom: ({
         "island:autoHide": { type: "switch", get: () => Config.options.island.autoHide, set: v => { Config.options.island.autoHide = v; } },
         "island:enabled": { type: "switch", get: () => Config.options.island.enabled, set: v => { Config.options.island.enabled = v; } },
-        "island:style": { type: "select", get: () => Config.options.island.style, set: v => { Config.options.island.style = v; }, options: [{ displayName: "Prism Blade", value: "prism_blade" }, { displayName: "Orbital", value: "orbital" }, { displayName: "Minimal Rail", value: "minimal_rail" }] },
+        "island:style": { type: "select", get: () => Config.options.island.style, set: v => { Config.options.island.style = v; }, options: [{ displayName: "Prism Blade", value: "prism_blade" }, { displayName: "Orbital", value: "orbital" }, { displayName: "Minimal Rail", value: "minimal_rail" },
+            { displayName: "Aurora Glass", value: "aurora_glass" },
+            { displayName: "Ember", value: "ember" },
+            { displayName: "Glacier", value: "glacier" }] },
+        "island:panelStyle": { type: "select", get: () => Config.options.island.panelStyle, set: v => { Config.options.island.panelStyle = v; }, options: [
+            { displayName: "Follow island", value: "follow" },
+            { displayName: "Lagoon", value: "lagoon" },
+            { displayName: "Rose Quartz", value: "rose" },
+            { displayName: "Graphite", value: "graphite" }
+        ] },
         "island:bottom": { type: "switch", get: () => Config.options.island.bottom, set: v => { Config.options.island.bottom = v; } },
         "island:reserve": { type: "switch", get: () => Config.options.island.reserve, set: v => { Config.options.island.reserve = v; } },
         "island:translucent": { type: "switch", get: () => Config.options.island.translucent, set: v => { Config.options.island.translucent = v; } },
+        "island:animatedDots": { type: "switch", get: () => Config.options.island.animatedDots, set: v => { Config.options.island.animatedDots = v; } },
         "island:orbitGlow": { type: "switch", get: () => Config.options.island.orbitGlow, set: v => { Config.options.island.orbitGlow = v; } },
         "island:visualizer": { type: "switch", get: () => Config.options.island.visualizer, set: v => { Config.options.island.visualizer = v; } },
         "bar:Claude Code": { type: "switch", get: () => Config.options.bar.aiUsage.claudeEnabled, set: v => { Config.options.bar.aiUsage.claudeEnabled = v; } },
@@ -234,10 +244,12 @@ QtObject {
             page: Translation.tr("Island"), title: Translation.tr("Island panel"), icon: "nest_wifi_pro", cards: [
                 { type: "toggle", key: "island:enabled", title: Translation.tr("Show island"), icon: "nest_wifi_pro" },
                 { type: "select", key: "island:style", title: Translation.tr("Island style"), icon: "palette" },
+                { type: "select", key: "island:panelStyle", title: Translation.tr("Control panel style"), icon: "tune" },
                 { type: "toggle", key: "island:bottom", title: Translation.tr("Place at bottom"), icon: "vertical_align_bottom" },
                 { type: "toggle", key: "island:autoHide", title: Translation.tr("Auto-hide island"), icon: "visibility_off" },
                 { type: "toggle", key: "island:reserve", title: Translation.tr("Reserve space when pinned"), icon: "space_bar" },
                 { type: "toggle", key: "island:translucent", title: Translation.tr("Translucent background"), icon: "opacity" },
+                { type: "toggle", key: "island:animatedDots", title: Translation.tr("Animated rail dots"), icon: "more_horiz" },
                 { type: "toggle", key: "island:orbitGlow", title: Translation.tr("Orbit glow"), icon: "auto_awesome" },
                 { type: "toggle", key: "island:visualizer", title: Translation.tr("Media visualizer"), icon: "graphic_eq" },
             ]

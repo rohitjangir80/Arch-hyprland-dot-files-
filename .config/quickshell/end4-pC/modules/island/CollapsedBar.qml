@@ -1108,7 +1108,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 property bool reverse: false
-                property int streamDuration: 1800
+                property int streamDuration: 2400
 
                 // 1. Single Straight Center Line (Matching Reference Screenshot)
                 Rectangle {
@@ -1156,7 +1156,7 @@ Item {
                         width: 8
                         height: 8
                         radius: 4
-                        color: Theme.alpha(Theme.accent, 0.25)
+                        color: Theme.alpha(bridgeItem.reverse ? Theme.tail : Theme.edge, 0.25)
                     }
                     Rectangle {
                         anchors.centerIn: parent
@@ -1189,7 +1189,8 @@ Item {
                         model: 3
                         Item {
                             id: particleItem
-                            readonly property real offset: index * 0.333
+                            required property int index
+                            readonly property real offset: index / 3
                             readonly property real progress: (animStreamContainer.streamPhase + offset) % 1.0
                             readonly property real nodeSpan: 24
 
@@ -1225,7 +1226,7 @@ Item {
                                     width: 14
                                     height: 14
                                     radius: 7
-                                    color: Theme.alpha(Theme.accent, 0.22)
+                                    color: Theme.alpha(bridgeItem.reverse ? Theme.tail : Theme.edge, 0.22)
                                 }
 
                                 // Mid radiant corona ring
@@ -1234,7 +1235,7 @@ Item {
                                     width: 8
                                     height: 8
                                     radius: 4
-                                    color: Theme.alpha(Theme.accent, 0.50)
+                                    color: Theme.alpha(bridgeItem.reverse ? Theme.tail : Theme.edge, 0.50)
                                 }
 
                                 // High-intensity center core dot
@@ -1257,7 +1258,7 @@ Item {
                                     width: 2.2
                                     height: 2.2
                                     radius: 1.1
-                                    color: Theme.alpha(Theme.accent, 0.85)
+                                    color: Theme.alpha(bridgeItem.reverse ? Theme.tail : Theme.edge, 0.85)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1271,7 +1272,7 @@ Item {
                                         width: 8
                                         height: 8
                                         radius: 4
-                                        color: Theme.alpha(Theme.accent, 0.35)
+                                        color: Theme.alpha(bridgeItem.reverse ? Theme.tail : Theme.edge, 0.35)
                                     }
 
                                     Rectangle {

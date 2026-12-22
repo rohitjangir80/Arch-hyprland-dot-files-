@@ -85,7 +85,7 @@ Scope {
     Process {
         id: cavaProc
         running: (GlobalStates.mediaControlsOpen ||
-            (Config.options.island.enabled && Config.options.island.visualizer && Config.options.island.style === "prism_blade") ||
+            (Config.options.island.enabled && Config.options.island.visualizer && ["prism_blade", "glacier"].includes(Config.options.island.style)) ||
             GlobalStates.sidebarRightOpen ||
             (GlobalStates.sidebarLeftOpen && !GlobalStates.mediaLyricsVisible) ||
             GlobalStates.equalizerOpen ||

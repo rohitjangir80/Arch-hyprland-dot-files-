@@ -2,6 +2,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Layouts
 import Quickshell.Bluetooth
 
@@ -18,7 +19,7 @@ AbstractQuickPanel {
         id: buttonGroup
         spacing: 5
         padding: 5
-        color: Config.options.background.widgets.glass.enable ? "transparent" : Appearance.colors.colLayer1
+        color: Island.Theme.panelSkin ? Island.Theme.tile : Config.options.background.widgets.glass.enable ? "transparent" : Appearance.colors.colLayer1
 
         NetworkToggle {
             altAction: () => {

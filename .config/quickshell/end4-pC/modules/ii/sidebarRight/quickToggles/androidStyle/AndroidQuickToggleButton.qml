@@ -1,4 +1,5 @@
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Layouts
 import QtQuick.Shapes
 import qs.services
@@ -89,15 +90,15 @@ GroupButton {
     horizontalPadding: padding
     verticalPadding: padding
 
-    readonly property color activeAccent: Appearance.m3colors.m3primary
-    colBackground: Qt.alpha(Appearance.m3colors.m3primary, 0.085)
+    readonly property color activeAccent: Island.Theme.controlAccent(buttonIndex)
+    colBackground: Island.Theme.panelSkin && toggled ? Qt.alpha(activeAccent, 0.17) : Island.Theme.tile
     colBackgroundToggled: expandedSize ? colBackground : activeAccent
     colBackgroundToggledHover: expandedSize ? colBackgroundHover : Qt.lighter(activeAccent, 1.08)
     colBackgroundToggledActive: expandedSize ? colBackgroundHover : Qt.darker(activeAccent, 1.08)
-    buttonRadius: 17
-    buttonRadiusPressed: 15
+    buttonRadius: Island.Theme.panelSkin?.radius ?? 17
+    buttonRadiusPressed: Math.max(6, buttonRadius - 2)
     property color colText: Qt.alpha(Appearance.colors.colOnLayer2, enabled ? 1 : 0.45)
-    property color colIcon: toggled ? Appearance.m3colors.m3onPrimary : colText
+    property color colIcon: toggled ? Island.Theme.panelInk : colText
 
     onClicked: {
         if (root.expandedSize && root.altAction) root.altAction();
@@ -130,7 +131,7 @@ GroupButton {
                 id: iconBackground
                 anchors.fill: parent
                 implicitWidth: height
-                radius: height / 2
+                radius: Island.Theme.panelSkin?.badge ?? height / 2
                 color: !root.expandedSize ? "transparent" : root.toggled ? root.activeAccent : Qt.alpha(root.colText, 0.12)
                 Behavior on radius { animation: Appearance.animation.elementMove.numberAnimation.createObject(this) }
                 Behavior on color { animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this) }

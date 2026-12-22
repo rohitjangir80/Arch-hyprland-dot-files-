@@ -641,7 +641,9 @@
         "enabled": true,
         "orbitGlow": true,
         "reserve": true,
-        "style": "minimal_rail",
+        "style": "aurora_glass",
+        "animatedDots": true,
+        "panelStyle": "lagoon",
         "translucent": true,
         "visualizer": true
     },

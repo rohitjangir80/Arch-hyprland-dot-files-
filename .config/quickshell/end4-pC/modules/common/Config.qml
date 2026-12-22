@@ -547,6 +547,7 @@ Singleton {
 
             property JsonObject island: JsonObject {
                 property bool orbitGlow: true
+                property bool animatedDots: true
                 property bool autoHide: true
                 property bool enabled: true
                 property bool bottom: false
@@ -554,6 +555,7 @@ Singleton {
                 property bool translucent: true
                 property bool visualizer: true
                 property string style: "prism_blade"
+                property string panelStyle: "follow"
             }
             property JsonObject bar: JsonObject {
                 property JsonObject autoHide: JsonObject {
