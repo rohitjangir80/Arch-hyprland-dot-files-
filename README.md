@@ -6,9 +6,19 @@ A Lua Hyprland setup built around Quickshell, with a compact island for controls
 
 [Install](#install) · [Keyboard shortcuts](#keyboard-shortcuts) · [Restore](#restore) · [Audio setup](AUDIO.md)
 
-| Island planner | EasyEffects equalizer |
+## Gallery
+
+Open the music panel with **Super + A**. The record spins during playback, and the waveform follows the music. Drag a frequency slider or choose one of eight presets. Use **Save** to keep manual adjustments. The tune icon opens the advanced mixer in the same panel.
+
+| Music player and live EQ | Advanced controls |
 | --- | --- |
-| ![Island expanded to the monthly calendar](docs/images/planner.webp) | ![Equalizer with presets and ten frequency sliders](docs/images/equalizer.webp) |
+| ![Vinyl artwork, playback controls and ten vertical bands](docs/images/music-player.webp) | ![Advanced EQ with preamp and custom presets](docs/images/equalizer.webp) |
+
+| Lagoon controls | Island planner |
+| --- | --- |
+| ![Lagoon quick toggles with gradient brightness and volume sliders](docs/images/controls.webp) | ![Island showing playback controls above the monthly calendar](docs/images/planner.webp) |
+
+Choose **Settings → Island → Control panel style** to switch between Lagoon, Rose Quartz, Graphite and Follow island.
 
 Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/end4-pC/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
 
@@ -42,11 +52,12 @@ The script copies the desktop profile, cursor, terminal colors, Material Symbols
 | Keys | Action |
 | --- | --- |
 | Super + Return | Open a terminal |
-| Super + A | Open the left sidebar |
+| Super + A | Open the music player and EQ |
 | Super + N | Open controls |
 | Super + Shift + W | Choose wallpaper |
 | Super + Alt + T | Screen Time |
-| Super + Alt + E | Equalizer |
+| Super + Alt + E | Toggle the same music panel |
+| Super + Alt + A | Switch between the player and advanced EQ |
 
 See [Hyprland shortcuts](.config/hypr/hyprland/keybinds.lua) and [custom shortcuts](.config/hypr/custom/keybinds.lua).
 

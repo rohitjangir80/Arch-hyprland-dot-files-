@@ -9,350 +9,109 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
-Scope { // Scope
+import qs.modules.ii.equalizer
+import Qt5Compat.GraphicalEffects
+
+Scope {
     id: root
-    property bool detach: false
-    property bool pin: false
-    property Component contentComponent: SidebarLeftContent {}
-    property Item sidebarContent
-    readonly property bool centerOnly: Config.options.bar.layouts.leftLayout.length === 0 && Config.options.bar.layouts.rightLayout.length === 0 && !Config.options.bar.vertical
-    readonly property real barCenterOnlyOffset: (Config.options.bar.centerOnlyReserveFrame && root.centerOnly)
-        ? Config.options.bar.frameThickness
-        : Appearance.sizes.barHeight
-
-    function toggleDetach() {
-        root.detach = !root.detach;
-    }
-
-    Process { // Dodge cursor away, pin, move cursor back
-        id: pinWithFunnyHyprlandWorkaroundProc
-        property var hook: null
-        property int cursorX;
-        property int cursorY;
-        function doIt() {
-            command = ["hyprctl", "cursorpos"]
-            hook = (output) => {
-                cursorX = parseInt(output.split(",")[0]);
-                cursorY = parseInt(output.split(",")[1]);
-                doIt2();
-            }
-            running = true;
-        }
-        function doIt2(output) {
-            command = ["bash", "-c", "hyprctl dispatch 'hl.dsp.cursor.move({x=9999,y=9999})'"];
-            hook = () => {
-                doIt3();
-            }
-            running = true;
-        }
-        function doIt3(output) {
-            root.pin = !root.pin;
-            command = ["bash", "-c", `sleep 0.01; hyprctl dispatch 'hl.dsp.cursor.move({x=${cursorX},y=${cursorY}})'`];
-            hook = null
-            running = true;
-        }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                pinWithFunnyHyprlandWorkaroundProc.hook(text);
-            }
-        }
-    }
-
-    function togglePin() {
-        if (!root.pin) pinWithFunnyHyprlandWorkaroundProc.doIt()
-        else root.pin = !root.pin;
-    }
-
-    property bool loaded: false
-
-    function ensureContent() {
-        if (!root.sidebarContent) {
-            root.sidebarContent = contentComponent.createObject(null, {
-                "scopeRoot": root,
-            });
-        }
-        return root.sidebarContent;
-    }
-
-    function load() {
-        unloadTimer.stop();
-        root.loaded = true;
-        if (root.detach) detachedSidebarLoader.active = true;
-        else sidebarLoader.active = true;
-    }
-
-    function unload() {
-        root.loaded = false;
-        if (sidebarLoader.item) GlobalFocusGrab.removeDismissable(sidebarLoader.item);
-        if (root.sidebarContent) {
-            root.sidebarContent.parent = null;
-            root.sidebarContent.destroy();
-            root.sidebarContent = null;
-        }
-        sidebarLoader.active = false;
-        detachedSidebarLoader.active = false;
-    }
-
-    Timer {
-        id: unloadTimer
-        interval: 3000
-        onTriggered: root.unload()
-    }
-
+    property bool advanced: false
     Connections {
         target: GlobalStates
         function onSidebarLeftOpenChanged() {
-            if (GlobalStates.sidebarLeftOpen) root.load();
-            else unloadTimer.restart();
+            if (!GlobalStates.sidebarLeftOpen) root.advanced = false
         }
     }
-
-    Component.onCompleted: {
-        if (GlobalStates.sidebarLeftOpen) root.load();
-    }
-
-    onDetachChanged: {
-        if (!root.loaded) return;
-        if (root.detach) {
-            GlobalFocusGrab.removeDismissable(sidebarLoader.item) // Remove sidebar from the focus grab system
-            sidebarContent.parent = null; // Detach content from sidebar
-            sidebarLoader.active = false; // Unload sidebar
-            detachedSidebarLoader.active = true; // Load detached window
-            detachedSidebarLoader.item.contentParent.children = [sidebarContent];
-        } else {
-            sidebarContent.parent = null; // Detach content from window
-            detachedSidebarLoader.active = false; // Unload detached window
-            sidebarLoader.active = true; // Load sidebar
-            sidebarLoader.item.contentParent.children = [sidebarContent];
+    CompositorGlobalShortcut {
+        name: "sidebarLeftToggleDetach"
+        description: "Switch between player and advanced equalizer"
+        onPressed: {
+            root.advanced = !GlobalStates.sidebarLeftOpen || !root.advanced
+            GlobalStates.sidebarLeftOpen = true
         }
     }
-
+    IpcHandler {
+        target: "equalizer"
+        function toggle(): void { GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen }
+    }
     Loader {
-        id: sidebarLoader
-        active: false
-        onLoaded: item.contentParent.children = [root.ensureContent()]
-        sourceComponent: PanelWindow { // Window
-            id: panelWindow
-
-            readonly property bool animatedEntrance: WM.compositor !== "hyprland"
-
-            property bool reallyVisible: false
-            visible: reallyVisible
-
-            Component.onCompleted: reallyVisible = GlobalStates.sidebarLeftOpen
-
-            Connections {
-                target: GlobalStates
-                function onSidebarLeftOpenChanged() {
-                    if (GlobalStates.sidebarLeftOpen) {
-                        closeAnimTimer.stop();
-                        panelWindow.reallyVisible = true;
-                    } else if (panelWindow.animatedEntrance) {
-                        closeAnimTimer.restart();
-                    } else {
-                        panelWindow.reallyVisible = false;
-                    }
-                }
-            }
-
-            Timer {
-                id: closeAnimTimer
-                interval: Appearance.animation.elementMoveExit.duration
-                onTriggered: panelWindow.reallyVisible = false
-            }
-
-            property bool extend: false
-            property real sidebarWidth: panelWindow.extend ? Appearance.sizes.sidebarWidthExtended : Appearance.sizes.sidebarWidth
-            property var contentParent: sidebarLeftBackground
-
-            function hide() {
-                GlobalStates.sidebarLeftOpen = false
-            }
-
-            exclusionMode: ExclusionMode.Normal
-            exclusiveZone: root.pin ? sidebarWidth : 0
-            implicitWidth: Appearance.sizes.sidebarWidthExtended + Appearance.sizes.elevationMargin
-            WlrLayershell.namespace: "quickshell:sidebarLeft"
-            // Hyprland 0.49: OnDemand is Exclusive, Exclusive just breaks click-outside-to-close
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        active: GlobalStates.sidebarLeftOpen && !GlobalStates.screenLocked
+        sourceComponent: PanelWindow {
+            id: win
+            screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+            anchors { top: true; left: true }
+            margins { top: Config.options.island.bottom ? 12 : 50; left: 12 }
+            exclusionMode: ExclusionMode.Ignore
+            exclusiveZone: 0
+            implicitWidth: Math.min(screen.width-24, root.advanced ? 838 : 550)
+            implicitHeight: Math.min(screen.height-74, root.advanced ? 656 : 510)
             color: "transparent"
-
-            anchors {
-                top: true
-                left: true
-                bottom: true
-            }
-
-            margins {
-                top: {
-                    if (Config.options.bar.bottom) return 0;
-                    if (Config?.options.bar.autoHide.enable) return 0;
-                    if (!centerOnly) return 0;
-                    switch (Config.options.bar.cornerStyle) {
-                    case 0:
-                    case 4:
-                    case 6: return -root.barCenterOnlyOffset;
-                    case 1: return -root.barCenterOnlyOffset + Appearance.sizes.hyprlandGapsOut;
-                    case 2: return -root.barCenterOnlyOffset + Appearance.sizes.hyprlandGapsOut;
-                    case 3: return -root.barCenterOnlyOffset - Appearance.sizes.hyprlandGapsOut;
-                    default: return 0;
-                    }
-                }
-                bottom: {
-                    if (!Config.options.bar.bottom) return 0;
-                    if (Config?.options.bar.autoHide.enable) return 0;
-                    if (!centerOnly) return 0;
-                    switch (Config.options.bar.cornerStyle) {
-                    case 0:
-                    case 4:
-                    case 6: return -root.barCenterOnlyOffset;
-                    case 1: return -root.barCenterOnlyOffset + Appearance.sizes.hyprlandGapsOut;
-                    case 2: return -root.barCenterOnlyOffset + Appearance.sizes.hyprlandGapsOut;
-                    case 3: return -root.barCenterOnlyOffset - Appearance.sizes.hyprlandGapsOut;
-                    default: return 0;
-                    }
-                }
-            }
-
-            mask: Region {
-                item: panelWindow.animatedEntrance ? fullMaskArea : sidebarLeftBackground
-            }
-
-            onVisibleChanged: {
-                if (visible) {
-                    GlobalFocusGrab.addDismissable(panelWindow);
-                } else {
-                    GlobalFocusGrab.removeDismissable(panelWindow);
-                }
-            }
+            WlrLayershell.namespace: "quickshell:sidebarLeft"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            Component.onCompleted: GlobalFocusGrab.addDismissable(win)
+            Component.onDestruction: GlobalFocusGrab.removeDismissable(win)
             Connections {
                 target: GlobalFocusGrab
-                function onDismissed() {
-                    panelWindow.hide();
-                }
+                function onDismissed() { GlobalStates.sidebarLeftOpen = false }
             }
-
-            // Content
-            Item {
-                id: fullMaskArea
-                anchors.fill: parent
-            }
-
-            MouseArea {
-                id: outsideClickArea
-                anchors.fill: parent
-                enabled: panelWindow.animatedEntrance
-                visible: panelWindow.animatedEntrance
-                onClicked: panelWindow.hide()
-            }
-
-            StyledRectangularShadow {
-                target: sidebarLeftBackground
-                radius: sidebarLeftBackground.radius
-            }
-            WindowGlass {
-                anchors.fill: sidebarLeftBackground
-                cardRadius: sidebarLeftBackground.radius
-                tint: Appearance.colors.colUiBackground
-            }
-
             Rectangle {
-                id: sidebarLeftBackground
-                anchors.top: parent.top
-                anchors.topMargin: Appearance.sizes.hyprlandGapsOut
-                width: panelWindow.sidebarWidth - Appearance.sizes.hyprlandGapsOut - Appearance.sizes.elevationMargin
-                height: parent.height - Appearance.sizes.hyprlandGapsOut * 2
-                color: Appearance.m3colors.darkmode ? "#a623252b" : "#bfedf1f7"
-                border.width: 1
-                border.color: Appearance.m3colors.darkmode ? "#32ffffff" : "#19000000" 
-                radius: 26
-
-                readonly property bool animatedEntrance: panelWindow.animatedEntrance
-                readonly property bool sidebarOpen: GlobalStates.sidebarLeftOpen
-                x: Appearance.sizes.hyprlandGapsOut - (animatedEntrance && !sidebarOpen ? width : 0)
-
-                Behavior on x {
-                    enabled: sidebarLeftBackground.animatedEntrance
-                    NumberAnimation {
-                        duration: sidebarLeftBackground.sidebarOpen
-                            ? Appearance.animation.elementMoveEnter.duration
-                            : Appearance.animation.elementMoveExit.duration
-                        easing.type: sidebarLeftBackground.sidebarOpen
-                            ? Appearance.animation.elementMoveEnter.type
-                            : Appearance.animation.elementMoveExit.type
-                        easing.bezierCurve: sidebarLeftBackground.sidebarOpen
-                            ? Appearance.animation.elementMoveEnter.bezierCurve
-                            : Appearance.animation.elementMoveExit.bezierCurve
-                    }
+                anchors.fill: parent
+                radius: 19
+                color: root.advanced ? Appearance.colors.colLayer0 : "#f11a151e"
+                border.color: "#56efb4d2"
+                focus: true
+                Keys.onEscapePressed: {
+                    if (root.advanced) root.advanced = false
+                    else GlobalStates.sidebarLeftOpen = false
                 }
-
-                Behavior on width {
-                    animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
-                }
-
-                MouseArea {
+                Image {
+                    id: backdrop
                     anchors.fill: parent
-                    onClicked: (mouse) => { mouse.accepted = true }
+                    source: eq.player?.trackArtUrl ?? ""
+                    sourceSize.width: 320
+                    asynchronous: true
+                    visible: false
+                    fillMode: Image.PreserveAspectCrop
                 }
-
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Escape) {
-                        panelWindow.hide();
-                    }
-                    if (event.modifiers === Qt.ControlModifier) {
-                        if (event.key === Qt.Key_O) {
-                            panelWindow.extend = !panelWindow.extend;
-                        } else if (event.key === Qt.Key_D) {
-                            root.toggleDetach();
-                        } else if (event.key === Qt.Key_P) {
-                            root.togglePin();
-                        }
-                        event.accepted = true;
+                FastBlur {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    source: backdrop
+                    radius: 64
+                    opacity: 0.14
+                    layer.enabled: true
+                    layer.effect: OpacityMask {
+                        maskSource: Rectangle { width: win.width-4; height: win.height-4; radius: 18 }
                     }
                 }
+                EqualizerView {
+                    id: eq
+                    anchors.fill: parent
+                    anchors.topMargin: 32
+                    visible: root.advanced
+                    player: MprisController.activePlayer
+                    displayedArtFilePath: player?.trackArtUrl ?? ""
+                    onCloseRequested: root.advanced = false
+                }
+                StyledText {
+                    visible: root.advanced
+                    x: 22; y: 10
+                    text: "‹   Back to player"
+                    color: Appearance.colors.colPrimary
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.advanced = false }
+                }
+                MusicDeck {
+                    anchors.centerIn: parent
+                    width: 506; height: 466
+                    scale: Math.min(1, (win.width-24)/width, (win.height-24)/height)
+                    visible: !root.advanced
+                    eq: parent.eqController
+                    onAdvanced: root.advanced = true
+                }
+                readonly property var eqController: eq
             }
         }
     }
-
-    Loader {
-        id: detachedSidebarLoader
-        active: false
-        onLoaded: item.contentParent.children = [root.ensureContent()]
-
-        sourceComponent: FloatingWindow {
-            id: detachedSidebarRoot
-            title: "illogical-impulse Sidebar"
-            property var contentParent: detachedSidebarBackground
-            color: "transparent"
-
-            visible: GlobalStates.sidebarLeftOpen
-            onVisibleChanged: {
-                if (!visible) GlobalStates.sidebarLeftOpen = false;
-            }
-            
-            WindowGlass {
-                anchors.fill: detachedSidebarBackground
-                cardRadius: detachedSidebarBackground.radius
-                tint: Appearance.colors.colUiBackground
-            }
-
-            Rectangle {
-                id: detachedSidebarBackground
-                anchors.fill: parent
-                color: Appearance.m3colors.darkmode ? "#a623252b" : "#bfedf1f7"
-
-                Keys.onPressed: (event) => {
-                    if (event.modifiers === Qt.ControlModifier) {
-                        if (event.key === Qt.Key_D) {
-                            root.toggleDetach();
-                        }
-                        event.accepted = true;
-                    }
-                }
-            }
-        }
-    }
-
     IpcHandler {
         target: "sidebarLeft"
 
@@ -393,15 +152,6 @@ Scope { // Scope
 
         onPressed: {
             GlobalStates.sidebarLeftOpen = false;
-        }
-    }
-
-    CompositorGlobalShortcut {
-        name: "sidebarLeftToggleDetach"
-        description: "Detach left sidebar into a window/Attach it back"
-
-        onPressed: {
-            root.detach = !root.detach;
         }
     }
 

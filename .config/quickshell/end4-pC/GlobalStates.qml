@@ -13,7 +13,7 @@ Singleton {
     property bool barOpen: true
     property bool barStyleEditorOpen: false
     property bool crosshairOpen: false
-    property bool equalizerOpen: false
+    property alias equalizerOpen: root.sidebarLeftOpen
     property bool sidebarLeftOpen: false
     property bool sidebarRightOpen: false
     property string islandPage: "controls"
