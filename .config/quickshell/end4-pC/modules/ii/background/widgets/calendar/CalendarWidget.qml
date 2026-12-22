@@ -125,7 +125,7 @@ AbstractBackgroundWidget {
         implicitWidth: 28
         implicitHeight: 28
         radius: 14
-        color: isToday ? (styled ? "#8de6d2" : root.auroraStyle ? "#da325d" : Appearance.colors.colPrimary) : "transparent"
+        color: isToday ? (styled ? (root.wallPalette?.primary ?? "#8de6d2") : root.auroraStyle ? "#da325d" : Appearance.colors.colPrimary) : "transparent"
 
         StyledText {
             anchors.centerIn: parent
@@ -134,14 +134,14 @@ AbstractBackgroundWidget {
             font.weight: parent.bold || parent.isToday ? Font.Bold : Font.Normal
             color: parent.isToday
                 ? (parent.styled ? "#102d30" : root.auroraStyle ? "white" : Appearance.colors.colOnPrimary)
-                : parent.styled ? (parent.weekend ? "#d0bcff" : "#f2f7ff") : Appearance.colors.colOnLayer0
+                : parent.styled ? (parent.weekend ? (root.wallPalette?.secondary ?? "#d0bcff") : "#f2f7ff") : Appearance.colors.colOnLayer0
             opacity: parent.currentMonth ? 1.0 : 0.3
         }
     }
 
     WidgetCard {
         id: card
-        auroraAccent: "#ffa2b6"
+        auroraAccent: (root.wallPalette?.secondary ?? "#ffa2b6")
         implicitWidth: root.widgetWidth
         implicitHeight: root.sizeMode === "1x1" ? root.cardHeight
                       : root.sizeMode === "1x2" ? root.cardHeight
@@ -151,12 +151,12 @@ AbstractBackgroundWidget {
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            border.color: "#478de6d2"
+            border.color: (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.278) : "#478de6d2")
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Qt.alpha("#254044", 1 - root.glassLevel * 0.47) }
-                GradientStop { position: 0.52; color: Qt.alpha("#17232e", 1 - root.glassLevel * 0.47) }
-                GradientStop { position: 1; color: Qt.alpha("#302b47", 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 0; color: Qt.alpha((root.wallPalette?.start ?? "#254044"), 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 0.52; color: Qt.alpha((root.wallPalette?.base ?? "#17232e"), 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 1; color: Qt.alpha((root.wallPalette?.end ?? "#302b47"), 1 - root.glassLevel * 0.47) }
             }
             visible: root.sizeMode === "2x2"
         }
@@ -327,7 +327,7 @@ AbstractBackgroundWidget {
 
                     Rectangle {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
-                        color: backHover.hovered ? "#408de6d2" : "#18ffffff"
+                        color: backHover.hovered ? (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.251) : "#408de6d2") : "#18ffffff"
                         Behavior on color { ColorAnimation { duration: 120 } }
                         HoverHandler { id: backHover }
                         MaterialSymbol {
@@ -345,7 +345,7 @@ AbstractBackgroundWidget {
 
                     Rectangle {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
-                        color: navHover.hovered ? "#408de6d2" : "#18ffffff"
+                        color: navHover.hovered ? (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.251) : "#408de6d2") : "#18ffffff"
                         Behavior on color { ColorAnimation { duration: 120 } }
                         HoverHandler { id: navHover }
                         MaterialSymbol {
@@ -372,7 +372,7 @@ AbstractBackgroundWidget {
                             horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Bold
-                            color: index >= 5 ? "#cfbaff" : "#8de6d2"
+                            color: index >= 5 ? (root.wallPalette?.secondary ?? "#cfbaff") : (root.wallPalette?.primary ?? "#8de6d2")
                             text: modelData
                         }
                     }

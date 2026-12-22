@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets.widgetCanvas
@@ -18,6 +19,7 @@ AbstractWidget {
 
     readonly property bool auroraStyle: Config.options.background.widgets.auroraWidgets.includes(configEntryName)
     property Item wallpaperItem: null
+    readonly property var wallPalette: DesktopWidgets.palette
     readonly property bool supportsGlass: configEntryName !== "clock" && configEntryName !== "visualizer"
     readonly property real glassLevel: supportsGlass ? Math.max(0, Math.min(1, Config.options.background.widgets.glassIntensity / 100)) : 0
     // Only instantiate a glass surface for widgets that need a standalone one.

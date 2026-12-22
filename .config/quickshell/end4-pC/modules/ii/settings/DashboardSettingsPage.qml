@@ -17,52 +17,11 @@ Item {
     readonly property real headerHeight: 36
     readonly property real gap: 12
 
-    readonly property var shapePool: [
-        MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem, MaterialShape.Shape.Pentagon,
-        MaterialShape.Shape.Flower, MaterialShape.Shape.Puffy, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.Sunny
-    ]
-
     DashboardSettingsCatalog {
         id: catalog
     }
 
     readonly property string group: GlobalStates.dashboardGroup
-
-    readonly property var groupDefs: {
-        const c = Appearance.colors;
-        const mix = (a, b) => ColorUtils.mix(a, b, 0.5);
-        return [
-            { name: Translation.tr("General"), icon: "browse", container: mix(c.colPrimaryContainer, c.colTertiaryContainer), onContainer: mix(c.colOnPrimaryContainer, c.colOnTertiaryContainer), accent: mix(c.colPrimary, c.colTertiary), onAccent: mix(c.colOnPrimary, c.colOnTertiary) },
-            { name: Translation.tr("Interface"), icon: "bottom_app_bar", container: c.colPrimaryContainer, onContainer: c.colOnPrimaryContainer, accent: c.colPrimary, onAccent: c.colOnPrimary },
-            { name: Translation.tr("Island"), icon: "nest_wifi_pro", container: c.colSecondaryContainer, onContainer: c.colOnSecondaryContainer, accent: c.colSecondary, onAccent: c.colOnSecondary },
-            { name: Translation.tr("Desktop"), icon: "texture", container: c.colTertiaryContainer, onContainer: c.colOnTertiaryContainer, accent: c.colTertiary, onAccent: c.colOnTertiary },
-            { name: Translation.tr("Hyprland"), icon: "select_window_2", container: mix(c.colPrimaryContainer, c.colSecondaryContainer), onContainer: mix(c.colOnPrimaryContainer, c.colOnSecondaryContainer), accent: mix(c.colPrimary, c.colSecondary), onAccent: mix(c.colOnPrimary, c.colOnSecondary) },
-            { name: Translation.tr("Services"), icon: "settings", container: mix(c.colSecondaryContainer, c.colTertiaryContainer), onContainer: mix(c.colOnSecondaryContainer, c.colOnTertiaryContainer), accent: mix(c.colSecondary, c.colTertiary), onAccent: mix(c.colOnSecondary, c.colOnTertiary) }
-        ];
-    }
-
-    readonly property var groupColors: {
-        const found = groupDefs.find(g => g.name === group);
-        return found ?? { container: Appearance.m3colors.m3surfaceContainerHighest, onContainer: Appearance.m3colors.m3onSurface, accent: Appearance.m3colors.m3onSurface, onAccent: Appearance.m3colors.m3surface };
-    }
-
-    readonly property var matchedGroups: {
-        const set = {};
-        if (tokens.length > 0) matches(tokens).forEach(e => { set[e.group] = true; });
-        return set;
-    }
-
-    readonly property var railGroups: [Object.assign({ id: "", count: 0 }, {
-        name: Translation.tr("All"), icon: "apps",
-        container: Appearance.m3colors.m3surfaceContainerHighest, onContainer: Appearance.m3colors.m3onSurface,
-        accent: Appearance.m3colors.m3onSurface, onAccent: Appearance.m3colors.m3surface
-    })].concat(groupDefs.map(g => Object.assign({ id: g.name, count: allEntries.filter(e => e.kind === "card" && e.group === g.name && isVisibleEntry(e)).length }, g)))
-
-    readonly property var railDimmed: {
-        const dim = {};
-        if (tokens.length > 0) railGroups.forEach(g => { if (g.id !== "") dim[g.id] = !matchedGroups[g.id]; });
-        return dim;
-    }
 
     readonly property var groupSections: {
         if (group === "" || tokens.length > 0) return [];
@@ -79,14 +38,13 @@ Item {
     }
 
     function baseSpan(type) {
-        if (type === "style") return [2, 2];
         if (type === "schemes" || type === "barpos") return [2, 2];
         if (type === "weathermap") return [4, 2];
         if (type === "webapps") return [4, 3];
         if (type === "batterystyle") return [4, 2];
         if (type === "collagelayouts") return [4, 2];
         if (type === "timepreview") return [3, 2];
-        if (type === "widgets") return [4, 3];
+        if (type === "motion" || type === "widgets") return [4, 3];
         if (type === "shape") return [2, 2];
         if (type === "barlayout") return [4, 3];
         if (type === "palette") return [4, 1];
@@ -96,7 +54,6 @@ Item {
     }
 
     readonly property var heroEntries: [
-        { id: "hero:style", type: "style", title: Translation.tr("Settings panel style"), section: Translation.tr("Interface"), kw: "settings panel style default minimal dashboard window overlay" },
         { id: "hero:blur", type: "toggle", key: "desktop:Blur wall", title: Translation.tr("Blur wallpaper"), icon: "blur_on", section: Translation.tr("Desktop"), kw: "blur wallpaper background" },
         { id: "hero:transparency", type: "toggle", key: "interface:Transparency/Enable", title: Translation.tr("Transparency"), icon: "opacity", section: Translation.tr("Interface"), kw: "transparency opacity" },
         { id: "hero:glass", type: "toggle", key: "interface:Glassy UI", title: Translation.tr("Glassy UI"), icon: "water_drop", section: Translation.tr("Interface"), kw: "glassy ui liquid glass frosted blur translucent ui panels bar sidebars dock widgets" },
@@ -124,9 +81,9 @@ Item {
             page: name, group: name, section: name, count: heroGroups[name]
         }));
         return list.map(e => Object.assign(e, {
-            shape: shapePool[Math.floor(Math.random() * shapePool.length)],
-            travelX: (Math.random() - 0.5) * 500,
-            travelY: (Math.random() - 0.5) * 400
+            shape: MaterialShape.Shape.Circle,
+            travelX: 0,
+            travelY: 16
         }));
     }
 
@@ -136,6 +93,14 @@ Item {
     }
 
     function isVisibleEntry(e) {
+        const widgets = Config.options.background.widgets;
+        const style = DesktopWidgets.visualizerStyle;
+        if (e.key === "desktop:Visualizer height") return style !== "bars";
+        if (e.key === "desktop:Visualizer sensitivity") return style !== "bars";
+        if (e.key === "desktop:Visualizer colors")
+            return style !== "bars" && !DesktopWidgets.palette && !DesktopWidgets.usesAurora("visualizer");
+        if (e.key === "desktop:Orbit/Wallpaper colors" && DesktopWidgets.palette) return false;
+        if (e.key === "island:reserve" && Config.options.island.autoHide) return false;
         if (e.when === "material" && ColorSchemes.current !== "") return false;
         if (e.when === "hyprland" && WM.compositor !== "hyprland") return false;
         if (e.when === "layoutdwindle" && (WM.compositor !== "hyprland" || Config.options.hyprland.general.layout !== "dwindle")) return false;
@@ -148,7 +113,7 @@ Item {
         if (e.when === "dockfloat" && Config.options.dock.style !== "float") return false;
         if (e.when === "clockorbit") {
             const clock = Config.options.background.widgets.clock;
-            if (clock.styleLocked !== "orbit" && (clock.showOnlyWhenLocked || clock.style !== "orbit")) return false;
+            if (!["orbit","aurora"].includes(clock.styleLocked) && (clock.showOnlyWhenLocked || !["orbit","aurora"].includes(clock.style))) return false;
         }
         if (e.when === "clockdaily" && Config.options.background.widgets.clock.style !== "daily") return false;
         if (e.when === "clockpixel" && Config.options.background.widgets.clock.style !== "pixel") return false;
@@ -160,6 +125,8 @@ Item {
     }
 
     function matches(tokens) {
+        const exact = allEntries.filter(e => e.kind === "card" && isVisibleEntry(e) && normalized(e.title).trim() === tokens.join(" "));
+        if (exact.length) return exact;
         const scored = [];
         allEntries.forEach(e => {
             if (e.kind !== "card" || (e.hero && e.type === "toggle" && !e.searchable) || !isVisibleEntry(e)) return;
@@ -442,26 +409,13 @@ Item {
     }
 
 
-        DashboardGroupRail {
-            id: rail
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 70
-            groups: root.railGroups
-            current: root.group
-            dimmed: root.railDimmed
-            onPicked: id => { GlobalStates.dashboardGroup = id; }
-        }
-
         Flickable {
             id: chipsRow
-            anchors.left: rail.right
-            anchors.leftMargin: 16
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: root.groupSections.length > 0 ? 40 : 0
-            opacity: root.groupSections.length > 0 ? 1 : 0
+            height: root.groupSections.length > 1 ? 40 : 0
+            opacity: root.groupSections.length > 1 ? 1 : 0
             clip: true
             contentWidth: chipsLayout.implicitWidth
             contentHeight: height
@@ -535,11 +489,10 @@ Item {
 
         Flickable {
             id: flick
-            anchors.left: rail.right
-            anchors.leftMargin: 16
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: chipsRow.bottom
-            anchors.topMargin: root.groupSections.length > 0 ? 8 : 0
+            anchors.topMargin: root.groupSections.length > 1 ? 8 : 0
             anchors.bottom: parent.bottom
             clip: true
             contentWidth: width
@@ -602,7 +555,6 @@ Item {
 
                         active: place !== null && (modelData.kind === "header" || inView)
                         sourceComponent: modelData.kind === "header" ? headerComponent
-                            : modelData.type === "style" ? styleComponent
                             : modelData.type === "schemes" ? schemesComponent
                             : modelData.type === "barpos" ? barposComponent
                             : modelData.type === "toggle" ? toggleComponent
@@ -622,6 +574,7 @@ Item {
                             : modelData.type === "weathermap" ? weatherMapComponent
                             : modelData.type === "webapps" ? webappsComponent
                             : modelData.type === "batterystyle" ? batteryStyleComponent
+                            : modelData.type === "motion" ? motionComponent
                             : modelData.type === "widgets" ? widgetsComponent
                             : selectComponent
 
@@ -685,18 +638,6 @@ Item {
                                     color: Appearance.colors.colSubtext
                                     opacity: 0.7
                                 }
-                            }
-                        }
-
-                        Component {
-                            id: styleComponent
-                            DashboardStyleCard {
-                                anchors.fill: parent
-                                pager: root.pager
-                                staggerMs: root.staggerMs
-                                animIndex: slot.index % 6
-                                travelX: slot.modelData.travelX
-                                travelY: slot.modelData.travelY
                             }
                         }
 
@@ -826,6 +767,15 @@ Item {
                                 animIndex: slot.index % 6
                                 travelX: slot.modelData.travelX
                                 travelY: slot.modelData.travelY
+                            }
+                        }
+
+                        Component {
+                            id: motionComponent
+                            DashboardMotionCard {
+                                anchors.fill: parent
+                                pager: root.pager
+                                staggerMs: root.staggerMs
                             }
                         }
 

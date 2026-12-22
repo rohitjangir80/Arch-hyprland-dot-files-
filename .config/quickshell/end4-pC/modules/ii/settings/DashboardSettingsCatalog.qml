@@ -116,6 +116,7 @@ QtObject {
             { displayName: "Aurora Glass", value: "aurora_glass" },
             { displayName: "Ember", value: "ember" },
             { displayName: "Glacier", value: "glacier" }] },
+        "island:panelWallpaperColors": { type: "switch", get: () => Config.options.island.panelWallpaperColors, set: v => { Config.options.island.panelWallpaperColors = v; } },
         "island:panelStyle": { type: "select", get: () => Config.options.island.panelStyle, set: v => { Config.options.island.panelStyle = v; }, options: [
             { displayName: "Follow island", value: "follow" },
             { displayName: "Lagoon", value: "lagoon" },
@@ -179,11 +180,10 @@ QtObject {
         "desktop:Daily clock variant": { type: "select", get: () => Config.options.background.widgets.clock.daily.variant, set: v => { Config.options.background.widgets.clock.daily.variant = v; }, options: [{ displayName: Translation.tr("Badge"), icon: "cookie", value: "badge" }, { displayName: Translation.tr("Morning"), icon: "wb_twilight", value: "morning" }, { displayName: Translation.tr("Script"), icon: "draw", value: "script" }, { displayName: Translation.tr("Bold"), icon: "format_bold", value: "bold" }] },
         "desktop:Quote text": { type: "text", get: () => Config.options.background.widgets.clock.quote.text, set: v => { Config.options.background.widgets.clock.quote.text = v; } },
         "desktop:Visualizer enable": { type: "switch", get: () => Config.options.background.widgets.visualizer.enable, set: v => { Config.options.background.widgets.visualizer.enable = v; } },
-        "desktop:Visualizer style": { type: "select", get: () => Config.options.background.widgets.visualizer.style, set: v => { Config.options.background.widgets.visualizer.style = v; }, options: [{ displayName: Translation.tr("Classic"), icon: "equalizer", value: "bars" }, { displayName: Translation.tr("Mirror"), icon: "flip", value: "mirror" }, { displayName: Translation.tr("Aurora"), icon: "auto_awesome", value: "aurora" }, { displayName: Translation.tr("Ring"), icon: "radio_button_unchecked", value: "ring" }, { displayName: Translation.tr("Dots"), icon: "more_horiz", value: "dots" }] },
+        "desktop:Visualizer style": { type: "select", get: () => DesktopWidgets.visualizerStyle, set: v => { Config.options.background.widgets.visualizer.style = v; }, options: DesktopWidgets.visualizerStyles },
         "desktop:Visualizer colors": { type: "select", get: () => Config.options.background.widgets.visualizer.colorSource, set: v => { Config.options.background.widgets.visualizer.colorSource = v; }, options: [{ displayName: Translation.tr("Theme"), icon: "palette", value: "theme" }, { displayName: Translation.tr("Album cover"), icon: "album", value: "cover" }] },
         "desktop:Visualizer sensitivity": { type: "slider", get: () => Config.options.background.widgets.visualizer.sensitivity * 100, set: v => { Config.options.background.widgets.visualizer.sensitivity = Math.round(v) / 100; }, from: 50, to: 300, stopIndicatorValues: [], usePercentTooltip: false },
         "desktop:Visualizer height": { type: "slider", get: () => Config.options.background.widgets.visualizer.height, set: v => { Config.options.background.widgets.visualizer.height = Math.round(v); }, from: 120, to: 600, stopIndicatorValues: [], usePercentTooltip: false },
-        "desktop:Visualizer size": { type: "slider", get: () => Config.options.background.widgets.visualizer.ringSize, set: v => { Config.options.background.widgets.visualizer.ringSize = Math.round(v); }, from: 200, to: 900, stopIndicatorValues: [], usePercentTooltip: false },
         "interface:Glass tint": { type: "select", get: () => Config.options.background.widgets.glass.tint, set: v => { Config.options.background.widgets.glass.tint = v; }, options: [{ displayName: Translation.tr("Transparent"), icon: "opacity", value: "transparent" }, { displayName: Translation.tr("Primary"), icon: "palette", value: "primary" }, { displayName: Translation.tr("Black"), icon: "contrast", value: "black" }] },
         "interface:Glass tint strength": glassSlider("tintStrength", 100, 0, 100),
         "interface:Glass bezel": glassSlider("rimWidth", 1, 4, 40),
@@ -242,9 +242,11 @@ QtObject {
     readonly property var sections: [
         {
             page: Translation.tr("Island"), title: Translation.tr("Island panel"), icon: "nest_wifi_pro", cards: [
+                { type: "motion", key: "island:motion", title: Translation.tr("Island animation"), icon: "animation", kw: "bounce spring motion cubic bezier timing curve speed easing duration" },
                 { type: "toggle", key: "island:enabled", title: Translation.tr("Show island"), icon: "nest_wifi_pro" },
                 { type: "select", key: "island:style", title: Translation.tr("Island style"), icon: "palette" },
                 { type: "select", key: "island:panelStyle", title: Translation.tr("Control panel style"), icon: "tune" },
+                { type: "toggle", key: "island:panelWallpaperColors", title: Translation.tr("Match panel to wallpaper"), icon: "palette", kw: "control panel wallpaper colors automatic" },
                 { type: "toggle", key: "island:bottom", title: Translation.tr("Place at bottom"), icon: "vertical_align_bottom" },
                 { type: "toggle", key: "island:autoHide", title: Translation.tr("Auto-hide island"), icon: "visibility_off" },
                 { type: "toggle", key: "island:reserve", title: Translation.tr("Reserve space when pinned"), icon: "space_bar" },
@@ -256,7 +258,6 @@ QtObject {
         },
         {
             page: Translation.tr("Interface"), title: Translation.tr("Notifications"), icon: "notifications", cards: [
-                { type: "toggle", key: "bar:Unread indicator: show count", title: Translation.tr("Unread count"), icon: "counter_1" },
                 { type: "spin", key: "bar:Timeout duration (if not defined by notification) (ms)", title: Translation.tr("Popup timeout (ms)"), icon: "timer" },
                 { type: "combo", key: "bar:Notification position", title: Translation.tr("Popup position"), icon: "my_location" }
             ]
@@ -285,7 +286,6 @@ QtObject {
             page: Translation.tr("Interface"), title: Translation.tr("Hot Corners"), icon: "call_to_action", cards: [
                 { type: "toggle", key: "interface:Hot Corners/Enable", title: Translation.tr("Enable"), icon: "call_to_action" },
                 { type: "toggle", key: "interface:Hover to trigger", title: Translation.tr("Hover to trigger"), icon: "ads_click" },
-                { type: "toggle", key: "interface:Place at bottom", title: Translation.tr("Place at bottom"), icon: "position_bottom_left" },
                 { type: "toggle", key: "interface:Value scroll", title: Translation.tr("Value scroll"), icon: "unfold_more" },
                 { type: "toggle", key: "interface:Visualize region", title: Translation.tr("Visualize region"), icon: "visibility" },
                 { type: "toggle", key: "interface:Force hover at absolute corner", title: Translation.tr("Absolute corner"), icon: "crop_free" },
@@ -459,11 +459,10 @@ QtObject {
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Visualizer"), icon: "graphic_eq", cards: [
                 { type: "toggle", key: "desktop:Visualizer enable", title: Translation.tr("Enable"), icon: "graphic_eq" },
-                { type: "select", key: "desktop:Visualizer style", title: Translation.tr("Style"), icon: "equalizer" },
+                { type: "select", key: "desktop:Visualizer style", title: Translation.tr("Visualizer style"), kw: "mirror silk skyline fireflies default", icon: "equalizer" },
                 { type: "select", key: "desktop:Visualizer colors", title: Translation.tr("Colors"), icon: "palette" },
                 { type: "slider", key: "desktop:Visualizer sensitivity", title: Translation.tr("Sensitivity (%)"), icon: "speed", percent: false },
                 { type: "slider", key: "desktop:Visualizer height", title: Translation.tr("Height"), icon: "height", percent: false },
-                { type: "slider", key: "desktop:Visualizer size", title: Translation.tr("Ring size"), icon: "radio_button_unchecked", percent: false }
             ]
         },
         {
@@ -503,7 +502,6 @@ QtObject {
             page: Translation.tr("General"), title: Translation.tr("Time"), icon: "nest_clock_farsight_analog", cards: [
                 { type: "timepreview", key: "general:Time preview", title: Translation.tr("Preview"), icon: "schedule", kw: "clock time preview" },
                 { type: "toggle", key: "general:Second precision", title: Translation.tr("Second precision"), icon: "pace" },
-                { type: "toggle", key: "general:Show date", title: Translation.tr("Show date"), icon: "date_range" },
                 { type: "select", w: 4, key: "general:Format", title: Translation.tr("Time format"), icon: "schedule", kw: "clock 24h 12h" }
             ]
         },
@@ -691,20 +689,9 @@ QtObject {
             page: Translation.tr("Services"), title: Translation.tr("Search"), icon: "search", cards: [
                 { type: "toggle", key: "services:Use Levenshtein distance-based algorithm instead of fuzzy", title: Translation.tr("Levenshtein search"), icon: "manage_search" },
                 { type: "toggle", key: "services:Show clipboard preview popups", title: Translation.tr("Clipboard previews"), icon: "preview" },
-                { type: "toggle", key: "services:File & folder search (/)", title: Translation.tr("File search (/)"), icon: "folder_open", kw: "omni search file folder path launcher" },
-                { type: "toggle", key: "services:Browser & launcher history suggestions", title: Translation.tr("Browser history"), icon: "history", kw: "omni search browser history firefox zen suggestions" },
-                { type: "toggle", key: "services:Direct URL / domain launch", title: Translation.tr("Direct URL launch"), icon: "language", kw: "omni search url domain website browser" },
-                { type: "toggle", key: "services:AI quick-launch shortcuts", title: Translation.tr("AI shortcuts"), icon: "neurology", kw: "omni search ai gpt chatgpt claude" },
-                { type: "toggle", key: "services:Spotify play & queue shortcuts", title: Translation.tr("Spotify shortcuts"), icon: "queue_music", kw: "omni search spotify play queue music" },
-                { type: "text", w: 2, key: "services:Base URL", title: Translation.tr("Web search base URL"), icon: "travel_explore" },
-                { type: "text", key: "services:Prefix action", title: Translation.tr("Prefix: Action"), icon: "bolt" },
                 { type: "text", key: "services:Prefix clipboard", title: Translation.tr("Prefix: Clipboard"), icon: "content_paste" },
                 { type: "text", key: "services:Prefix emojis", title: Translation.tr("Prefix: Emojis"), icon: "mood" },
-                { type: "text", key: "services:Prefix symbols", title: Translation.tr("Prefix: Icons"), icon: "emoji_symbols" },
-                { type: "text", key: "services:Prefix shell", title: Translation.tr("Prefix: Shell command"), icon: "terminal" },
-                { type: "text", key: "services:Prefix web", title: Translation.tr("Prefix: Web search"), icon: "travel_explore" },
-                { type: "text", key: "services:Prefix app", title: Translation.tr("Prefix: Apps"), icon: "apps" },
-                { type: "text", key: "services:Prefix keybinds", title: Translation.tr("Prefix: Keybinds"), icon: "keyboard_command_key" }
+                { type: "text", key: "services:Prefix symbols", title: Translation.tr("Prefix: Icons"), icon: "emoji_symbols" }
             ]
         },
         {

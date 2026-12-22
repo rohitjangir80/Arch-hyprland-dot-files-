@@ -22,6 +22,8 @@ Rectangle {
         }
     }
 
+    readonly property var paletteTints: widget?.wallPalette ?? null
+    readonly property color cardAccent: paletteTints?.primary ?? auroraAccent
     readonly property bool aurora: widget?.auroraStyle ?? false
     property color auroraAccent: "#76c9ff"
     radius: aurora ? 24 : (Appearance.rounding?.verylarge ?? 30)
@@ -58,14 +60,14 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
-        visible: root.aurora
+        visible: root.aurora || root.paletteTints !== null
         radius: root.radius
         border.color: Qt.alpha(Appearance.colors.colOnLayer0, 0.22)
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(root.auroraAccent, 0.29) }
-            GradientStop { position: 0.56; color: Qt.alpha(root.auroraAccent, 0.06) }
-            GradientStop { position: 1; color: "#26a28aff" }
+            GradientStop { position: 0; color: Qt.alpha(root.cardAccent, 0.29) }
+            GradientStop { position: 0.56; color: Qt.alpha(root.cardAccent, 0.06) }
+            GradientStop { position: 1; color: root.paletteTints ? Qt.alpha(root.paletteTints.secondary, 0.15) : "#26a28aff" }
         }
     }
 }

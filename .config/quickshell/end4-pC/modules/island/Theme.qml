@@ -1,13 +1,22 @@
 pragma Singleton
 import QtQuick
 import qs.modules.common
+import qs.services
 
 QtObject {
-    readonly property var panelSkin: ({
+    readonly property var preset: ({
         lagoon: { a: "#65e5cf", b: "#89b6ff", c: "#a7eaff", radius: 19, badge: 13, wash: 0.19 },
         rose: { a: "#ffacc7", b: "#ffc696", c: "#cbb4ff", radius: 28, badge: 24, wash: 0.16 },
         graphite: { a: "#e3e7ed", b: "#b7c1d1", c: "#f5f7fa", radius: 10, badge: 8, wash: 0.07 }
     })[Config.options.island.panelStyle] ?? null
+    readonly property var wall: Config.options.island.panelWallpaperColors ? DesktopWidgets.wallpaperPalette : null
+    readonly property var panelSkin: wall ? ({
+        a: wall.primary, b: wall.secondary, c: wall.third,
+        radius: preset?.radius ?? 21, badge: preset?.badge ?? 17, wash: preset?.wash ?? 0.16
+    }) : preset
+    readonly property color launcherAccent: preset?.a ?? edge
+    readonly property color launcherEnd: preset?.b ?? tail
+    readonly property color launcherInk: preset ? "#15202a" : on_primary
     readonly property color panelAccent: panelSkin ? panelSkin.a : edge
     readonly property color panelEnd: panelSkin ? panelSkin.b : tail
     readonly property color panelInk: panelSkin ? "#15202a" : on_primary

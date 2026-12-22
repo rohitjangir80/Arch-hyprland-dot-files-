@@ -108,10 +108,11 @@ AbstractBackgroundWidget {
                 twelveHour: DateTime.use12HourFormat
                 showDial: prefs.showDial
                 showDate: prefs.showDate
-                surface: aurora ? "#172139" : prefs.wallpaperColors ? Appearance.m3colors.m3surface : "#19191d"
-                ink: aurora ? "#f8fbff" : prefs.wallpaperColors ? Appearance.colors.colOnSurface : "#fafafa"
-                accent: aurora ? "#7feadd" : prefs.wallpaperColors ? Appearance.colors.colPrimary : "#dedee4"
-                satellite: aurora ? "#edbaff" : prefs.wallpaperColors ? Appearance.colors.colTertiary : "#ffffff"
+                auroraEnd: root.wallPalette ? Qt.alpha(root.wallPalette.end, 0.86) : "#d34b4079"
+                surface: root.wallPalette ? root.wallPalette.base : aurora ? "#172139" : prefs.wallpaperColors ? Appearance.m3colors.m3surface : "#19191d"
+                ink: root.wallPalette ? "#f8fbff" : aurora ? "#f8fbff" : prefs.wallpaperColors ? Appearance.colors.colOnSurface : "#fafafa"
+                accent: root.wallPalette ? root.wallPalette.primary : aurora ? "#7feadd" : prefs.wallpaperColors ? Appearance.colors.colPrimary : "#dedee4"
+                satellite: root.wallPalette ? root.wallPalette.secondary : aurora ? "#edbaff" : prefs.wallpaperColors ? Appearance.colors.colTertiary : "#ffffff"
             }
         }
 

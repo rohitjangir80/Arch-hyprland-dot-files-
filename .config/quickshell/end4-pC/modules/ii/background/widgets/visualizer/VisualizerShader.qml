@@ -12,9 +12,7 @@ ShaderEffect {
     property color color1
     property color color2
     property color color3
-    // Ring only: texture provider for the cover, and whether it holds one
-    property Item cover: null
-    property real hasCover: 0
+    readonly property real hasCover: 0 // Reserved by the compiled shader uniform layout
 
     readonly property real time: engine.time
     readonly property real bass: engine.bass

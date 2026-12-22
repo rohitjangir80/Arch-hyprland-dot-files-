@@ -133,7 +133,7 @@ AbstractBackgroundWidget {
 
     WidgetCard {
         id: card
-        auroraAccent: "#ac94ff"
+        auroraAccent: (root.wallPalette?.secondary ?? "#ac94ff")
         widget: root
         shadowed: false
         implicitWidth: root.widgetWidth
@@ -551,7 +551,7 @@ AbstractBackgroundWidget {
             Item {
                 id: wide
                 readonly property bool large: root.sizeMode === "2x3"
-                readonly property color accent: "#8de6d2"
+                readonly property color accent: (root.wallPalette?.primary ?? "#8de6d2")
                 readonly property bool playing: root.currentPlayer?.isPlaying ?? false
                 function clock(seconds) {
                     const n = Math.max(0, Math.floor(seconds || 0))
@@ -566,12 +566,12 @@ AbstractBackgroundWidget {
                 Rectangle {
                     anchors.fill: parent
                     radius: card.radius
-                    border.color: "#428ce5db"
+                    border.color: (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.259) : "#428ce5db")
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Qt.alpha("#294649", 1 - root.glassLevel * 0.47) }
-                        GradientStop { position: 0.55; color: Qt.alpha("#16222d", 1 - root.glassLevel * 0.47) }
-                        GradientStop { position: 1; color: Qt.alpha("#302b47", 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 0; color: Qt.alpha((root.wallPalette?.start ?? "#294649"), 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 0.55; color: Qt.alpha((root.wallPalette?.base ?? "#16222d"), 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 1; color: Qt.alpha((root.wallPalette?.end ?? "#302b47"), 1 - root.glassLevel * 0.47) }
                     }
                 }
                 Item {
@@ -722,7 +722,7 @@ AbstractBackgroundWidget {
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: wide.accent }
-                                GradientStop { position: 1; color: "#c1adff" }
+                                GradientStop { position: 1; color: (root.wallPalette?.secondary ?? "#c1adff") }
                             }
                             Behavior on width { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
                         }

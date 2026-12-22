@@ -7,7 +7,7 @@ Rectangle {
 
     property color tint: Appearance.colors.colLayer1
     property real tintOpacity: 0.35
-    property real cardRadius: Appearance.rounding.large
+    property real cardRadius: 21
     property Item blurSource: null
 
     property Item pager: null
@@ -17,17 +17,17 @@ Rectangle {
     property real travelX: 0
     property real travelY: 0
 
-    property real animScale: 0.95
+    property real animScale: 0.985
     property real animOpacity: 0
-    property real offsetX: Math.sign(travelX) * 16
-    property real offsetY: Math.sign(travelY) * 20
+    property real offsetX: 0
+    property real offsetY: 10
 
     readonly property bool glassDimmed: Config.options.background.widgets.glass.enable && Qt.colorEqual(tint, Appearance.colors.colLayer1)
 
     color: blurSource ? "transparent" : glassDimmed ? ColorUtils.applyAlpha(ColorUtils.mix(tint, "#000000", 0.5), 0.6) : tint
     radius: cardRadius
     border.width: 1
-    border.color: Qt.alpha(Appearance.colors.colOnLayer0, hover.hovered ? 0.21 : 0.085)
+    border.color: Qt.alpha(Appearance.colors.colOnLayer0, hover.hovered ? 0.24 : 0.095)
     HoverHandler { id: hover; blocking: false }
     Behavior on border.color { ColorAnimation { duration: 170 } }
 
@@ -58,9 +58,9 @@ Rectangle {
         id: enterAnim
         PauseAnimation { duration: root.animIndex * root.staggerMs }
         ParallelAnimation {
-            NumberAnimation { target: root; property: "animScale"; to: 1; duration: 340 / root.speed; easing.type: Easing.OutQuint }
-            NumberAnimation { target: root; property: "offsetX"; to: 0; duration: 320 / root.speed; easing.type: Easing.OutCubic }
-            NumberAnimation { target: root; property: "offsetY"; to: 0; duration: 340 / root.speed; easing.type: Easing.OutQuint }
+            NumberAnimation { target: root; property: "animScale"; to: 1; duration: 250 / root.speed; easing.type: Easing.OutQuint }
+            NumberAnimation { target: root; property: "offsetX"; to: 0; duration: 250 / root.speed; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root; property: "offsetY"; to: 0; duration: 250 / root.speed; easing.type: Easing.OutQuint }
             NumberAnimation { target: root; property: "animOpacity"; to: 1; duration: 210 / root.speed; easing.type: Easing.OutCubic }
         }
     }

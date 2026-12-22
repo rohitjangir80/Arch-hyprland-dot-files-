@@ -37,7 +37,7 @@ AbstractBackgroundWidget {
     WidgetCard {
         anchors.fill: parent
         widget: root
-        auroraAccent: "#a793ff"
+        auroraAccent: (root.wallPalette?.secondary ?? "#a793ff")
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 17
@@ -56,8 +56,8 @@ AbstractBackgroundWidget {
                     color: root.ink
                 }
             }
-            LoadRow { label: "Intel"; reading: root.intel; accent: "#a89aff" }
-            LoadRow { label: "NVIDIA"; reading: root.nvidia; accent: "#72dfbe" }
+            LoadRow { label: "Intel"; reading: root.intel; accent: (root.wallPalette?.secondary ?? "#a89aff") }
+            LoadRow { label: "NVIDIA"; reading: root.nvidia; accent: (root.wallPalette?.primary ?? "#72dfbe") }
         }
     }
 

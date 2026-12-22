@@ -1,8 +1,7 @@
+pragma ComponentBehavior: Bound
+import "."
 import QtQuick
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
-import Quickshell
-import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -10,733 +9,194 @@ import qs.modules.common.widgets
 
 Item {
     id: root
-
     signal pageExitRequested()
-
-    property int currentPage: GlobalStates.dashboardPage
-    property int pendingPage: GlobalStates.dashboardPage
-    property int staggerMs: 24 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)
-    property var pageBoxes: buildPage(GlobalStates.dashboardPage)
-    property int selectedIndex: 0
-    property bool searchOpen: false
-    property var thumbsRequested: ({})
-    property string searchQuery: ""
-    readonly property int wallpapersPage: 1
-    readonly property bool wallpaperMode: currentPage === wallpapersPage
+    // Keep the existing page IDs used by Island and wallpaper shortcuts.
     readonly property int homePage: 0
+    readonly property int wallpapersPage: 1
     readonly property int settingsPage: 4
-    readonly property int presetsPage: 2
-    readonly property int mediaPage: 3
-    readonly property bool mediaVisible: currentPage === mediaPage && mediaState.displayedArtFilePath !== ""
-    readonly property var mediaColors: mediaVisible ? mediaState.blendedColors : Appearance.colors
+    readonly property var pages: [homePage, wallpapersPage, settingsPage]
+    readonly property int currentPage: pages.includes(GlobalStates.dashboardPage) ? GlobalStates.dashboardPage : homePage
+    readonly property int staggerMs: Math.round(17 / Math.max(0.5, Config.options.settings.animationSpeed))
+    readonly property string searchQuery: search.text
+    property var thumbsRequested: ({})
+    readonly property color base: Appearance.m3colors.darkmode && DesktopWidgets.wallpaperPalette
+        ? Qt.tint(Appearance.colors.colLayer0Base,Qt.alpha(DesktopWidgets.wallpaperPalette.base,0.68))
+        : Appearance.colors.colLayer0Base
+    readonly property color ink: Appearance.colors.colOnLayer0
+    readonly property color muted: Appearance.colors.colSubtext
+    readonly property color accent: DesktopWidgets.wallpaperPalette?.primary ?? Appearance.colors.colPrimary
+    readonly property color secondary: DesktopWidgets.wallpaperPalette?.secondary ?? Appearance.colors.colTertiary
+    readonly property color onAccent: accent.hslLightness > 0.58 ? "#151722" : "#fafaff"
+    readonly property var sections: [
+        {label: Translation.tr("All settings"), icon: "grid_view", group: ""},
+        {label: Translation.tr("General"), icon: "tune"},
+        {label: Translation.tr("Interface"), icon: "palette"},
+        {label: Translation.tr("Island"), icon: "nest_wifi_pro"},
+        {label: Translation.tr("Desktop"), icon: "desktop_windows"},
+        {label: Translation.tr("Hyprland"), icon: "layers"},
+        {label: Translation.tr("Services"), icon: "hub"}
+    ]
+    readonly property string heading: currentPage === homePage ? Translation.tr("Overview")
+        : currentPage === wallpapersPage ? Translation.tr("Wallpapers")
+        : search.text ? Translation.tr("Search results") : GlobalStates.dashboardGroup || Translation.tr("All settings")
 
-    QtObject {
-        id: ui
-
-        readonly property var blended: mediaState.blendedColors
-        readonly property bool media: root.mediaVisible && root.pendingPage === root.mediaPage
-
-        readonly property color surface: media ? blended.colLayer1 : Appearance.colors.colLayer1
-        readonly property color fgSurface: media ? blended.colOnLayer1 : Appearance.colors.colOnLayer1
-        readonly property color subtext: media ? blended.colSubtext : Appearance.colors.colSubtext
-        readonly property color hover: media ? blended.colSecondaryContainerHover : Appearance.colors.colLayer1Hover
-        readonly property color accent: media ? blended.colPrimary : Appearance.colors.colPrimary
-        readonly property color accentHover: media ? blended.colPrimaryHover : Appearance.colors.colPrimaryHover
-        readonly property color accentActive: media ? blended.colPrimaryActive : Appearance.colors.colPrimaryActive
-        readonly property color fgAccent: media ? blended.colOnPrimary : Appearance.colors.colOnPrimary
-        readonly property color container: media ? blended.colSecondaryContainer : Appearance.colors.colPrimaryContainer
-        readonly property color fgContainer: media ? blended.colOnSecondaryContainer : Appearance.colors.colOnPrimaryContainer
+    function navigate(page, group = "") {
+        search.clear()
+        if (page === settingsPage) GlobalStates.dashboardGroup = group
+        GlobalStates.dashboardPage = page
+        forceActiveFocus()
     }
-    focus: true
-
-    DashboardMediaState {
-        id: mediaState
+    function findSetting(query) { navigate(settingsPage); search.text = query }
+    function scrollSettingsBy(delta) { settingsLoader.item?.scrollBy(delta) }
+    function focusSearch() {
+        if (currentPage === homePage) GlobalStates.dashboardPage = settingsPage
+        search.forceActiveFocus()
     }
-
-    Component.onCompleted: {
-        Wallpapers.load();
-        forceActiveFocus();
-    }
-
-    Connections {
-        target: Wallpapers
-        function onWallpapersChanged() {
-            if (root.wallpaperMode && root.pageBoxes.length > 0 && root.pageBoxes[0].wallpaper === "" && Wallpapers.wallpapers.length > 0)
-                root.pageBoxes = root.buildPage(root.currentPage);
-        }
-    }
-
-    function moveSelection(dx, dy) {
-        const cur = boxRepeater.itemAt(selectedIndex);
-        if (!cur) return;
-        const cx = cur.x + cur.width / 2;
-        const cy = cur.y + cur.height / 2;
-        let best = -1;
-        let bestScore = Infinity;
-        for (let i = 0; i < boxRepeater.count; i++) {
-            if (i === selectedIndex) continue;
-            const it = boxRepeater.itemAt(i);
-            if (!it) continue;
-            const ox = it.x + it.width / 2 - cx;
-            const oy = it.y + it.height / 2 - cy;
-            const along = dx !== 0 ? ox * dx : oy * dy;
-            const across = dx !== 0 ? Math.abs(oy) : Math.abs(ox);
-            if (along <= 1) continue;
-            const score = along + across * 2;
-            if (score < bestScore) {
-                bestScore = score;
-                best = i;
-            }
-        }
-        if (best >= 0) selectedIndex = best;
-    }
-
-    function activateSelected() {
-        const box = pageBoxes[selectedIndex];
-        if (wallpaperMode && box && box.wallpaper !== "")
-            Wallpapers.apply(box.wallpaper);
-    }
-
-    property bool editingText: false
-
+    Component.onCompleted: { Wallpapers.load(); forceActiveFocus() }
     Keys.onPressed: event => {
-        if (editingText) {
-            event.accepted = true;
-            return;
-        }
-        if (event.key === Qt.Key_Escape) {
-            if (currentPage === presetsPage && presetsLoader.item?.selected) presetsLoader.item.back();
-            else GlobalStates.settingsOpen = false;
-        } else if (currentPage === mediaPage && event.key === Qt.Key_Left) {
-            mediaState.player?.previous();
-        } else if (currentPage === mediaPage && event.key === Qt.Key_Right) {
-            mediaState.player?.next();
-        } else if (currentPage === mediaPage && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-            mediaState.player?.togglePlaying();
-        } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
-            if (searchOpen) closeSearch();
-            else openSearch();
-        } else if (currentPage === settingsPage && event.key === Qt.Key_Slash) {
-            openSearch();
-        } else if (currentPage === wallpapersPage && (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
-            const dx = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : 0;
-            const dy = event.key === Qt.Key_Up ? -1 : event.key === Qt.Key_Down ? 1 : 0;
-            wallpapersLoader.item?.moveSelection(dx, dy);
-        } else if (currentPage === wallpapersPage && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
-            wallpapersLoader.item?.activate();
-        } else if (currentPage === wallpapersPage && event.key === Qt.Key_L && wallpapersLoader.item && !wallpapersLoader.item.synced) {
-            wallpapersLoader.item.activateLock();
-        } else if (currentPage === settingsPage && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
-            settingsLoader.item?.scrollBy(event.key === Qt.Key_Down ? 120 : -120);
-        } else if (currentPage === settingsPage && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown)) {
-            settingsLoader.item?.scrollBy(event.key === Qt.Key_PageDown ? 420 : -420);
-        } else if (event.key === Qt.Key_Left) {
-            moveSelection(-1, 0);
-        } else if (event.key === Qt.Key_Right) {
-            moveSelection(1, 0);
-        } else if (event.key === Qt.Key_Up) {
-            moveSelection(0, -1);
-        } else if (event.key === Qt.Key_Down) {
-            moveSelection(0, 1);
-        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-            activateSelected();
-        } else if (event.key === Qt.Key_Tab) {
-            goToPage((pendingPage + 1) % pageNames.length);
-        } else if (event.key === Qt.Key_Backtab) {
-            goToPage((pendingPage - 1 + pageNames.length) % pageNames.length);
-        } else if (currentPage === homePage && homeLoader.item?.typing) {
-            return;
-        } else if ((isSearchablePage || currentPage === homePage) && typedCharacter(event)) {
-            typeIntoSearch(event.text);
-            if (currentPage === homePage) goToPage(settingsPage);
-        } else {
-            return;
-        }
-        event.accepted = true;
-    }
-
-    readonly property var pageNames: [
-        { name: Translation.tr("Home"), icon: "home" },
-        { name: Translation.tr("Wallpapers"), icon: "wallpaper" },
-        { name: Translation.tr("Presets"), icon: "hallway" },
-        { name: Translation.tr("Media"), icon: "play_circle" },
-        { name: Translation.tr("Settings"), icon: "settings" }
-    ]
-
-    readonly property var layouts: [
-        [[2, 2], [1, 1], [1, 1], [1, 1], [1, 1], [2, 1], [1, 1], [1, 1]],
-        [[1, 1], [1, 1], [2, 1], [1, 2], [2, 1], [1, 2], [1, 1], [1, 1]],
-        [[4, 1], [2, 1], [2, 1], [1, 1], [1, 1], [1, 1], [1, 1]],
-        [[2, 2], [2, 1], [2, 1], [2, 1], [1, 1], [1, 1]],
-        [[1, 1], [1, 1], [1, 1], [1, 1], [2, 2], [2, 1], [2, 1]]
-    ]
-
-    readonly property var palette: [
-        { bg: Appearance.colors.colPrimaryContainer, fg: Appearance.colors.colOnPrimaryContainer },
-        { bg: Appearance.colors.colSecondaryContainer, fg: Appearance.colors.colOnSecondaryContainer },
-        { bg: Appearance.colors.colTertiaryContainer, fg: Appearance.colors.colOnTertiaryContainer },
-        { bg: Appearance.colors.colLayer1, fg: Appearance.colors.colOnLayer1 },
-        { bg: Appearance.colors.colSurfaceContainerHigh, fg: Appearance.colors.colOnLayer1 }
-    ]
-
-    readonly property var icons: ["wallpaper", "palette", "style", "download", "upload", "favorite", "tune", "widgets", "auto_awesome", "dark_mode"]
-
-    function shuffled(list) {
-        const copy = list.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const t = copy[i];
-            copy[i] = copy[j];
-            copy[j] = t;
-        }
-        return copy;
-    }
-
-    function buildPage(page) {
-        if (page === mediaPage || page === homePage || page === settingsPage || page === wallpapersPage || page === presetsPage) return [];
-        const spans = layouts[page % layouts.length];
-        const pool = page === wallpapersPage ? shuffled(Wallpapers.wallpapers) : [];
-        return spans.map((s, i) => {
-            const c = palette[Math.floor(Math.random() * palette.length)];
-            return {
-                colSpan: s[0],
-                rowSpan: s[1],
-                bg: c.bg,
-                fg: c.fg,
-                icon: icons[Math.floor(Math.random() * icons.length)],
-                wallpaper: pool.length > 0 ? pool[i % pool.length] : "",
-                travelX: (Math.random() - 0.5) * 500,
-                travelY: (Math.random() - 0.5) * 400
-            };
-        });
-    }
-
-    function scrollSettingsBy(delta) {
-        settingsLoader.item?.scrollBy(delta);
-    }
-
-    readonly property bool isSearchablePage: currentPage === settingsPage || currentPage === wallpapersPage || currentPage === presetsPage
-
-    function typedCharacter(event) {
-        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return false;
-        return event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127;
-    }
-
-    function typeIntoSearch(character) {
-        const previous = searchOpen ? searchInput.text : "";
-        searchOpen = true;
-        searchInput.text = previous + character;
-        searchInput.cursorPosition = searchInput.text.length;
-        Qt.callLater(() => searchInput.forceActiveFocus());
-    }
-
-    function openSearch() {
-        searchOpen = true;
-        if (pendingPage !== settingsPage && pendingPage !== wallpapersPage && pendingPage !== presetsPage) goToPage(settingsPage);
-        Qt.callLater(() => searchInput.forceActiveFocus());
-    }
-
-    function closeSearch() {
-        searchInput.text = "";
-        searchOpen = false;
-        forceActiveFocus();
-    }
-
-    function goToPage(index) {
-        if (index === currentPage || switchTimer.running) return;
-        if (currentPage !== homePage && searchInput.text !== "") searchInput.text = "";
-        pendingPage = index;
-        pageExitRequested();
-        forceActiveFocus();
-        switchTimer.restart();
-    }
-
-    Timer {
-        id: switchTimer
-        interval: (235 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)) + Math.max(root.pageBoxes.length, 6) * (root.staggerMs - 4)
-        onTriggered: {
-            root.currentPage = root.pendingPage;
-            GlobalStates.dashboardPage = root.currentPage;
-            root.selectedIndex = 0;
-            root.pageBoxes = root.buildPage(root.currentPage);
-        }
+        const key = event.key
+        if (key === Qt.Key_Escape) {
+            if (search.activeFocus || search.text) { search.clear(); root.forceActiveFocus() }
+            else GlobalStates.settingsOpen = false
+        } else if ((key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) || key === Qt.Key_Slash) {
+            focusSearch()
+        } else if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
+            navigate(pages[(pages.indexOf(currentPage) + (key === Qt.Key_Tab ? 1 : 2)) % 3], GlobalStates.dashboardGroup)
+        } else if (currentPage === wallpapersPage && [Qt.Key_Left,Qt.Key_Right,Qt.Key_Up,Qt.Key_Down].includes(key)) {
+            wallpapersLoader.item?.moveSelection(Number(key===Qt.Key_Right)-Number(key===Qt.Key_Left),Number(key===Qt.Key_Down)-Number(key===Qt.Key_Up))
+        } else if (currentPage === wallpapersPage && [Qt.Key_Return,Qt.Key_Enter,Qt.Key_Space].includes(key)) {
+            wallpapersLoader.item?.activate()
+        } else if (currentPage === wallpapersPage && key === Qt.Key_L && !wallpapersLoader.item?.synced) {
+            wallpapersLoader.item?.activateLock()
+        } else if (currentPage === settingsPage && [Qt.Key_Up,Qt.Key_Down,Qt.Key_PageUp,Qt.Key_PageDown].includes(key)) {
+            scrollSettingsBy(key===Qt.Key_Up ? -120 : key===Qt.Key_Down ? 120 : key===Qt.Key_PageUp ? -420 : 420)
+        } else if (!homeLoader.item?.typing && !search.activeFocus && !(event.modifiers & (Qt.ControlModifier|Qt.MetaModifier|Qt.AltModifier)) && event.text.length===1 && event.text.charCodeAt(0)>=32) {
+            focusSearch()
+            search.insert(search.length,event.text)
+        } else return
+        event.accepted = true
     }
 
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#1b9975ed" }
-            GradientStop { position: 0.54; color: "transparent" }
-            GradientStop { position: 1; color: "#1776cfe8" }
+            GradientStop { position: 0; color: Qt.tint(root.base,Qt.alpha(root.accent,0.105)) }
+            GradientStop { position: 0.6; color: root.base }
+            GradientStop { position: 1; color: Qt.tint(root.base,Qt.alpha(root.secondary,0.07)) }
         }
     }
-
-    Image {
-        id: dashboardArtSource
-        anchors.fill: parent
-        source: mediaState.displayedArtFilePath
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        sourceSize: Qt.size(800, 800)
-        visible: false
-    }
-
-    FastBlur {
-        id: dashboardArt
-        anchors.fill: parent
-        source: dashboardArtSource
-        radius: 64
-        opacity: root.mediaVisible ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-    }
-
     Rectangle {
-        anchors.fill: parent
-        color: mediaState.blendedColors.colLayer0
-        opacity: root.mediaVisible ? 0.6 : 0
-        Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-    }
-
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
-
-        Item {
-            id: headerBar
-            Layout.fillWidth: true
-            implicitHeight: 56
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                radius: height / 2
-                color: ui.surface
-                border.width: 1
-                border.color: Qt.alpha(ui.accent, 0.44)
-                implicitHeight: 44
-                implicitWidth: distroPillRow.implicitWidth + 28
-
-                RowLayout {
-                    id: distroPillRow
-                    anchors.centerIn: parent
-                    spacing: 8
-
-                    IconImage {
-                        implicitSize: 22
-                        source: Quickshell.iconPath(SystemInfo.logo)
-                    }
-
-                    StyledText {
-                        text: SystemInfo.distroName
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.weight: Font.Medium
-                        color: ui.fgSurface
-                    }
-                }
-            }
-
-            Toolbar {
-                id: navToolbar
-                anchors.centerIn: parent
-                colBackground: ui.surface
-                outerShadow: true
-                glass: !ui.media
-
-                Repeater {
-                    model: root.pageNames
-
-                    delegate: RippleButton {
-                        id: navBtn
-                        scale: down ? 0.96 : hovered ? 1.035 : 1
-                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                        required property int index
-                        required property var modelData
-
-                        implicitHeight: 38
-                        implicitWidth: navContentRow.implicitWidth + 28
-                        buttonRadius: height / 2
-                        toggled: root.pendingPage === index
-                        onClicked: root.goToPage(index)
-                        colBackgroundToggled: ui.accent
-                        colBackgroundToggledHover: ui.accentHover
-                        colRippleToggled: ui.accentActive
-                        colBackgroundHover: ui.hover
-
-                        contentItem: RowLayout {
-                            id: navContentRow
-                            anchors.centerIn: parent
-                            spacing: 6
-
-                            MaterialSymbol {
-                                text: navBtn.modelData.icon
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: navBtn.toggled ? ui.fgAccent : ui.fgSurface
-                                fill: navBtn.toggled ? 1 : 0
-                            }
-
-                            StyledText {
-                                text: navBtn.modelData.name
-                                color: navBtn.toggled ? ui.fgAccent : ui.fgSurface
-                                visible: navBtn.toggled
-                            }
-                        }
-                    }
-                }
-            }
-
+        id: sidebar
+        anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 14 }
+        width: root.width < 1050 ? 172 : 201
+        radius: 24
+        color: Qt.alpha(root.ink,0.045)
+        border.color: Qt.alpha(root.ink,0.085)
+        ColumnLayout {
+            anchors.fill: parent; anchors.margins: 12
+            spacing: 4
             RowLayout {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.leftMargin: 9; Layout.bottomMargin: 14; Layout.topMargin: 6
                 spacing: 10
-
-                Rectangle {
-                    id: searchPill
-                    implicitHeight: 44
-                    implicitWidth: root.searchOpen ? Math.max(120, Math.min(220, (headerBar.width - navToolbar.width) / 2 - 12 - 108)) : 44
-                    radius: height / 2
-                    color: Config.options.background.widgets.glass.enable && !ui.media ? "transparent" : ui.surface
-                    border.width: searchInput.activeFocus ? 2 : 0
-                    border.color: Config.options.background.widgets.glass.enable && !ui.media ? "transparent" : ui.accent
-                    clip: true
-
-                    WindowGlass {
-                        anchors.fill: parent
-                        glassEnabled: Config.options.background.widgets.glass.enable && !ui.media
-                        cardRadius: searchPill.radius
-                    }
-
-                    Behavior on implicitWidth {
-                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
-                    }
-
-                    RippleButton {
-                        id: searchButton
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        buttonRadius: 22
-                        colBackground: "transparent"
-                        onClicked: root.searchOpen ? root.closeSearch() : root.openSearch()
-                        contentItem: Item {
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "search"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: ui.fgSurface
-                            }
-                        }
-                    }
-
-                    TextInput {
-                        id: searchInput
-                        anchors.left: searchButton.right
-                        anchors.right: parent.right
-                        anchors.rightMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.searchOpen
-                        clip: true
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.family: Appearance.font.family.main
-                        color: ui.fgSurface
-                        selectionColor: ui.accent
-                        onTextChanged: root.searchQuery = text
-                        Keys.onEscapePressed: {
-                            if (text !== "") text = "";
-                            else root.closeSearch();
-                        }
-                        Keys.onPressed: event => {
-                            if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
-                                root.closeSearch();
-                                event.accepted = true;
-                            }
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: searchInput.text === ""
-                            text: root.pendingPage === root.presetsPage ? Translation.tr("Search presets") : root.pendingPage === root.wallpapersPage ? Translation.tr("Search wallpapers") : Translation.tr("Search settings")
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            color: ui.subtext
-                        }
-                    }
-                }
-
-                Repeater {
-                    model: ["notifications"]
-
-                    delegate: RippleButton {
-                        required property string modelData
-
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        buttonRadius: height / 2
-                        glass: !ui.media
-                        colBackground: ui.surface
-                        colBackgroundHover: ui.hover
-                        onClicked: {
-                            if (modelData === "notifications")
-                                GlobalStates.openIsland("notifications");
-                        }
-                        contentItem: Item {
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: modelData
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: ui.fgSurface
-                            }
-
-                            Rectangle {
-                                visible: modelData === "notifications" && Notifications.list.length > 0
-                                anchors.top: parent.top
-                                anchors.right: parent.right
-                                anchors.topMargin: -2
-                                anchors.rightMargin: -4
-                                radius: height / 2
-                                color: Appearance.colors.colError
-                                implicitHeight: 16
-                                implicitWidth: Math.max(16, badgeText.implicitWidth + 8)
-
-                                StyledText {
-                                    id: badgeText
-                                    anchors.centerIn: parent
-                                    text: Notifications.list.length > 9 ? "9+" : Notifications.list.length
-                                    font.pixelSize: 10
-                                    font.weight: Font.Bold
-                                    color: Appearance.colors.colOnError
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    id: avatarRect
-                    width: 44
-                    height: 44
-                    radius: width / 2
-                    color: ui.container
-
-                    Image {
-                        id: avatarImage
-                        anchors.fill: parent
-                        source: Config.options.profile.avatarPath !== ""
-                            ? "file://" + Config.options.profile.avatarPicture
-                            : "file:///home/" + (Quickshell.env("USER") ?? "user") + "/.face"
-                        sourceSize.width: avatarImage.width * 2
-                        sourceSize.height: avatarImage.height * 2
-                        fillMode: Image.PreserveAspectCrop
-                        layer.enabled: true
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: avatarRect.width
-                                height: avatarRect.height
-                                radius: avatarRect.radius
-                            }
-                        }
-                    }
-
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "account_circle"
-                        iconSize: 30
-                        color: ui.fgContainer
-                        visible: avatarImage.status !== Image.Ready
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: avatarRect.radius
-                        color: Qt.rgba(0, 0, 0, 0.55)
-                        opacity: avatarArea.containsMouse ? 1 : 0
-
-                        Behavior on opacity {
-                            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
-                        }
-
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: "close"
-                            iconSize: 24
-                            color: "white"
-                        }
-                    }
-
-                    MouseArea {
-                        id: avatarArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: GlobalStates.settingsOpen = false
-                    }
-                }
+                MaterialSymbol { text: "settings"; iconSize: 27; fill: 1; color: root.accent }
+                Text { color: root.ink;  elide: Text.ElideRight; text: Translation.tr("Settings"); font.pixelSize: 21; font.weight: Font.DemiBold }
             }
-        }
-
-        GridLayout {
-            id: boxGrid
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: root.currentPage !== root.mediaPage && root.currentPage !== root.homePage && root.currentPage !== root.settingsPage && root.currentPage !== root.wallpapersPage && root.currentPage !== root.presetsPage
-            columns: 4
-            rowSpacing: 12
-            columnSpacing: 12
-
+            DashboardNavItem { theme: root; page: root.homePage; label: Translation.tr("Home"); symbol: "home" }
+            DashboardNavItem { theme: root; page: root.wallpapersPage; label: Translation.tr("Wallpapers"); symbol: "wallpaper" }
+            Text { elide: Text.ElideRight;
+                Layout.leftMargin: 12; Layout.topMargin: 13; Layout.bottomMargin: 5
+                text: Translation.tr("Preferences").toUpperCase(); font.letterSpacing: 1.6
+                color: root.muted; font.pixelSize: 10; font.bold: true
+            }
             Repeater {
-                id: boxRepeater
-                model: root.pageBoxes
-
-                delegate: DashboardCard {
-                    id: boxDelegate
-                    required property int index
+                model: root.sections
+                delegate: DashboardNavItem { theme: root;
                     required property var modelData
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: 1
-                    Layout.rowSpan: modelData.rowSpan
-                    Layout.columnSpan: modelData.colSpan
-
-                    tint: modelData.bg
-
-                    pager: root
-                    animIndex: index
-                    staggerMs: root.staggerMs
-                    travelX: modelData.travelX
-                    travelY: modelData.travelY
-
-                    readonly property bool selected: root.selectedIndex === index
-                    readonly property bool hasWallpaper: root.wallpaperMode && modelData.wallpaper !== ""
-
-                    Image {
-                        id: wallpaperImage
-                        anchors.fill: parent
-                        visible: boxDelegate.hasWallpaper
-                        source: boxDelegate.hasWallpaper ? "file://" + boxDelegate.modelData.wallpaper : ""
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                        sourceSize: Qt.size(640, 640)
-                        layer.enabled: visible
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: boxDelegate.width
-                                height: boxDelegate.height
-                                radius: boxDelegate.cardRadius
-                            }
-                        }
-                    }
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        visible: !boxDelegate.hasWallpaper
-
-                        MaterialSymbol {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: boxDelegate.modelData.icon
-                            iconSize: 32
-                            color: boxDelegate.modelData.fg
-                        }
-                        StyledText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Translation.tr("Card") + " " + (boxDelegate.index + 1)
-                            color: boxDelegate.modelData.fg
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: boxDelegate.cardRadius
-                        color: "transparent"
-                        border.width: boxDelegate.selected ? 3 : 0
-                        border.color: Appearance.colors.colPrimary
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.selectedIndex = boxDelegate.index;
-                            root.forceActiveFocus();
-                            root.activateSelected();
-                        }
-                    }
+                    page: root.settingsPage
+                    label: modelData.label
+                    symbol: modelData.icon
+                    group: modelData.group ?? modelData.label
                 }
             }
-        }
-
-        Loader {
-            id: presetsLoader
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: active
-            active: root.currentPage === root.presetsPage
-
-            sourceComponent: DashboardPresetsPage {
-                pager: root
-                staggerMs: root.staggerMs
+            Item { Layout.fillHeight: true }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(root.ink,0.1) }
+            RowLayout {
+                Layout.fillWidth: true; Layout.topMargin: 8; Layout.leftMargin: 4
+                spacing: 10
+                UserAvatar { implicitWidth: 36; implicitHeight: 36; radius: 18; border.width: 1; border.color: root.accent }
+                ColumnLayout {
+                    spacing: 1
+                    Text { color: root.ink; font.pixelSize: 14; elide: Text.ElideRight; Layout.fillWidth: true; text: Config.options.profile.displayName || SystemInfo.username; font.weight: Font.DemiBold }
+                    Text { elide: Text.ElideRight; Layout.fillWidth: true; text: "Hyprland"; color: root.muted; font.pixelSize: 12 }
+                }
+                TapHandler { onTapped: root.navigate(root.homePage) }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
         }
-
-        Loader {
-            id: wallpapersLoader
+    }
+    ColumnLayout {
+        anchors { left: sidebar.right; leftMargin: 22; right: parent.right; rightMargin: 24; top: parent.top; topMargin: 19; bottom: parent.bottom; bottomMargin: 20 }
+        spacing: 17
+        RowLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: active
-            active: root.currentPage === root.wallpapersPage
+            spacing: 9
+            Text { color: root.ink;  elide: Text.ElideRight;
+                Layout.fillWidth: true; text: root.heading
+                font.pixelSize: 25; font.weight: Font.DemiBold
+            }
+            Rectangle {
+                Layout.preferredWidth: Math.min(368,root.width*0.31)
+                implicitHeight: 42; radius: 15
+                color: Qt.alpha(root.ink,0.065)
+                border.color: Qt.alpha(root.accent,search.activeFocus ? 0.85 : 0.15)
+                MouseArea { anchors.fill: parent; onClicked: root.focusSearch() }
+                MaterialSymbol { x: 13; anchors.verticalCenter: parent.verticalCenter; text: "search"; color: root.muted; iconSize: 20 }
+                TextInput {
+                    id: search
+                    x: 42; width: parent.width-88
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: 14; color: root.ink; clip: true
+                    selectionColor: root.accent; selectedTextColor: root.onAccent
+                    onTextEdited: if (root.currentPage === root.homePage && text) GlobalStates.dashboardPage = root.settingsPage
+                    onAccepted: root.forceActiveFocus()
+                    Text { font.pixelSize: 14; elide: Text.ElideRight;
+                        visible: !search.text
+                        text: root.currentPage === root.wallpapersPage ? Translation.tr("Search wallpapers") : Translation.tr("Search settings")
+                        color: root.muted
+                    }
+                }
+                Text { elide: Text.ElideRight;
+                    anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                    text: search.text ? "Clear" : "Ctrl F"; font.pixelSize: 11; color: root.muted
+                    TapHandler { onTapped: { search.clear(); root.focusSearch() } }
+                }
+            }
+            DashboardHeaderAction {
+                theme: root
 
-            sourceComponent: DashboardWallpapersPage {
-                pager: root
-                staggerMs: root.staggerMs
+                symbol: "notifications"
+                onClicked: GlobalStates.openIsland("notifications")
+                Rectangle { visible: Notifications.unread > 0; x: 26; y: 6; width: 8; height: 8; radius: 4; color: root.accent }
             }
         }
-
-        Loader {
-            id: settingsLoader
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: active
-            active: root.currentPage === root.settingsPage
-
-            sourceComponent: DashboardSettingsPage {
-                pager: root
-                staggerMs: root.staggerMs
-            }
-        }
-
         Loader {
             id: homeLoader
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: active
-            active: root.currentPage === root.homePage
-
-            sourceComponent: DashboardHomePage {
-                media: mediaState
-                pager: root
-                staggerMs: root.staggerMs
-            }
+            Layout.fillWidth: true; Layout.fillHeight: true
+            active: root.currentPage === root.homePage; visible: active
+            sourceComponent: DashboardHomePage { pager: root; staggerMs: root.staggerMs }
         }
-
         Loader {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: active
-            active: root.currentPage === root.mediaPage
-
-            sourceComponent: DashboardMediaPage {
-                media: mediaState
-                colors: root.mediaColors
-                pager: root
-                blurSource: dashboardArt
-                staggerMs: root.staggerMs
-            }
+            id: wallpapersLoader
+            Layout.fillWidth: true; Layout.fillHeight: true
+            active: root.currentPage === root.wallpapersPage; visible: active
+            sourceComponent: DashboardWallpapersPage { pager: root; staggerMs: root.staggerMs }
+        }
+        Loader {
+            id: settingsLoader
+            Layout.fillWidth: true; Layout.fillHeight: true
+            active: root.currentPage === root.settingsPage; visible: active
+            sourceComponent: DashboardSettingsPage { pager: root; staggerMs: root.staggerMs }
         }
     }
 }

@@ -20,17 +20,25 @@ PanelWindow {
     // Keep the outgoing tab until the close transition finishes.
     property string renderedPage: "controls"
     Binding on renderedPage {
-        when: panel.expanded || panel.expansion === 0
+        when: panel.expanded || panel.motion === 0
         value: GlobalStates.islandPage
         restoreMode: Binding.RestoreNone
     }
     readonly property bool screenTime: renderedPage === "screentime"
     readonly property bool cleanupActive: renderedPage === "cleanup"
     readonly property bool inbox: renderedPage === "notifications"
-    property real expansion: expanded ? 1 : 0
+    readonly property int motionMs: Math.max(0, Math.min(1500, prefs.motionDuration))
+    readonly property var motionCurve: [prefs.motionX1,prefs.motionY1,prefs.motionX2,prefs.motionY2,1,1]
+    property real motion: expanded ? 1 : 0
+    readonly property real expansion: Math.max(0, Math.min(1, motion))
+    readonly property real stretch: Math.max(0, Math.min(1.25, motion))
     property real reveal: revealed ? 1 : 0
-    Behavior on expansion {
-        NumberAnimation { duration: panel.expanded ? 170 : 135; easing.type: Easing.OutCubic }
+    Behavior on motion {
+        NumberAnimation {
+            duration: panel.expanded ? panel.motionMs : Math.round(panel.motionMs * 135/170)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: panel.motionCurve
+        }
     }
     Behavior on reveal {
         NumberAnimation { duration: panel.revealed ? 115 : 100; easing.type: Easing.OutQuad }
@@ -44,7 +52,11 @@ PanelWindow {
     property real pageHeight: bodyHeight
     Behavior on pageHeight {
         enabled: panel.expanded && panel.expansion === 1
-        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Math.round(panel.motionMs * 140/170)
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: panel.motionCurve
+        }
     }
     IpcHandler {
         target: "island"
@@ -146,8 +158,8 @@ PanelWindow {
         // Move a fixed-height rail at the edge. Only the panel morph changes its bounds.
         y: panel.prefs.bottom ? panel.height - height + offset : -offset
         readonly property real offset: (1 - panel.reveal) * 38
-        width: panel.compactWidth + (panel.openWidth - panel.compactWidth) * panel.expansion
-        height: 44 + (panel.pageHeight - 44) * panel.expansion
+        width: Math.min(panel.width, panel.compactWidth + (panel.openWidth - panel.compactWidth) * panel.stretch)
+        height: Math.max(44, Math.min(panel.height, 44 + (panel.pageHeight - 44) * panel.stretch))
         opacity: panel.reveal
         visible: opacity > 0
         clip: true

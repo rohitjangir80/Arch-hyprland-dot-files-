@@ -711,8 +711,6 @@ ContentPage {
             title: Translation.tr("Visualizer")
 
             readonly property var entry: Config.options.background.widgets.visualizer
-            readonly property bool bandStyle: ["mirror", "aurora", "dots"].includes(entry.style)
-
             GroupedList {
                 ConfigSwitch {
                     Layout.fillWidth: true
@@ -726,43 +724,15 @@ ContentPage {
                 ConfigSelectionArray {
                     text: Translation.tr("Style")
                     icon: "style"
-                    currentValue: settingsVisualizer.entry.style
-                    onSelected: newValue => {
-                        settingsVisualizer.entry.style = newValue;
-                    }
-                    options: [
-                        {
-                            displayName: Translation.tr("Classic"),
-                            icon: "bar_chart",
-                            value: "bars"
-                        },
-                        {
-                            displayName: Translation.tr("Mirror"),
-                            icon: "equalizer",
-                            value: "mirror"
-                        },
-                        {
-                            displayName: Translation.tr("Aurora"),
-                            icon: "waves",
-                            value: "aurora"
-                        },
-                        {
-                            displayName: Translation.tr("Ring"),
-                            icon: "album",
-                            value: "ring"
-                        },
-                        {
-                            displayName: Translation.tr("Dots"),
-                            icon: "grid_on",
-                            value: "dots"
-                        }
-                    ]
+                    currentValue: DesktopWidgets.visualizerStyle
+                    onSelected: newValue => settingsVisualizer.entry.style = newValue
+                    options: DesktopWidgets.visualizerStyles
                 }
 
                 ConfigSelectionArray {
                     text: Translation.tr("Colors")
                     icon: "palette"
-                    enabled: settingsVisualizer.entry.style !== "bars"
+                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     currentValue: settingsVisualizer.entry.colorSource
                     onSelected: newValue => {
                         settingsVisualizer.entry.colorSource = newValue;
@@ -785,7 +755,7 @@ ContentPage {
                     text: Translation.tr("Sensitivity (%)")
                     buttonIcon: "tune"
                     usePercentTooltip: false
-                    enabled: settingsVisualizer.entry.style !== "bars"
+                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     value: settingsVisualizer.entry.sensitivity * 100
                     from: 50
                     to: 300
@@ -798,26 +768,13 @@ ContentPage {
                     text: Translation.tr("Height")
                     buttonIcon: "height"
                     usePercentTooltip: false
-                    enabled: settingsVisualizer.entry.style !== "bars" && settingsVisualizer.bandStyle
+                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     value: settingsVisualizer.entry.height
                     from: 120
                     to: 600
                     stopIndicatorValues: [260]
                     onValueChanged: {
                         settingsVisualizer.entry.height = Math.round(value);
-                    }
-                }
-                ConfigSlider {
-                    text: Translation.tr("Size")
-                    buttonIcon: "aspect_ratio"
-                    usePercentTooltip: false
-                    enabled: settingsVisualizer.entry.style === "ring"
-                    value: settingsVisualizer.entry.ringSize
-                    from: 200
-                    to: 900
-                    stopIndicatorValues: [380]
-                    onValueChanged: {
-                        settingsVisualizer.entry.ringSize = Math.round(value);
                     }
                 }
             }

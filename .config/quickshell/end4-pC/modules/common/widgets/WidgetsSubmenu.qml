@@ -44,6 +44,12 @@ Item {
             checked: Config.options.background.widgets.shadow 
             onCheckedChanged: Config.options.background.widgets.shadow = checked
         }
+        ConfigSwitch {
+            buttonIcon: "palette"
+            text: Translation.tr("Match wallpaper colors")
+            checked: Config.options.background.widgets.matchWallpaperColors
+            onCheckedChanged: Config.options.background.widgets.matchWallpaperColors = checked
+        }
         WidgetGlassControl {}
 
         ConfigSwitch {

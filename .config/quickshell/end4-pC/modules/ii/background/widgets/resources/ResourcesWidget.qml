@@ -33,14 +33,14 @@ AbstractBackgroundWidget {
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
-        auroraAccent: label === "CPU" ? "#82d9ff" : label === "RAM" ? "#c9adff" : "#8de6d2"
+        auroraAccent: label === "CPU" ? (root.wallPalette?.third ?? "#82d9ff") : label === "RAM" ? (root.wallPalette?.secondary ?? "#c9adff") : (root.wallPalette?.primary ?? "#8de6d2")
         Rectangle {
             anchors.fill: parent
             radius: statCard.radius
             border.color: Qt.alpha(statCard.auroraAccent, 0.32)
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.alpha(Qt.tint("#17232e", Qt.alpha(statCard.auroraAccent, 0.15)), 1 - root.glassLevel * 0.47) }
-                GradientStop { position: 1; color: Qt.alpha("#151d2c", 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 0; color: Qt.alpha(Qt.tint((root.wallPalette?.base ?? "#17232e"), Qt.alpha(statCard.auroraAccent, 0.15)), 1 - root.glassLevel * 0.47) }
+                GradientStop { position: 1; color: Qt.alpha((root.wallPalette?.base ?? "#151d2c"), 1 - root.glassLevel * 0.47) }
             }
         }
         Canvas {
@@ -49,6 +49,8 @@ AbstractBackgroundWidget {
             width: 104; height: 104
             property real fraction: Math.max(0,Math.min(1,(parseInt(statCard.value) || 0)/100))
             Behavior on fraction { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+            readonly property color arcColor: statCard.auroraAccent
+            onArcColorChanged: requestPaint()
             onFractionChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d")
@@ -62,7 +64,7 @@ AbstractBackgroundWidget {
                 ctx.arc(52,52,46,start,start+sweep)
                 ctx.stroke()
                 if (fraction > 0) {
-                    ctx.strokeStyle = statCard.auroraAccent
+                    ctx.strokeStyle = arcColor
                     ctx.beginPath()
                     ctx.arc(52,52,46,start,start+sweep*fraction)
                     ctx.stroke()

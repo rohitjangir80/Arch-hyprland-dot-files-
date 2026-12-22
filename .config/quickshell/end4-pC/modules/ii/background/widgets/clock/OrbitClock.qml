@@ -9,6 +9,7 @@ Rectangle {
     required property bool showDial
     property bool frosted: false
     property bool aurora: false
+    property color auroraEnd: "#d34b4079"
     required property color surface
     required property color ink
     required property color accent
@@ -22,7 +23,7 @@ Rectangle {
     gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: Qt.alpha(Qt.tint(face.surface, Qt.alpha(face.accent, 0.16)), face.frosted ? 0.72 : 1) }
-        GradientStop { position: 1; color: face.aurora ? "#d34b4079" : Qt.alpha(face.surface, face.frosted ? 0.64 : 1) }
+        GradientStop { position: 1; color: face.aurora ? face.auroraEnd : Qt.alpha(face.surface, face.frosted ? 0.64 : 1) }
     }
 
     Item {

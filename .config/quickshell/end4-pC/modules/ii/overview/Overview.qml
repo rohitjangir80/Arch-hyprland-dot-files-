@@ -32,7 +32,7 @@ Scope {
 
         WlrLayershell.namespace: "quickshell:overview"
         WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? (overviewScope.dontAutoCancelSearch ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive) : WlrKeyboardFocus.None
         color: "transparent"
 
         // While a window preview is being dragged, take input over the whole screen.
@@ -62,6 +62,7 @@ Scope {
                 } else {
                     if (!overviewScope.dontAutoCancelSearch) {
                         searchWidget.cancelSearch();
+                        columnLayout.forceActiveFocus();
                     }
                     GlobalFocusGrab.addDismissable(panelWindow);
                 }
@@ -133,6 +134,8 @@ Scope {
 
             SearchWidget {
                 id: searchWidget
+                visible: overviewScope.dontAutoCancelSearch
+                enabled: visible
                 anchors.horizontalCenter: parent.horizontalCenter
                 Synchronizer on searchingText {
                     property alias source: panelWindow.searchingText
@@ -198,16 +201,17 @@ Scope {
         target: "search"
 
         function toggle() {
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            GlobalStates.appsOpen = !GlobalStates.appsOpen;
         }
         function workspacesToggle() {
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
         function close() {
+            GlobalStates.appsOpen = false;
             GlobalStates.overviewOpen = false;
         }
         function open() {
-            GlobalStates.overviewOpen = true;
+            GlobalStates.appsOpen = true;
         }
         function toggleReleaseInterrupt() {
             GlobalStates.superReleaseMightTrigger = false;
@@ -222,7 +226,7 @@ Scope {
         description: "Toggles search on press"
 
         onPressed: {
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            GlobalStates.appsOpen = !GlobalStates.appsOpen;
         }
     }
     CompositorGlobalShortcut {
@@ -254,7 +258,7 @@ Scope {
                 GlobalStates.superReleaseMightTrigger = true;
                 return;
             }
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            GlobalStates.appsOpen = !GlobalStates.appsOpen;
         }
     }
     CompositorGlobalShortcut {

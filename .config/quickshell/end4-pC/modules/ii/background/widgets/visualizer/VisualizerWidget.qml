@@ -14,55 +14,36 @@ AbstractBackgroundWidget {
 
     configEntryName: "visualizer"
 
-    // Rebuild Mirror with qsb after editing shaders/prism-peaks.frag.
-    // "bars" is the original Rectangle visualizer, the others are shaders/<style>.frag.qsb
-    readonly property string style: configEntry.style ?? "bars"
-    readonly property bool shaderStyle: ["aurora", "ring", "dots", "mirror"].includes(style)
-    readonly property bool isRing: style === "ring"
-    readonly property bool useCoverColors: shaderStyle && (configEntry.colorSource ?? "theme") === "cover"
-
-    // Live size while the ring is being resized, written to the config on release
-    property real ringSizeOverride: -1
-    readonly property real ringSize: ringSizeOverride > 0 ? ringSizeOverride : (configEntry.ringSize ?? 380)
-    readonly property real bandHeight: configEntry.height ?? 260
-    readonly property real barsHeight: 240
-
-    implicitWidth: isRing ? ringSize : screenWidth
-    implicitHeight: isRing ? ringSize : shaderStyle ? bandHeight : barsHeight
-    x: isRing ? targetX : 0
-    y: isRing ? targetY : screenHeight - implicitHeight
-    draggable: isRing && placementStrategy === "free" && !Config.options.background.widgetsLocked
-    hoverEnabled: isRing
+    readonly property string style: DesktopWidgets.visualizerStyle
+    readonly property bool shaderStyle: style !== "bars"
+    readonly property bool useCoverColors: shaderStyle && !root.wallPalette && !root.auroraStyle && configEntry.colorSource === "cover"
+    implicitWidth: screenWidth
+    implicitHeight: shaderStyle ? (configEntry.height ?? 260) : 240
+    x: 0
+    y: screenHeight - implicitHeight
+    draggable: false
+    hoverEnabled: false
 
     function restoreXYBinding() {
-        root.x = Qt.binding(() => root.isRing ? root.targetX : 0);
-        root.y = Qt.binding(() => root.isRing ? root.targetY : root.screenHeight - root.implicitHeight);
-        root.z = Qt.binding(() => root.targetZ);
+        root.x = 0
+        root.y = Qt.binding(() => root.screenHeight - root.implicitHeight)
+        root.z = Qt.binding(() => root.targetZ)
     }
 
-    // Palettes: color1 and color2 carry the shape, color3 the accent (peaks, fallback cover)
-    readonly property var themePalette: {
-        const c = Appearance.m3colors;
-        switch (root.style) {
-            case "aurora": return [c.m3primary, c.m3tertiary, c.m3secondary];
-            case "ring": return [c.m3primary, c.m3tertiary, c.m3primaryContainer];
-            case "dots": return [c.m3onBackground, c.m3primary, c.m3error];
-            default: return [c.m3primary, c.m3primaryContainer, c.m3tertiary];
-        }
-    }
+    readonly property var themePalette: [Appearance.m3colors.m3primary, Appearance.m3colors.m3primaryContainer, Appearance.m3colors.m3tertiary]
     readonly property var coverPalette: {
         // The most saturated cover colors, lifted so they read on any wallpaper
         const colors = Array.from(coverQuantizer.colors).sort((a, b) => b.hslSaturation - a.hslSaturation);
         if (colors.length < 3) return null;
         const lifted = colors.map(c => Qt.hsla(Math.max(c.hslHue, 0), Math.max(c.hslSaturation, 0.45), Math.min(Math.max(c.hslLightness, 0.62), 0.85), 1));
-        return root.style === "dots" ? [root.themePalette[0], lifted[0], lifted[1]] : lifted.slice(0, 3);
+        return lifted.slice(0, 3);
     }
-    readonly property var visualizerColors: root.auroraStyle ? [Qt.color("#65ebd6"), Qt.color("#809bff"), Qt.color("#ee9cff")] : (root.useCoverColors && root.coverPalette) ? root.coverPalette : root.themePalette
+    readonly property var visualizerColors: root.wallPalette ? [root.wallPalette.primary, root.wallPalette.third, root.wallPalette.secondary] : root.auroraStyle ? [Qt.color("#65ebd6"), Qt.color("#809bff"), Qt.color("#ee9cff")] : (root.useCoverColors && root.coverPalette) ? root.coverPalette : root.themePalette
 
     // Cover art of the current track, cached like the media widget does
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
     readonly property string artUrl: activePlayer?.trackArtUrl ?? ""
-    readonly property bool needsCover: isRing || useCoverColors
+    readonly property bool needsCover: useCoverColors
     readonly property string artFilePath: `${Directories.coverArt}/${Qt.md5(artUrl)}`
     property bool coverDownloaded: false
     readonly property string coverUrl: {
@@ -105,53 +86,13 @@ AbstractBackgroundWidget {
     Loader {
         anchors.fill: parent
         active: root.shaderStyle
-        sourceComponent: Item {
-            // Ring: the cover is rendered into a texture so the shader gets it already cropped
-            Item {
-                id: coverItem
-                width: 512
-                height: 512
-                visible: root.isRing
-                Image {
-                    id: coverImage
-                    anchors.fill: parent
-                    source: root.isRing ? root.coverUrl : ""
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize: Qt.size(512, 512)
-                    asynchronous: true
-                    smooth: true
-                }
-            }
-            ShaderEffectSource {
-                id: coverTexture
-                sourceItem: coverItem
-                hideSource: true
-                visible: false
-            }
-
-            VisualizerShader {
-                anchors.fill: parent
-                style: root.style === "mirror" ? "prism-peaks" : root.style
-                engine: levelEngine
-                color1: root.visualizerColors[0]
-                color2: root.visualizerColors[1]
-                color3: root.visualizerColors[2]
-                cover: coverTexture
-                hasCover: coverImage.status === Image.Ready ? 1 : 0
-            }
-        }
-    }
-
-    ResizeHandler {
-        anchorItem: root
-        hoverActive: root.containsMouse
-        locked: Config.options.background.widgetsLocked || !root.isRing
-        currentWidth: root.ringSize
-        resizeMode: "diagonal"
-        onResized: newValue => root.ringSizeOverride = Math.round(Math.min(Math.max(newValue, 200), 900))
-        onResizeFinished: {
-            if (root.ringSizeOverride > 0) root.configEntry.ringSize = root.ringSizeOverride;
-            root.ringSizeOverride = -1;
+        sourceComponent: VisualizerShader {
+            anchors.fill: parent
+            style: root.style === "mirror" ? "prism-peaks" : root.style
+            engine: levelEngine
+            color1: root.visualizerColors[0]
+            color2: root.visualizerColors[1]
+            color3: root.visualizerColors[2]
         }
     }
 

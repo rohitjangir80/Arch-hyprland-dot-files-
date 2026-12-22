@@ -80,6 +80,12 @@ DashboardCard {
             }
         }
 
+        ConfigSwitch {
+            buttonIcon: "palette"
+            text: Translation.tr("Match wallpaper colors")
+            checked: Config.options.background.widgets.matchWallpaperColors
+            onCheckedChanged: Config.options.background.widgets.matchWallpaperColors = checked
+        }
         WidgetGlassControl {}
 
         GridLayout {

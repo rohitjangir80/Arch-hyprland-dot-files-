@@ -72,7 +72,7 @@ DashboardCard {
 
         StyledComboBox {
             id: presetPicker
-            visible: root.controlKey === "desktop:Placement strategy" || root.controlKey === "hyprland:Presets" || root.controlKey === "desktop:Clock style" || root.controlKey === "desktop:Clock style (locked)"
+            visible: (root.control?.options?.length ?? 0) > 4 || root.controlKey === "desktop:Placement strategy" || root.controlKey === "hyprland:Presets" || root.controlKey === "desktop:Clock style" || root.controlKey === "desktop:Clock style (locked)"
             Layout.fillWidth: true
             textRole: "displayName"
             model: visible ? root.control.options : []

@@ -28,7 +28,13 @@ Singleton {
     property bool osdVolumeOpen: false
     property bool oskOpen: false
     property bool overlayOpen: false
+    property bool appsOpen: false
+    onAppsOpenChanged: if (appsOpen) {
+        overviewOpen = false
+        sidebarRightOpen = false
+    }
     property bool overviewOpen: false
+    onOverviewOpenChanged: if (overviewOpen) appsOpen = false
     property bool regionSelectorOpen: false
     property bool searchOpen: false
     property bool screenLocked: false
@@ -107,7 +113,7 @@ Singleton {
         { displayName: Translation.tr("None"),                  value: "none" },
         { displayName: Translation.tr("Music Player"),           value: "sidebarLeftOpen" },
         { displayName: Translation.tr("Island controls"),          value: "sidebarRightOpen" },
-        { displayName: Translation.tr("Overview Launcher"),               value: "overviewOpen" },
+        { displayName: Translation.tr("Workspace overview"),               value: "overviewOpen" },
         { displayName: Translation.tr("Wallpaper Selector"),     value: "wallpaperSelectorOpen" },
         { displayName: Translation.tr("Media Controls"),         value: "mediaControlsOpen" },
         { displayName: Translation.tr("Overlay"),                value: "overlayOpen" },

@@ -285,6 +285,7 @@ Singleton {
                 property JsonObject widgets: JsonObject {
                     property bool blurWidgets: false
                     property int glassIntensity: 20
+                    property bool matchWallpaperColors: true
                     property real blurRadius: 32
                     property JsonObject glass: JsonObject {
                         property bool enable: false
@@ -433,7 +434,7 @@ Singleton {
                         property real x: 0
                         property real y: 0
                         property real z: -1000
-                        property string style: "bars" // "bars", "mirror", "aurora", "ring", "dots"
+                        property string style: "bars" // See DesktopWidgets.visualizerStyles
                         property string colorSource: "theme" // "theme", "cover"
                         property real sensitivity: 1
                         property int height: 260 // mirror, aurora and dots
@@ -557,6 +558,12 @@ Singleton {
                 property bool visualizer: true
                 property string style: "prism_blade"
                 property string panelStyle: "follow"
+                property int motionDuration: 170
+                property real motionX1: 1/3
+                property real motionY1: 1
+                property real motionX2: 2/3
+                property real motionY2: 1
+                property bool panelWallpaperColors: false
             }
             property JsonObject bar: JsonObject {
                 property JsonObject autoHide: JsonObject {

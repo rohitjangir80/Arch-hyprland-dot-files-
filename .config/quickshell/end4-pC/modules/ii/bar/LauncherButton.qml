@@ -22,10 +22,10 @@ RippleButton {
     colBackgroundToggled: "transparent"
     colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
     colRippleToggled: Appearance.colors.colSecondaryContainerActive
-    toggled: GlobalStates.overviewOpen
+    toggled: GlobalStates.appsOpen
 
     onPressed: {
-        GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+        GlobalStates.appsOpen = !GlobalStates.appsOpen;
     }
 
     MaterialSymbol {

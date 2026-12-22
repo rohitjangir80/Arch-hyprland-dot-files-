@@ -1,11 +1,58 @@
 pragma Singleton
 
+import qs
 import QtQuick
 import Quickshell
 import qs.modules.common
 
 Singleton {
     id: root
+
+    readonly property bool matching: Config.options.background.widgets.matchWallpaperColors
+    readonly property bool sampleNeeded: matching || Config.options.island.panelWallpaperColors || GlobalStates.settingsOpen
+    readonly property string wallpaper: Config.options.background.wallpaperPath
+    readonly property string artwork: /\.(mp4|webm|mkv|avi|mov)$/i.test(wallpaper)
+        ? Config.options.background.thumbnailPath : wallpaper
+    ColorQuantizer {
+        id: sample
+        source: root.sampleNeeded && root.artwork ? Qt.resolvedUrl(root.artwork) : ""
+        depth: 4
+        rescaleSize: 96
+    }
+
+    // Choose distinct hues from the wallpaper, keeping text legible on dark cards.
+    readonly property var palette: matching ? wallpaperPalette : null
+    readonly property var wallpaperPalette: {
+        if (!sampleNeeded || !sample.colors.length) return null
+        const tones = Array.from(sample.colors).filter(c => c.hslLightness > 0.06 && c.hslLightness < 0.95)
+        const vivid = tones.filter(c => c.hslSaturation > 0.13)
+        const main = vivid[0] ?? tones[0] ?? sample.colors[0]
+        const hue = Math.max(0, main.hslHue)
+        const distance = c => Math.min(Math.abs(c.hslHue - hue), 1 - Math.abs(c.hslHue - hue))
+        const other = vivid.find(c => distance(c) > 0.09)
+        const second = other ? other.hslHue : (hue + 0.085) % 1
+        const sat = vivid.length ? Math.min(0.83, Math.max(0.48, main.hslSaturation + 0.18)) : 0.08
+        return {
+            primary: Qt.hsla(hue, sat, 0.78, 1),
+            secondary: Qt.hsla(second, sat, 0.80, 1),
+            third: Qt.hsla((hue + 0.94) % 1, sat * 0.9, 0.73, 1),
+            base: Qt.hsla(hue, sat * 0.46, 0.13, 1),
+            start: Qt.hsla(hue, sat * 0.61, 0.215, 1),
+            end: Qt.hsla(second, sat * 0.54, 0.195, 1)
+        }
+    }
+
+    readonly property var visualizerStyles: [
+        { displayName: Translation.tr("Default"), icon: "equalizer", value: "bars" },
+        { displayName: Translation.tr("Mirror"), icon: "flip", value: "mirror" },
+        { displayName: Translation.tr("Silk"), icon: "waves", value: "silk" },
+        { displayName: Translation.tr("Skyline"), icon: "location_city", value: "skyline" },
+        { displayName: Translation.tr("Fireflies"), icon: "auto_awesome", value: "fireflies" }
+    ]
+    readonly property string visualizerStyle: {
+        const selected = Config.options.background.widgets.visualizer.style
+        return visualizerStyles.some(option => option.value === selected) ? selected : "bars"
+    }
 
     readonly property var catalog: [
         { key: "clock",       icon: "schedule",          name: Translation.tr("Clock") },

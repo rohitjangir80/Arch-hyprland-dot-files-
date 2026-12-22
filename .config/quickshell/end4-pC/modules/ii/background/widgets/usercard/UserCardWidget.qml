@@ -171,22 +171,22 @@ AbstractBackgroundWidget {
             id: oneByTwoContent
             WidgetCard {
                 id: compactCard
-                auroraAccent: "#8de6d2"
+                auroraAccent: (root.wallPalette?.primary ?? "#8de6d2")
                 anchors.fill: parent
                 widget: root
                 shadowed: false
 
                 readonly property color ink: "#f3f8ff"
-                readonly property color highlight: "#8de6d2"
+                readonly property color highlight: (root.wallPalette?.primary ?? "#8de6d2")
                 Rectangle {
                     anchors.fill: parent
                     radius: parent.radius
-                    border.color: "#478de6d2"
+                    border.color: (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.278) : "#478de6d2")
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Qt.alpha("#254044", 1 - root.glassLevel * 0.47) }
-                        GradientStop { position: 0.52; color: Qt.alpha("#17232e", 1 - root.glassLevel * 0.47) }
-                        GradientStop { position: 1; color: Qt.alpha("#302b47", 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 0; color: Qt.alpha((root.wallPalette?.start ?? "#254044"), 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 0.52; color: Qt.alpha((root.wallPalette?.base ?? "#17232e"), 1 - root.glassLevel * 0.47) }
+                        GradientStop { position: 1; color: Qt.alpha((root.wallPalette?.end ?? "#302b47"), 1 - root.glassLevel * 0.47) }
                     }
                 }
 
@@ -200,7 +200,7 @@ AbstractBackgroundWidget {
                     radius: width / 2
                     gradient: Gradient {
                         GradientStop { position: 0; color: compactCard.highlight }
-                        GradientStop { position: 1; color: "#c5a7ff" }
+                        GradientStop { position: 1; color: (root.wallPalette?.secondary ?? "#c5a7ff") }
                     }
 
                     Rectangle {
@@ -208,7 +208,7 @@ AbstractBackgroundWidget {
                         anchors.margins: -5
                         radius: width / 2
                         color: "transparent"
-                        border.color: "#458de6d2"
+                        border.color: (root.wallPalette ? Qt.alpha(root.wallPalette.primary, 0.271) : "#458de6d2")
                     }
                     UserAvatar {
                         anchors.fill: parent
@@ -258,7 +258,7 @@ AbstractBackgroundWidget {
                         implicitWidth: dateLine.implicitWidth + 18
                         implicitHeight: 24
                         radius: 12
-                        color: "#20c6afff"
+                        color: (root.wallPalette ? Qt.alpha(root.wallPalette.secondary, 0.125) : "#20c6afff")
                         Row {
                             id: dateLine
                             anchors.centerIn: parent
@@ -267,7 +267,7 @@ AbstractBackgroundWidget {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "calendar_today"
                                 iconSize: 13
-                                color: "#d6c7ff"
+                                color: (root.wallPalette?.secondary ?? "#d6c7ff")
                             }
                             StyledText {
                                 text: DateTime.clock.date.toLocaleDateString(Qt.locale(), "ddd, d MMM")

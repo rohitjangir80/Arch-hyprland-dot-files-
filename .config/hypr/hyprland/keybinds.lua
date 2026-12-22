@@ -4,18 +4,15 @@ if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then
 	require("custom.variables")
 end
 
-hl.bind("SUPER + D", hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun -theme ~/.config/rofi/lune/lune.rasi"))
 
 local qsScripts = "$HOME/.config/quickshell/$qsConfig/scripts"
 local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
 local qsIpcCall = "qs -c $qsConfig ipc call"
+hl.bind("SUPER + D", hl.dsp.exec_cmd("qs -c end4-pC ipc call search toggle"), { description = "Shell: App launcher" })
 local qsIsAlive = qsIpcCall .. " TEST_ALIVE"
 
 hl.bind("SUPER + Tab", hl.dsp.global("quickshell:overviewWorkspacesToggle"), { description = "Shell: Toggle overview" })
 
-local searchToggle = hl.dsp.exec_cmd(qsIpcCall .. " search toggle || pkill fuzzel || fuzzel")
-hl.bind("SUPER + D", searchToggle, { release = true, description = "Shell: Toggle search" })
-hl.bind("SUPER + D", searchToggle, { release = true })
 
 hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
 hl.bind("ALT + S", hl.dsp.exec_cmd("brave --app=https://chatgpt.com"), { description = "App: ChatGPT" })
@@ -488,12 +485,11 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(terminal))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("dolphin"), { description = "App: File manager" })
 hl.bind("SUPER + SHIFT + Z", hl.dsp.exec_cmd("zen "), { description = "App: Zen Browser" })
-hl.bind("SUPER + I", hl.dsp.exec_cmd("brave --app=https://instagram.com"), { description = "App: Instagram" })
 hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
 hl.bind("CTRL + SUPER + SHIFT + ALT + W", hl.dsp.exec_cmd(officeSoftware), { description = "App: Office software" })
 hl.bind("SUPER + X", hl.dsp.exec_cmd(textEditor), { description = "App: Text editor" })
 hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(volumeMixer), { description = "App: Volume mixer" })
-hl.bind("SUPER + I", hl.dsp.exec_cmd(settingsApp), { description = "App: Settings app" })
+hl.bind("SUPER + I", hl.dsp.exec_cmd("$HOME/.config/hypr/custom/scripts/toggle-settings"), { description = "Shell: Toggle Settings" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager), { description = "App: Task manager" })
 
 --# Cursed stuff

@@ -56,6 +56,8 @@ On supported ASUS laptops, install `asusctl` and `rog-control-center` and check 
 | --- | --- |
 | Armoury Crate (XF86Launch3) | Toggle the floating ROG Control Center window on ASUS laptops |
 | Super + Return | Open a terminal |
+| Super + I | Open or close Settings |
+| Super + D | Toggle the Quickshell app launcher |
 | Super + A | Open the music player and EQ |
 | Super + N | Open controls |
 | Super + Shift + W | Choose wallpaper |

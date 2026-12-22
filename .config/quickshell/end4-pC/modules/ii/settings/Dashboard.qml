@@ -23,8 +23,8 @@ Scope {
                 tint: Appearance.colors.colUiBackground
             }
 
-            implicitWidth: 1100
-            implicitHeight: 680
+            implicitWidth: 1210
+            implicitHeight: 760
             minimumSize: Qt.size(900, 600)
 
             property bool settled: false

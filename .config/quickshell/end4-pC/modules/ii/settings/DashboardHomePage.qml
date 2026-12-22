@@ -22,7 +22,6 @@ Item {
         ? Config.options.profile.avatarPicture
         : `${FileUtils.trimFileProtocol(Directories.home)}/.face`
     readonly property bool typing: flip.showBack
-    required property var media
 
     readonly property string greeting: {
         const h = DateTime.clock.date.getHours();
@@ -136,15 +135,15 @@ Item {
                 spacing: 0
 
                 StyledText {
-                    text: root.greeting
+                    text: root.greeting + ", " + root.displayName
                     font.pixelSize: Appearance.font.pixelSize.larger
                     color: Appearance.colors.colSubtext
                 }
 
                 StyledText {
-                    text: Translation.tr("Up since") + " • " + DateTime.uptime
-                    font.pixelSize: 30
-                    font.weight: Font.Light
+                    text: Translation.tr("Uptime") + "  " + DateTime.uptime
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
                     color: Appearance.colors.colOnLayer0
                 }
             }
@@ -971,17 +970,56 @@ Item {
                     }
                 }
 
-                DashboardDisc {
+                DashboardCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.preferredHeight: 322
-                    Layout.minimumHeight: 260
+                    Layout.preferredHeight: 290
+                    Layout.minimumHeight: 217
                     pager: root.pager
-                    media: root.media
                     staggerMs: root.staggerMs
                     animIndex: 4
-                    travelX: 30
-                    travelY: 24
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 16
+                        spacing: 6
+                        StyledText {
+                            text: Translation.tr("Quick access")
+                            color: Appearance.colors.colOnLayer1
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
+                            Layout.bottomMargin: 4
+                        }
+                        Repeater {
+                            model: [
+                                { label: Translation.tr("Island animation"), query: "Island animation", icon: "animation" },
+                                { label: Translation.tr("Desktop widgets"), query: "Desktop widgets", icon: "widgets" },
+                                { label: Translation.tr("Color scheme"), query: "Color scheme", icon: "palette" },
+                                { label: Translation.tr("Cursor size"), query: "Cursor size", icon: "ads_click" }
+                            ]
+                            delegate: Rectangle {
+                                id: quick
+                                required property var modelData
+                                Layout.fillWidth: true; Layout.fillHeight: true
+                                radius: 13
+                                color: Qt.alpha(root.pager.accent, pointer.hovered ? 0.18 : 0.07)
+                                HoverHandler { id: pointer; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: root.pager.findSetting(quick.modelData.query) }
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10
+                                    spacing: 9
+                                    MaterialSymbol { text: quick.modelData.icon; color: root.pager.accent; iconSize: 19 }
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        text: quick.modelData.label
+                                        color: Appearance.colors.colOnLayer1
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 14
+                                    }
+                                    MaterialSymbol { text: "arrow_outward"; color: Appearance.colors.colSubtext; iconSize: 16 }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

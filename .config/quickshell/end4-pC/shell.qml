@@ -19,6 +19,7 @@ ShellRoot {
     id: root
 
     ReloadPopup {}
+    AppLauncher {}
 
     LazyLoader {
         active: Config.ready && (Config.options.island.enabled || GlobalStates.sidebarRightOpen)
