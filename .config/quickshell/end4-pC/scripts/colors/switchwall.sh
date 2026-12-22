@@ -132,7 +132,7 @@ apply_named_scheme() {
             config_json_update "$SHELL_CONFIG_FILE" '.appearance.palette.namedScheme = ""'
             return 1
         }
-    "$SCRIPT_DIR"/applycolor.sh
+    TERMINAL_WALLPAPER="$wallpaper_path" "$SCRIPT_DIR"/applycolor.sh
     update_icon_scheme "$mode_flag"
     apply_named_qt &
     "$SCRIPT_DIR/code/material-code-set-color.sh" &

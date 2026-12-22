@@ -79,6 +79,17 @@ apply_anyterm() {
 }
 
 apply_term() {
+  # Derive terminal colors separately so a named desktop scheme can stay active.
+  local wallpaper palette
+  wallpaper="${TERMINAL_WALLPAPER:-$(jq -r '.background.wallpaperPath // empty' "$CONFIG_FILE")}"
+  if [[ -f "$wallpaper" ]] && palette=$("$STATE_DIR/.venv/bin/python" \
+      "$SCRIPT_DIR/generate_colors_material.py" --path "$wallpaper" \
+      --mode dark --scheme scheme-tonal-spot --blend_bg_fg \
+      --termscheme "$SCRIPT_DIR/terminal/scheme-base.json") && [[ $palette == *'$term15:'* ]]; then
+    local -a colorlist colorvalues
+    mapfile -t colorlist < <(cut -d: -f1 <<< "$palette")
+    mapfile -t colorvalues < <(cut -d' ' -f2 <<< "$palette" | tr -d ';')
+  fi
   apply_kitty
   apply_anyterm
 }
