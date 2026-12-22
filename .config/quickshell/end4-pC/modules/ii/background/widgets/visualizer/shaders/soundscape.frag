@@ -40,7 +40,7 @@ float spectrum(float x, bool peak) {
     return dot(w, vec4(sampleBand(i-1, peak), sampleBand(i, peak), sampleBand(i+1, peak), sampleBand(i+2, peak))) / 6.0;
 }
 
-// Compile one variant per effect with qsb --qt6 -D SILK, SKYLINE or FIREFLIES.
+// Compile one variant per effect with qsb --qt6 -D SILK, SKYLINE, TIDE or FIREFLIES.
 float hash(float v) { return fract(sin(v*91.27+17.13)*12983.31); }
 void main() {
     float x = qt_TexCoord0.x;
@@ -91,7 +91,7 @@ void main() {
     vec3 tint = mix(a,b,clamp(row/max(count,1.),0.,1.));
     alpha = clamp(glow+lit*0.87+peak*0.91,0.,1.);
     rgb = mix(tint,vec3(1.),0.56*peak)*alpha;
-#else
+#elif defined(FIREFLIES)
     float level = sqrt(max(0.,spectrum(x*n,false)));
     float base = 0.13 + 0.33*level + 0.028*sin(23.*x+t);
     float d = abs(y-base)*H;
@@ -110,6 +110,21 @@ void main() {
         float light = exp2(-r2/(1.2+4.*hash(seed+4.))) + 0.18*exp2(-r2*0.027);
         float k = min(1.,light*pulse*(0.73+0.47*level+beat));
         rgb += mix(mix(a,b,hash(seed)),vec3(1.),0.54*k)*k*(1.-alpha);
+        alpha += k*(1.-alpha);
+    }
+#elif defined(TIDE)
+    // Let the upper contours linger at the peaks as the lower ones recede.
+    float live = sqrt(clamp(spectrum(x*n,false),0.,1.));
+    float held = sqrt(clamp(spectrum(x*n,true),0.,1.));
+    for (int i=0;i<8;i++) {
+        float f = float(i)/7.;
+        float swell = sin(13.*x-t+f*2.) + 0.4*cos(24.*x+t*0.7-f);
+        float crest = 0.06 + f*0.18 + (0.14+0.42*f)*mix(live,held,f)
+                    + (0.025+0.035*beat)*swell;
+        float d = abs(y-crest)*H;
+        float line = 1.-smoothstep(0.3,1.65,d);
+        float k = (0.72*line+0.22*exp2(-0.19*d))*(0.42+0.58*f);
+        rgb += mix(mix(a,b,f),vec3(1.),0.35*f*line)*k*(1.-alpha);
         alpha += k*(1.-alpha);
     }
 #endif

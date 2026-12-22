@@ -725,6 +725,7 @@ ContentPage {
                     text: Translation.tr("Style")
                     icon: "style"
                     currentValue: DesktopWidgets.visualizerStyle
+                    textOnlyWhenActive: true
                     onSelected: newValue => settingsVisualizer.entry.style = newValue
                     options: DesktopWidgets.visualizerStyles
                 }
@@ -759,7 +760,6 @@ ContentPage {
                     text: Translation.tr("Sensitivity (%)")
                     buttonIcon: "tune"
                     usePercentTooltip: false
-                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     value: settingsVisualizer.entry.sensitivity * 100
                     from: 50
                     to: 300
@@ -772,7 +772,6 @@ ContentPage {
                     text: Translation.tr("Height")
                     buttonIcon: "height"
                     usePercentTooltip: false
-                    enabled: DesktopWidgets.visualizerStyle !== "bars"
                     value: settingsVisualizer.entry.height
                     from: 120
                     to: 600

@@ -459,7 +459,7 @@ QtObject {
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Visualizer"), icon: "graphic_eq", cards: [
                 { type: "toggle", key: "desktop:Visualizer enable", title: Translation.tr("Enable"), icon: "graphic_eq" },
-                { type: "select", key: "desktop:Visualizer style", title: Translation.tr("Visualizer style"), kw: "mirror silk skyline fireflies default", icon: "equalizer" },
+                { type: "select", key: "desktop:Visualizer style", title: Translation.tr("Visualizer style"), kw: "mirror silk skyline fireflies tide aurora dots", icon: "equalizer" },
                 { type: "select", key: "desktop:Visualizer colors", title: Translation.tr("Colors"), icon: "palette" },
                 { type: "slider", key: "desktop:Visualizer sensitivity", title: Translation.tr("Sensitivity (%)"), icon: "speed", percent: false },
                 { type: "slider", key: "desktop:Visualizer height", title: Translation.tr("Height"), icon: "height", percent: false },

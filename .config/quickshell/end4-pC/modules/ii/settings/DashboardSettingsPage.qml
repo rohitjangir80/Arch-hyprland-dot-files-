@@ -94,9 +94,6 @@ Item {
 
     function isVisibleEntry(e) {
         const widgets = Config.options.background.widgets;
-        const style = DesktopWidgets.visualizerStyle;
-        if (e.key === "desktop:Visualizer height") return style !== "bars";
-        if (e.key === "desktop:Visualizer sensitivity") return style !== "bars";
         if (e.key === "desktop:Orbit/Wallpaper colors" && DesktopWidgets.palette) return false;
         if (e.key === "island:reserve" && Config.options.island.autoHide) return false;
         if (e.when === "material" && ColorSchemes.current !== "") return false;

@@ -434,7 +434,7 @@ Singleton {
                         property real x: 0
                         property real y: 0
                         property real z: -1000
-                        property string style: "bars" // See DesktopWidgets.visualizerStyles
+                        property string style: "silk" // See DesktopWidgets.visualizerStyles
                         property string colorSource: "theme" // "theme", "cover"
                         property real sensitivity: 1
                         property int height: 260 // mirror, aurora and dots

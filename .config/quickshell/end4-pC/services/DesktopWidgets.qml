@@ -43,7 +43,9 @@ Singleton {
     }
 
     readonly property var visualizerStyles: [
-        { displayName: Translation.tr("Default"), icon: "equalizer", value: "bars" },
+        { displayName: Translation.tr("Tide"), icon: "water", value: "tide" },
+        { displayName: Translation.tr("Aurora"), icon: "blur_on", value: "aurora" },
+        { displayName: Translation.tr("Dots"), icon: "grain", value: "dots" },
         { displayName: Translation.tr("Mirror"), icon: "flip", value: "mirror" },
         { displayName: Translation.tr("Silk"), icon: "waves", value: "silk" },
         { displayName: Translation.tr("Skyline"), icon: "location_city", value: "skyline" },
@@ -51,7 +53,7 @@ Singleton {
     ]
     readonly property string visualizerStyle: {
         const selected = Config.options.background.widgets.visualizer.style
-        return visualizerStyles.some(option => option.value === selected) ? selected : "bars"
+        return visualizerStyles.some(option => option.value === selected) ? selected : "silk"
     }
 
     readonly property var catalog: [
