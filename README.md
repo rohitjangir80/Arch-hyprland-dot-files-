@@ -1,0 +1,73 @@
+# Arch Linux · Hyprland desktop
+
+A Lua Hyprland setup built around Quickshell, with a compact island for controls, notifications, planning and screen time. The desktop includes movable widgets, a ten-band equalizer, and a lock screen with media controls.
+
+![Desktop with the Orbit clock, GPU monitor, calendar and resource widgets](docs/images/desktop.webp)
+
+[Install](#install) · [Keyboard shortcuts](#keyboard-shortcuts) · [Restore](#restore) · [Audio setup](AUDIO.md)
+
+| Island planner | EasyEffects equalizer |
+| --- | --- |
+| ![Island expanded to the monthly calendar](docs/images/planner.webp) | ![Equalizer with presets and ten frequency sliders](docs/images/equalizer.webp) |
+
+Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/end4-pC/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
+
+## Install
+
+Start with **Arch Linux on x86_64**, working graphics drivers, internet access and a regular user with sudo access. This installs a desktop on an existing OS. My setup uses Hyprland 0.57.2 with Lua configuration and the illogical-impulse Quickshell build. The installer uses Arch's Quickshell package on a fresh system. A clean installation with that package has not been verified.
+
+Save your work and run the following from a TTY or another desktop session. The installer replaces the managed configuration directories, including Hyprland and Fish. Review [the paths](install-paths.txt) first.
+
+```bash
+sudo pacman -Syu --needed git
+git clone --depth 1 https://github.com/rohitjangir80/Arch-hyprland-dot-files-.git desktop-dotfiles
+cd desktop-dotfiles
+./install.sh --dry-run
+./install.sh
+```
+
+Run the script **without sudo**. After confirmation it runs a full Arch upgrade, installs the [desktop packages](packages.txt), and uses uv for [Python dependencies](requirements.txt). Review pacman's prompts, especially if replacing an existing audio server. The package transaction needs sudo. Files in your home directory belong to you.
+
+The script copies the desktop profile, cursor, terminal colors, Material Symbols font and audio preset. It preserves your current `monitors.lua` if present and otherwise lets Hyprland detect displays. It brings over the active shell and its companion tracker. The archive also contains other application profiles and an older shell that the installer skips.
+
+### First session
+
+1. Log out and select **Hyprland** in your login manager, or run `start-hyprland` from a TTY. The installer leaves your login manager, network setup and default shell under your control.
+2. Move the pointer to the top center to reveal the island. Open **Time** to see usage. The tracker stores app names and durations locally in `~/.local/share/screentime/usage.ini`. Remove its startup entry in `~/.config/hypr/custom/execs.lua` to disable it on subsequent logins.
+3. Run `~/.local/bin/easyeffects -l output` once to load the included audio preset. See [audio setup](AUDIO.md).
+4. If you use Bluetooth or NetworkManager, make sure the appropriate service is running. The installer does not switch network managers. Optional video wallpapers need mpvpaper. GPU readings depend on hardware and drivers.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Super + Return | Open a terminal |
+| Super + A | Open the left sidebar |
+| Super + N | Open controls |
+| Super + Shift + W | Choose wallpaper |
+| Super + Alt + T | Screen Time |
+| Super + Alt + E | Equalizer |
+
+See [Hyprland shortcuts](.config/hypr/hyprland/keybinds.lua) and [custom shortcuts](.config/hypr/custom/keybinds.lua).
+
+## Restore
+
+Each install prints a unique backup directory under `~/.local/state/desktop-backups/`. From the checkout, pass that exact directory to the restore command. Replace the example name below.
+
+```bash
+./install.sh --restore "$HOME/.local/state/desktop-backups/desktop-EXAMPLE"
+```
+
+Restore moves the displaced configuration into the backup's `replaced/` directory and puts the old files back. Each backup can be restored once. Restart your session afterwards. Package upgrades, new packages, Python environments and usage history are outside the file rollback.
+
+For an existing setup with all dependencies already installed, `./install.sh --config-only` copies the profile and creates a backup immediately. It expects the wallpaper Python environment at `~/.local/state/quickshell/.venv`. To update, review upstream changes with `git pull --ff-only` and rerun the installer. Local configuration edits are backed up, not merged.
+
+## Troubleshooting
+
+- **No shell** — Inspect `hyprctl configerrors` and `qs log -c end4-pC -t 80`. If no shell is running, launch `qs -c end4-pC` from a terminal to see startup errors.
+- **No icons** — Run `fc-cache -f` and restart the session. See [cursor notes](CURSOR.md) for the bundled Rosé Pine Dawn theme.
+- **Package conflicts** — Resolve the reported pacman conflict before retrying. The desktop file changes start after dependency installation.
+
+## Credits
+
+Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/end4-pC/LICENSE), [island license](.config/quickshell/end4-pC/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).

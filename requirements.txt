@@ -1,0 +1,6 @@
+materialyoucolor==2.0.10
+material-color-utilities
+kde-material-you-colors
+libsass
+loguru
+tqdm
