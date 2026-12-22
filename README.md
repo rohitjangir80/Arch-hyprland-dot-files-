@@ -50,9 +50,11 @@ The script copies the desktop profile, cursor, terminal colors, Material Symbols
 4. If you use Bluetooth or NetworkManager, make sure the appropriate service is running. The installer does not switch network managers. Optional video wallpapers need mpvpaper. GPU readings depend on hardware and drivers.
 
 ## Keyboard shortcuts
+On supported ASUS laptops, install `asusctl` and `rog-control-center` and check that `asusd` is running. Hyprland starts the app in the background. Press the Armoury Crate key once to open the window and again to close it. The shortcut uses `XF86Launch3` on the TUF F15 FX507VV.
 
 | Keys | Action |
 | --- | --- |
+| Armoury Crate (XF86Launch3) | Toggle the floating ROG Control Center window on ASUS laptops |
 | Super + Return | Open a terminal |
 | Super + A | Open the music player and EQ |
 | Super + N | Open controls |

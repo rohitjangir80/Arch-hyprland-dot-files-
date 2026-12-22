@@ -4,3 +4,7 @@ hl.bind("SUPER + ALT + T", hl.dsp.exec_cmd("qs -c end4-pC ipc call island screen
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("qs -c end4-pC ipc call equalizer toggle"), {description = "Toggle equalizer"})
 
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs -c end4-pC ipc call session toggle"), { description = "Shell: Toggle full session menu" })
+
+if is_file_exists("/usr/bin/rog-control-center") then
+    hl.bind("XF86Launch3", hl.dsp.exec_cmd("$HOME/.config/hypr/custom/scripts/toggle-rog"), { description = "Armoury Crate - Toggle ROG Control Center" })
+end
