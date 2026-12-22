@@ -13,3 +13,4 @@ hl.window_rule({
     border_color = "rgba(c2c1ffff) rgba(f5b2e0ff) 45deg rgba(c2c1ff66)",
     opacity = "0.98 0.94",
 })
+hl.window_rule({match = {class = "^cache-panel$", title = "^Storage Cleanup$"}, float = true, center = true, rounding = 24, border_size = 2, border_color = "rgba(91dfceee) rgba(b7a5ffee) 45deg rgba(928bb777)"})

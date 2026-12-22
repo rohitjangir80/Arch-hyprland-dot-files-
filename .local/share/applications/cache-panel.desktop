@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Storage Cleanup
+Exec=/home/jangir/.local/bin/cache-panel
+Icon=drive-harddisk
+Type=Application
+Categories=System;
+Keywords=cache;clean;disk;storage;

@@ -1,0 +1,229 @@
+#!/usr/bin/python3
+import os, stat, threading, subprocess, shutil
+from pathlib import Path
+import gi
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk as G, Gdk, GLib
+
+home=Path.home()
+cache=home/'.cache'
+items=[
+ ('VS Code · C/C++','Precompiled headers rebuild on demand','vscode-cpptools/ipch','code code-insiders cpptools cpptools-srv'),
+ ('Zen','Web pages may load slower once','zen/*/cache2/entries','zen zen-bin'),
+ ('Brave','Downloaded web resources','BraveSoftware/Brave-Browser/*/Cache/Cache_Data','brave brave-browser'),
+ ('Firefox','Downloaded web resources','mozilla/firefox/*/cache2/entries','firefox'),
+ ('Go','Next compilation may take longer','go-build','go compile'),
+ ('Thumbnails','Previews regenerate as you browse','thumbnails',''),
+ ('pip','Python packages may download again','pip/http-v2','pip pip3')]
+review=[
+ ('Paru','Build trees may include local edits',cache/'paru'),
+ ('Trash','Check for files you want to restore',home/'.local/share/Trash'),
+ ('Spotify','May contain offline music',cache/'spotify'),
+ ('Pacman','Keep packages for rollback',Path('/var/cache/pacman/pkg')),
+ ('Hyprland dotfiles','Desktop resources may be in use',cache/'dots-hyprland'),
+ ('uv','Environments may depend on cached files',cache/'uv'),
+ ('Yay','Build trees may include local edits',cache/'yay'),
+ ('Hugging Face','Models may be needed offline',cache/'huggingface')]
+def fmt(n):
+ for unit in ('B','KiB','MiB','GiB','TiB'):
+  if n<1024: return f'{n:.1f} {unit}' if n else '0 B'
+  n/=1024
+
+def busy(names):
+ return bool(names and subprocess.run(['pgrep','-u',str(os.getuid()),'-ix','|'.join(names)],stdout=subprocess.DEVNULL).returncode!=1)
+
+def clear(path):
+ # Open each directory relative to its parent without following symlinks.
+ flags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW
+ fd=os.open(home,flags)
+ def visit(d):
+  for name in os.listdir(d):
+   info=os.stat(name,dir_fd=d,follow_symlinks=False)
+   if info.st_dev!=device or info.st_uid!=os.getuid(): continue
+   if stat.S_ISREG(info.st_mode):
+    os.unlink(name,dir_fd=d)
+   elif stat.S_ISDIR(info.st_mode):
+    child=os.open(name,flags,dir_fd=d)
+    try: visit(child)
+    finally: os.close(child)
+ try:
+  device=os.fstat(fd).st_dev
+  for part in ('.cache',*path.relative_to(cache).parts):
+   if part=='..': raise ValueError()
+   child=os.open(part,flags,dir_fd=fd)
+   os.close(fd)
+   fd=child
+   if os.fstat(fd).st_dev!=device: raise OSError()
+  visit(fd)
+ finally: os.close(fd)
+
+def size(p):
+ out=subprocess.run(['du','-sx','-B1','--',str(p)],capture_output=True).stdout.split()
+ return int(out[0]) if out else 0
+
+def scan():
+ rows=[]
+ for name,hint,pattern,apps in items:
+  paths=[p for p in cache.glob(pattern) if p.is_dir() and p.resolve()==p]
+  total=sum(map(size,paths))
+  if total: rows.append((name,hint,paths,apps,total,busy(apps)))
+ for name,hint,p in review:
+  if p.is_dir(): rows.append((name,hint,[p],None,size(p),False))
+ return rows
+
+class Panel(G.Window):
+ def __init__(self):
+  super().__init__(title='Storage Cleanup')
+  self.set_default_size(548,658)
+  self.connect('delete-event',lambda *_: self.working)
+  self.connect('destroy',G.main_quit)
+  css=G.CssProvider()
+  css.load_from_data(b"""
+  window,viewport,scrolledwindow {background:#171823;color:#eef0ff}
+  label {color:#eef0ff}
+  .sub {color:#b1b7ce;font-size:12px}
+  .title {font-size:23px;font-weight:800}
+  .section {color:#86dfc7;font-weight:bold;font-size:12px}
+  .card {background:#242636;border-radius:12px;padding:11px}
+  button {background:#35394e;color:#eef0ff;border:none;border-radius:10px;box-shadow:none;text-shadow:none;padding:8px 13px}
+  button:hover {background:#49516a}
+  .accent {background:#96e3cc;color:#112924;font-weight:bold}
+  button:disabled {background:#303244;color:#9397ae}
+  .hero {background:linear-gradient(110deg,#244345,#302d50);border-radius:18px;padding:16px 20px}
+  .figure {color:#adf5df;font-weight:800;font-size:29px}
+  .name {font-weight:700;font-size:14px}
+  .card:hover {background:#303447}
+  .card {padding:10px 14px}
+  check {background:#191c2a;border:1px solid #686d87;border-radius:6px;min-width:18px;min-height:18px}
+  check:checked {background:#96e3cc;color:#182233}
+  button:checked {background:#474461;color:#ded6ff}
+  .accent:hover {background:#bff9e7}
+  progressbar trough,progressbar progress {border:none;min-height:6px;border-radius:6px;background:#171b2c}
+  progressbar progress {background:linear-gradient(to right,#93e6cd,#bdaaff)}
+  """)
+  G.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css,800)
+  box=G.Box(orientation=1,spacing=14,margin=20)
+  self.add(box)
+  head=G.Box(spacing=10)
+  box.pack_start(head,False,False,0)
+  head.pack_start(self.label('Storage cleanup','title'),True,True,0)
+  self.refresh=G.Button(label='Rescan')
+  self.refresh.connect('clicked',lambda *_:self.run([]))
+  head.add(self.refresh)
+  hero=G.Box(orientation=1,spacing=7)
+  hero.get_style_context().add_class('hero')
+  line=G.Box(spacing=10)
+  self.figure=self.label('…','figure')
+  line.add(self.figure)
+  line.add(self.label('rebuildable','sub'))
+  self.info=self.label('','sub')
+  line.pack_end(self.info,False,False,0)
+  hero.add(line)
+  self.meter=G.ProgressBar()
+  hero.add(self.meter)
+  self.usage=self.label('','sub')
+  hero.add(self.usage)
+  box.pack_start(hero,False,False,0)
+  self.pages=G.Stack()
+  tabs=G.StackSwitcher(stack=self.pages,homogeneous=True)
+  box.pack_start(tabs,False,False,0)
+  box.pack_start(self.pages,True,True,0)
+  self.bodies=[]
+  for key,title in [('clean','Caches'),('inspect','Inspect only')]:
+   scroll=G.ScrolledWindow()
+   scroll.set_policy(G.PolicyType.NEVER,G.PolicyType.AUTOMATIC)
+   body=G.Box(orientation=1,spacing=7)
+   self.bodies.append(body)
+   scroll.add(body)
+   self.pages.add_titled(scroll,key,title)
+  foot=G.Box(spacing=10)
+  self.status=self.label('','sub')
+  self.status.set_line_wrap(True)
+  foot.pack_start(self.status,True,True,0)
+  self.action=G.Button(label='Review cleanup')
+  self.action.get_style_context().add_class('accent')
+  self.action.connect('clicked',self.confirm)
+  foot.add(self.action)
+  box.pack_end(foot,False,False,0)
+  self.run([])
+  self.show_all()
+ def label(self,s,style=''):
+  l=G.Label(label=s,xalign=0)
+  if style:l.get_style_context().add_class(style)
+  return l
+ def run(self,chosen):
+  self.working=True
+  self.set_sensitive(False)
+  self.status.set_text('Clearing…' if chosen else 'Scanning…')
+  def work():
+   errors=[]
+   for name,_,paths,apps,*rest in chosen:
+    try:
+     if apps is None or busy(apps): raise OSError()
+     for path in paths: clear(path)
+    except OSError: errors.append(name)
+   msg='Skipped or incomplete: '+', '.join(errors) if errors else ('Cleanup complete' if chosen else 'Select caches to review')
+   try: rows=scan()
+   except Exception: rows,msg=[],'Scan failed. Try Rescan.'
+   GLib.idle_add(self.render,rows,msg)
+  threading.Thread(target=work,daemon=True).start()
+ def render(self,rows,msg):
+  self.working=False
+  self.set_sensitive(True)
+  for body in self.bodies:
+   for w in body.get_children(): w.destroy()
+  self.checks=[]
+  self.action.set_sensitive(False)
+  self.status.set_text(msg)
+  disk=shutil.disk_usage(home)
+  self.figure.set_text(fmt(sum(r[4] for r in rows if r[3] is not None)))
+  self.info.set_text(fmt(disk.free)+' free')
+  self.meter.set_fraction(disk.used/disk.total)
+  self.usage.set_text(f'Home drive    ·    {fmt(disk.used)} of {fmt(disk.total)} used')
+  for manual,title in enumerate(['Close active apps and rescan to unlock their caches.', 'These folders are excluded from cleanup.']):
+   body=self.bodies[manual]
+   body.add(self.label(title,'sub'))
+   for row in sorted(rows,key=lambda r:-r[4]):
+    name,hint,paths,apps,n,locked=row
+    if (apps is None)!=manual:continue
+    card=G.Box(spacing=10)
+    card.get_style_context().add_class('card')
+    card.set_tooltip_text('\n'.join(map(str,paths)))
+    if not manual:
+     c=G.CheckButton()
+     c.set_sensitive(not locked)
+     self.checks.append((c,row))
+     c.connect('toggled',self.update)
+     card.add(c)
+    icon={'VS Code · C/C++':'code','Brave':'brave-browser','Firefox':'firefox','Zen':'zen-browser','Thumbnails':'image-x-generic','Trash':'user-trash','Spotify':'spotify','Go':'utilities-terminal','pip':'text-x-python'}.get(name,'folder')
+    if not G.IconTheme.get_default().has_icon(icon): icon='folder' if manual else 'applications-internet'
+    card.add(G.Image.new_from_icon_name(icon,G.IconSize.LARGE_TOOLBAR))
+    labels=G.Box(orientation=1,spacing=3)
+    labels.add(self.label(name,"name"))
+    labels.add(self.label('App running · close and rescan' if locked else hint,'sub'))
+    card.pack_start(labels,True,True,0)
+    card.add(self.label(fmt(n)))
+    if manual:
+     b=G.Button(label='Open')
+     b.connect('clicked',lambda _,p=paths[0]:subprocess.Popen(['xdg-open','trash:///' if p==home/'.local/share/Trash' else str(p)]))
+     card.add(b)
+    body.add(card)
+  self.pages.show_all()
+ def update(self,*_):
+  total=sum(r[4] for c,r in self.checks if c.get_active())
+  self.status.set_text(fmt(total)+' selected · estimated')
+  self.action.set_sensitive(total>0)
+ def confirm(self,*_):
+  selected=[r for c,r in self.checks if c.get_active()]
+  dialog=G.MessageDialog(transient_for=self,modal=True,message_type=G.MessageType.WARNING,text='Permanently clear selected caches?')
+  dialog.format_secondary_text('\n'.join(r[0]+'  ·  '+fmt(r[4]) for r in selected)+'\n\nQuit related apps and pause builds first. Files bypass Trash and may need downloading again.')
+  dialog.add_button('Cancel',0)
+  dialog.add_button('Clear caches',1)
+  dialog.set_default_response(0)
+  result=dialog.run()
+  dialog.destroy()
+  if result==1:self.run(selected)
+if __name__=='__main__':
+ GLib.set_prgname('cache-panel')
+ panel=Panel()
+ G.main()

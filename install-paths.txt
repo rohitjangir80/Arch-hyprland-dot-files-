@@ -17,3 +17,5 @@
 .local/share/icons/BreezeX-RosePineDawn-Linux
 .local/share/color-schemes/MoonlitIris.colors
 .local/share/color-schemes/TidalGlass.colors
+.local/bin/cache-panel
+.local/share/applications/cache-panel.desktop
