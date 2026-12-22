@@ -16,3 +16,5 @@ hl.window_rule({
     border_color = "rgba(c2c1ffff) rgba(f5b2e0ff) 45deg rgba(c2c1ff66)",
     opacity = "0.98 0.94",
 })
+
+hl.window_rule({ match = { class = "^[Ss]potify$" }, workspace = "special:special silent" })
