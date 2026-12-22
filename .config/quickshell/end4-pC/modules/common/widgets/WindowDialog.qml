@@ -12,6 +12,8 @@ Rectangle {
     default property alias data: contentColumn.data
     property real backgroundHeight: dialogBackground.implicitHeight
     property real backgroundWidth: 350
+    property color cardAccent: "transparent"
+    property real cardRadius: Appearance.rounding.large
     property real backgroundAnimationMovementDistance: 60
     
     signal dismiss()
@@ -45,7 +47,18 @@ Rectangle {
     Rectangle {
         id: dialogBackground
         anchors.horizontalCenter: parent.horizontalCenter
-        radius: Appearance.rounding.large
+        radius: root.cardRadius
+        Rectangle {
+            anchors.fill: parent
+            visible: root.cardAccent.a > 0
+            radius: parent.radius
+            border.color: Qt.alpha(root.cardAccent, 0.32)
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(root.cardAccent, 0.16) }
+                GradientStop { position: 0.36; color: Qt.alpha(root.cardAccent, 0.025) }
+                GradientStop { position: 1; color: Qt.alpha(root.cardAccent, 0.06) }
+            }
+        }
         color: Appearance.m3colors.m3surfaceContainerHigh // Use opaque version of layer3
         
         property real targetY: root.height / 2 - root.backgroundHeight / 2
@@ -78,7 +91,7 @@ Rectangle {
             id: contentColumn
             anchors {
                 fill: parent
-                margins: dialogBackground.radius
+                margins: Appearance.rounding.large
             }
             spacing: 16
             opacity: root.show ? 1 : 0

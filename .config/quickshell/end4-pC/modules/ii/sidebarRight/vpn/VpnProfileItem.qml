@@ -4,7 +4,8 @@ import qs.services
 import QtQuick
 import QtQuick.Layouts
 
-DialogListItem {
+IslandDeviceRow {
+    tone: 2
     id: root
     required property var profile
     property bool confirmingDelete: false
@@ -28,7 +29,7 @@ DialogListItem {
         MaterialSymbol {
             text: root.isActive ? "vpn_lock" : "vpn_key"
             iconSize: Appearance.font.pixelSize.larger
-            color: root.isActive ? Appearance.colors.colPrimary : Appearance.colors.colOnSurfaceVariant
+            color: root.active ? root.statusInk : Appearance.colors.colOnSurfaceVariant
         }
 
         ColumnLayout {
@@ -38,6 +39,7 @@ DialogListItem {
             StyledText {
                 Layout.fillWidth: true
                 text: root.profile.name
+                font.weight: root.active ? Font.DemiBold : Font.Medium
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 color: Appearance.colors.colOnSurfaceVariant

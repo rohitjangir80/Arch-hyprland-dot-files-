@@ -38,7 +38,7 @@ PanelWindow {
         NumberAnimation { duration: panel.revealed ? 115 : 100; easing.type: Easing.OutQuad }
     }
     readonly property int headerHeight: showingOsd ? 48 : 10
-    readonly property int controlsHeight: Math.max(controls.dialogOpen ? 600 : 0,
+    readonly property int controlsHeight: Math.max(controls.dialogOpen ? (controls.showNightLightDialog ? 720 : 620) : 0,
         Math.ceil(controls.contentHeight) + (controls.editMode ? 94 : 0))
     readonly property int inboxHeight: Math.min(460, 184 + Notifications.appNameList.length * 90)
     readonly property int bodyHeight: Math.min(height, headerHeight + 52 +

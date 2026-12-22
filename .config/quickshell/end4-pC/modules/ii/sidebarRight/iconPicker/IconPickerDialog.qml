@@ -4,12 +4,16 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Layouts
 import Quickshell
 import Qt.labs.folderlistmodel
 
 WindowDialog {
     id: root
+    cardAccent: Island.Theme.controlAccent(0)
+    cardRadius: Math.min(30, (Island.Theme.panelSkin?.radius ?? 18) + 6)
+    backgroundWidth: Math.min(416, Math.max(1, width - 16))
     backgroundHeight: 400
 
     FolderListModel {
@@ -19,11 +23,14 @@ WindowDialog {
         showDirs: false
     }
 
-    WindowDialogTitle {
+    IslandDialogHeading {
+        icon: "interests"
+        accent: root.cardAccent
         text: "Select icon"
     }
 
     WindowDialogSeparator {
+        color: Qt.alpha(root.cardAccent, 0.20)
         Layout.topMargin: -22
         Layout.leftMargin: 0
         Layout.rightMargin: 0

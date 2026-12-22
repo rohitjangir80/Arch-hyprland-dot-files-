@@ -2,6 +2,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
@@ -99,6 +100,10 @@ Item {
 
             StyledSlider {
                 id: slider
+                highlightColor: Island.Theme.controlAccent(1)
+                handleColor: highlightColor
+                trackColor: Qt.alpha(highlightColor, 0.16)
+                trackRadius: 9
                 value: root.node?.audio.volume ?? 0
                 onMoved: root.node.audio.volume = value
                 configuration: StyledSlider.Configuration.S

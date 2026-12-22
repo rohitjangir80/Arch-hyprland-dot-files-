@@ -5,10 +5,12 @@ import qs.services
 import QtQuick
 import QtQuick.Layouts
 
-DialogListItem {
+IslandDeviceRow {
+    tone: 1
     id: root
     required property var device
     property bool expanded: false
+    active: BluetoothStatus.isConnected(root.device) || expanded
     pointingHandCursor: !expanded
 
     onClicked: expanded = !expanded
@@ -25,6 +27,7 @@ DialogListItem {
         anchors {
             fill: parent
             topMargin: root.verticalPadding
+            bottomMargin: root.verticalPadding
             leftMargin: root.horizontalPadding
             rightMargin: root.horizontalPadding
         }
@@ -37,7 +40,7 @@ DialogListItem {
             MaterialSymbol {
                 iconSize: Appearance.font.pixelSize.larger
                 text: Icons.getBluetoothDeviceMaterialSymbol(root.device?.icon || "")
-                color: Appearance.colors.colOnSurfaceVariant
+                color: root.active ? root.statusInk : Appearance.colors.colOnSurfaceVariant
             }
 
             ColumnLayout {
@@ -46,6 +49,7 @@ DialogListItem {
                 StyledText {
                     Layout.fillWidth: true
                     color: Appearance.colors.colOnSurfaceVariant
+                    font.weight: root.active ? Font.DemiBold : Font.Medium
                     elide: Text.ElideRight
                     text: root.device?.name || Translation.tr("Unknown device")
                     textFormat: Text.PlainText

@@ -4,6 +4,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import QtQuick
+import qs.modules.island as Island
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Io
@@ -13,14 +14,20 @@ import Quickshell.Hyprland
 
 WindowDialog {
     id: root
+    cardAccent: Island.Theme.controlAccent(2)
+    cardRadius: Math.min(30, (Island.Theme.panelSkin?.radius ?? 18) + 6)
+    backgroundWidth: Math.min(416, Math.max(1, width - 16))
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     backgroundHeight: 700
 
-    WindowDialogTitle {
+    IslandDialogHeading {
+        icon: "nightlight"
+        accent: root.cardAccent
         text: Translation.tr("Eye protection")
     }
     WindowDialogSeparator {
+        color: Qt.alpha(root.cardAccent, 0.20)
         Layout.topMargin: -22
         Layout.leftMargin: 0
         Layout.rightMargin: 0
@@ -33,7 +40,7 @@ WindowDialog {
 
     GroupedList {
         itemVerticalPadding: 16
-        bgcolor: Appearance.colors.colSurfaceContainerHigh  
+        bgcolor: Qt.alpha(root.cardAccent, 0.09)
         ConfigSwitch {
             Layout.topMargin: -2
             iconSize: Appearance.font.pixelSize.larger
@@ -76,7 +83,7 @@ WindowDialog {
 
     GroupedList {
         itemVerticalPadding: 16
-        bgcolor: Appearance.colors.colSurfaceContainerHigh
+        bgcolor: Qt.alpha(root.cardAccent, 0.09)
         ConfigSwitch {
             Layout.topMargin: -2  
             iconSize: Appearance.font.pixelSize.larger
@@ -114,7 +121,7 @@ WindowDialog {
 
     GroupedList {
         itemVerticalPadding: 16
-        bgcolor: Appearance.colors.colSurfaceContainerHigh  
+        bgcolor: Qt.alpha(root.cardAccent, 0.09)
 
         WindowDialogSlider {
             Layout.topMargin: -2
@@ -130,7 +137,7 @@ WindowDialog {
 
     GroupedList {
         itemVerticalPadding: 16
-        bgcolor: Appearance.colors.colSurfaceContainerHigh
+        bgcolor: Qt.alpha(root.cardAccent, 0.09)
         WindowDialogSlider {
             from: Hyprsunset.gammaLowerLimit / 100
             value: Hyprsunset.gamma / 100
@@ -147,6 +154,11 @@ WindowDialog {
         }
 
         DialogButton {
+            colBackground: root.cardAccent
+            colBackgroundHover: Qt.lighter(root.cardAccent, 1.08)
+            colRipple: Qt.darker(root.cardAccent, 1.12)
+            colText: Island.Theme.panelInk
+            buttonRadius: Math.min(18, Island.Theme.panelSkin?.radius ?? 18)
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }
