@@ -32,7 +32,7 @@ AbstractBackgroundWidget {
     readonly property int anchorIndex: positionMode.startsWith("anchor") ? Number(positionMode.slice(6)) : -1
     placementStrategy: anchorIndex >= 0 ? "free" : positionMode
     draggable: positionMode === "free" && !Config.options.background.widgetsLocked && !forceCenter
-    visibleWhenLocked: true
+    visibleWhenLocked: !Config.options.lock.centerClock || Config.options.lock.showWidgets
 
     function coordinate(space, slot, margin, saved, automatic) {
         const span = Math.max(0, space);
