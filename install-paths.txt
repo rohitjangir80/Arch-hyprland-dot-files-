@@ -4,6 +4,8 @@
 .config/illogical-impulse/config.json
 .config/matugen
 .config/kitty
+.config/mpv/mpv.conf
+.config/mpv/script-opts/osc.conf
 .config/foot
 .config/fish
 .config/fastfetch
