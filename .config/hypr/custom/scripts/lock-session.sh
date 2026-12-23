@@ -9,7 +9,7 @@ locked() {
 
 locked && exit 0
 # IPC can exit successfully even if the target is missing.
-timeout 1s qs -c end4-pC ipc call lock activate
+timeout 1s qs -c jangir-Shell ipc call lock activate
 for attempt in {1..10}; do
     locked && exit 0
     sleep 0.08

@@ -1,4 +1,4 @@
-local config = vim.fn.stdpath("config"):match("^(.*)/[^/]+$") .. "/illogical-impulse/config.json"
+local config = vim.fn.stdpath("config"):match("^(.*)/[^/]+$") .. "/jangir-Shell/config.json"
 local palette, previous
 local generation = 0
 

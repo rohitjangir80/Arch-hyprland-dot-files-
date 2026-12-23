@@ -8,7 +8,7 @@ end
 local qsScripts = "$HOME/.config/quickshell/$qsConfig/scripts"
 local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
 local qsIpcCall = "qs -c $qsConfig ipc call"
-hl.bind("SUPER + D", hl.dsp.exec_cmd("qs -c end4-pC ipc call search toggle"), { description = "Shell: App launcher" })
+hl.bind("SUPER + D", hl.dsp.exec_cmd("qs -c jangir-Shell ipc call search toggle"), { description = "Shell: App launcher" })
 local qsIsAlive = qsIpcCall .. " TEST_ALIVE"
 
 hl.bind("SUPER + Tab", hl.dsp.global("quickshell:overviewWorkspacesToggle"), { description = "Shell: Toggle overview" })

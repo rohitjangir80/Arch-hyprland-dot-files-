@@ -1,4 +1,4 @@
-# Arch Linux · Hyprland desktop
+# jangir-Shell
 
 A Lua Hyprland setup built around Quickshell, with a compact island for controls, notifications, planning and screen time. The desktop includes movable widgets, a ten-band equalizer, and a lock screen with media controls.
 
@@ -22,18 +22,18 @@ The Settings home page shows a rotating CD with playback and seek controls. Task
 
 Choose **Settings → Island → Control panel style** to switch between Lagoon, Rose Quartz, Graphite and Follow island.
 
-Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/end4-pC/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
+Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/jangir-Shell/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
 
 ## Install
 
-Start with **Arch Linux on x86_64**, working graphics drivers, internet access and a regular user with sudo access. This installs a desktop on an existing OS. My setup uses Hyprland 0.57.2 with Lua configuration and the illogical-impulse Quickshell build. The installer uses Arch's Quickshell package on a fresh system. A clean installation with that package has not been verified.
+Start with **Arch Linux on x86_64**, working graphics drivers, internet access and a regular user with sudo access. This installs a desktop on an existing OS. My setup uses Hyprland 0.57.2 with Lua configuration and a custom Quickshell build. The installer uses Arch's Quickshell package on a fresh system. A clean installation with that package has not been verified.
 
 Save your work and run the following from a TTY or another desktop session. The installer replaces the managed configuration directories, including Hyprland and Fish. Review [the paths](install-paths.txt) first.
 
 ```bash
 sudo pacman -Syu --needed git
-git clone --depth 1 https://github.com/rohitjangir80/Arch-hyprland-dot-files-.git desktop-dotfiles
-cd desktop-dotfiles
+git clone --depth 1 https://github.com/rohitjangir80/Arch-hyprland-dot-files-.git jangir-Shell
+cd jangir-Shell
 ./install.sh --dry-run
 ./install.sh
 ```
@@ -81,10 +81,10 @@ For an existing setup with all dependencies already installed, `./install.sh --c
 
 ## Troubleshooting
 
-- **No shell** — Inspect `hyprctl configerrors` and `qs log -c end4-pC -t 80`. If no shell is running, launch `qs -c end4-pC` from a terminal to see startup errors.
+- **No shell** — Inspect `hyprctl configerrors` and `qs log -c jangir-Shell -t 80`. If no shell is running, launch `qs -c jangir-Shell` from a terminal to see startup errors.
 - **No icons** — Run `fc-cache -f` and restart the session. See [cursor notes](CURSOR.md) for the bundled Rosé Pine Dawn theme.
 - **Package conflicts** — Resolve the reported pacman conflict before retrying. The desktop file changes start after dependency installation.
 
 ## Credits
 
-Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/end4-pC/LICENSE), [island license](.config/quickshell/end4-pC/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).
+Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/jangir-Shell/LICENSE), [island license](.config/quickshell/jangir-Shell/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).

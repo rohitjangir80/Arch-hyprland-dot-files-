@@ -1,7 +1,7 @@
 .config/hypr
-.config/quickshell/end4-pC
+.config/quickshell/jangir-Shell
 .config/quickshell/screentime
-.config/illogical-impulse/config.json
+.config/jangir-Shell/config.json
 .config/matugen
 .config/kitty
 .config/mpv/mpv.conf

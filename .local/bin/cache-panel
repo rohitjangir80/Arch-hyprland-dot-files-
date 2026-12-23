@@ -92,7 +92,7 @@ def report(requested):
 
 if __name__=='__main__':
  if len(sys.argv)==1:
-  os.execlp('qs','qs','-c','end4-pC','ipc','call','island','cleanup')
+  os.execlp('qs','qs','-c','jangir-Shell','ipc','call','island','cleanup')
  elif sys.argv[1]=='--scan': report([])
  elif sys.argv[1]=='--confirmed' and len(sys.argv)>2: report(sys.argv[2:])
  elif sys.argv[1]=='--inspect' and len(sys.argv)==3:

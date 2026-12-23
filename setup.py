@@ -10,7 +10,7 @@ import tempfile
 home = Path.home()
 repo = Path(__file__).resolve().parent
 paths = (repo / 'install-paths.txt').read_text().splitlines()
-shell = '.config/quickshell/end4-pC'
+shell = '.config/quickshell/jangir-Shell'
 venv = '.local/state/quickshell/.venv'
 extras = {
     '.local/share/fonts/MaterialSymbolsRounded.ttf': shell + '/assets/fonts/MaterialSymbolsRounded.ttf',
@@ -65,7 +65,7 @@ def prepare(stage):
     colors = hypr / 'hyprlock/colors.conf'
     colors.write_text(''.join('$background_image = ' + wall + '\n' if line.startswith('$background_image =') else line
                               for line in colors.read_text().splitlines(True)))
-    config = stage / '.config/illogical-impulse/config.json'
+    config = stage / '.config/jangir-Shell/config.json'
     data = json.loads(config.read_text())
     data['background'].update(wallpaperPath=wall, thumbnailPath=wall)
     data['profile'].update(avatarPath=str(home / 'Pictures'), avatarPicture='')
