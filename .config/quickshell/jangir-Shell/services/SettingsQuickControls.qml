@@ -116,6 +116,7 @@ Singleton {
             { displayName: Translation.tr("Bottom right"), icon: "grid_view", value: "anchor8" }
         ]),
         "desktop:Clock style": root.optionSelect("background.widgets.clock.style", [
+            { displayName: Translation.tr("Vesper"), icon: "calendar_today", value: "vesper" },
             { displayName: Translation.tr("Sage"), icon: "schedule", value: "sage" },
             { displayName: Translation.tr("Dusk"), icon: "landscape", value: "dusk" },
             { displayName: Translation.tr("Flip"), icon: "view_week", value: "flip" },
@@ -125,6 +126,7 @@ Singleton {
             { displayName: Translation.tr("Aurora"), icon: "auto_awesome", value: "aurora" }
         ]),
         "desktop:Clock style (locked)": root.optionSelect("background.widgets.clock.styleLocked", [
+            { displayName: Translation.tr("Vesper"), icon: "calendar_today", value: "vesper" },
             { displayName: Translation.tr("Sage"), icon: "schedule", value: "sage" },
             { displayName: Translation.tr("Dusk"), icon: "landscape", value: "dusk" },
             { displayName: Translation.tr("Flip"), icon: "view_week", value: "flip" },

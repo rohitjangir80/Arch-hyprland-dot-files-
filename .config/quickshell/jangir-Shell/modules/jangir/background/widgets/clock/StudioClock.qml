@@ -10,7 +10,43 @@ Loader {
     readonly property string minute: Qt.formatTime(now,"mm")
     readonly property string period: twelveHour ? (now.getHours() < 12 ? " AM" : " PM") : ""
     readonly property string stamp: Qt.formatDate(now,"ddd  ·  d MMM").toUpperCase()
-    sourceComponent: face.style === "sage" ? sage : face.style === "dusk" ? dusk : flip
+    sourceComponent: face.style === "vesper" ? vesper : face.style === "sage" ? sage : face.style === "dusk" ? dusk : flip
+
+    Component {
+        id: vesper
+        Column {
+            spacing: 7
+            opacity: 0
+            Component.onCompleted: reveal.start()
+            NumberAnimation on opacity {
+                id: reveal
+                running: false
+                from: 0
+                to: 1
+                duration: 420
+                easing.type: Easing.OutCubic
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: face.now.toLocaleDateString(Qt.locale("en_US"), "dddd").toUpperCase()
+                font.family: "Vesper Cut"
+                font.pixelSize: 53
+                color: "#eefffaf7"
+            }
+            Caption {
+                text: face.now.toLocaleDateString(Qt.locale("en_US"), "MMMM d, yyyy").toUpperCase()
+                font.pixelSize: 20
+                font.letterSpacing: 1
+                color: "#f1dae6"
+            }
+            Caption {
+                text: face.hour + ":" + face.minute + face.period
+                font.pixelSize: 16
+                font.letterSpacing: 0.6
+                color: "#ddfffaf7"
+            }
+        }
+    }
 
     component Caption: Text {
         font.family: "Google Sans Flex"

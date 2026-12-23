@@ -12,6 +12,14 @@ import Quickshell.Hyprland
 Scope {
     id: root
 
+    // Prepare the crop outside the lock path so authentication starts immediately.
+    readonly property string avatarPath: Config.options.profile.avatarPicture
+    function cacheAvatar() {
+        Quickshell.execDetached(["bash", Quickshell.env("HOME") + "/.config/hypr/hyprlock/avatar.sh", avatarPath])
+    }
+    Component.onCompleted: cacheAvatar()
+    onAvatarPathChanged: if (avatarPath) cacheAvatar()
+
     required property Component lockSurface
     property alias context: lockContext
     property Component sessionLockSurface: WlSessionLockSurface {

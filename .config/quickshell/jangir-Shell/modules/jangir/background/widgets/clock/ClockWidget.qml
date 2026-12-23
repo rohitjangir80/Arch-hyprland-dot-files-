@@ -62,7 +62,7 @@ AbstractBackgroundWidget {
 
         FadeLoader {
             anchors.horizontalCenter: parent.horizontalCenter
-            shown: ["sage", "dusk", "flip"].includes(root.clockStyle) && root.shouldShow
+            shown: ["vesper", "sage", "dusk", "flip"].includes(root.clockStyle) && root.shouldShow
             fade: false
             sourceComponent: StudioClock {
                 style: root.clockStyle
