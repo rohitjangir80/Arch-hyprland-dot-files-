@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 
 Loader {
     id: face
@@ -15,6 +16,10 @@ Loader {
     Component {
         id: vesper
         Column {
+            FontLoader {
+                id: weekdayFont
+                source: "file://" + Quickshell.env("HOME") + "/.local/share/fonts/VesperCut.ttf"
+            }
             spacing: 7
             opacity: 0
             Component.onCompleted: reveal.start()
@@ -29,7 +34,7 @@ Loader {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: face.now.toLocaleDateString(Qt.locale("en_US"), "dddd").toUpperCase()
-                font.family: "Vesper Cut"
+                font.family: weekdayFont.name
                 font.pixelSize: 53
                 color: "#eefffaf7"
             }

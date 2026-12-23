@@ -35,7 +35,7 @@ MouseArea {
     property var    artUrl:      activePlayer?.trackArtUrl ?? ""
     readonly property color toolbarColor: "#da242033"
     readonly property color ink: "#f4f6ff"
-    readonly property color accent: GlobalStates.screenUnlockFailed ? "#ff9995" : "#dae7ff"
+    readonly property color accent: GlobalStates.screenUnlockFailed ? "#ff9995" : twilight.accent
 
     // Force focus on entry
     function forceFieldFocus() {
@@ -155,6 +155,7 @@ MouseArea {
     }
 
     Twilight {
+        id: twilight
         levels: GlobalStates.visualizerPoints
         cpu: ResourceUsage.cpuUsageHistory
         ram: ResourceUsage.memoryUsageHistory
@@ -164,10 +165,10 @@ MouseArea {
         anchors.fill: parent
         visible: root.portraitMode
         wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
-        timeLabel: Qt.formatTime(DateTime.clock.date, "hh:mm AP")
-        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd, MMMM d")
+        timeLabel: Qt.formatTime(DateTime.clock.date, DateTime.use12HourFormat ? "hh:mm AP" : "HH:mm")
+        today: DateTime.clock.date
         username: SystemInfo.username
-        avatar: "file://" + Quickshell.env("HOME") + "/.face"
+        avatar: "file://" + (Config.options.profile.avatarPicture || Quickshell.env("HOME") + "/.face")
         blurRadius: Config.options.lock.blur.enable ? 30 : 0
         weather: Weather.data?.temp ? [Weather.data.temp, Weather.data.city].filter(Boolean).join("  •  ") : ""
     }
@@ -204,6 +205,8 @@ MouseArea {
 
     // Main toolbar: password box
     TwilightPill {
+        accent: twilight.accent
+        base: twilight.base
         anchors.fill: mainIsland
         scale: mainIsland.scale
         opacity: mainIsland.opacity

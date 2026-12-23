@@ -1,12 +1,13 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import Qt5Compat.GraphicalEffects
 
 Rectangle {
     id: sky
     required property url wallpaper
     required property string timeLabel
-    required property string dateLabel
+    required property date today
     property bool entering: true
     property url avatar
     property string username
@@ -17,8 +18,33 @@ Rectangle {
     property var ram: []
     property real blurRadius: 26
     readonly property real unit: Math.min(width / 850, height / 1080)
-    readonly property color blue: "#30497e"
-    color: "#838797"
+    ColorQuantizer {
+        id: palette
+        source: sky.wallpaper
+        depth: 3
+        rescaleSize: 64
+    }
+    readonly property color seed: {
+        let best = Qt.rgba(0.55, 0.52, 0.74, 1)
+        let score = -1
+        for (const sample of palette.colors) {
+            const weight = sample.hslSaturation * (1 - Math.abs(sample.hslLightness - 0.5))
+            if (weight > score) {
+                score = weight
+                best = sample
+            }
+        }
+        return best
+    }
+    readonly property real hue: Math.max(0, seed.hslHue)
+    readonly property color accent: Qt.hsla(hue, seed.hslSaturation * 0.65 + 0.2, 0.82, 1)
+    readonly property color base: Qt.hsla(hue, seed.hslSaturation * 0.45, 0.09, 1)
+    readonly property color pearl: Qt.hsla(hue, 0.4, 0.96, 1)
+    color: base
+    FontLoader {
+        id: weekdayFont
+        source: "file://" + Quickshell.env("HOME") + "/.local/share/fonts/VesperCut.ttf"
+    }
 
     Image {
         id: background
@@ -37,9 +63,9 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: "#c6d5d9e1" }
-            GradientStop { position: 0.45; color: "#78ccd0da" }
-            GradientStop { position: 1; color: "#95313949" }
+            GradientStop { position: 0; color: Qt.alpha(sky.base, 0.75) }
+            GradientStop { position: 0.45; color: Qt.alpha(sky.base, 0.48) }
+            GradientStop { position: 1; color: Qt.alpha(sky.base, 0.84) }
         }
     }
     Item {
@@ -47,36 +73,36 @@ Rectangle {
         width: sky.width / Math.max(0.01,sky.unit)
         height: 1080
         scale: sky.unit
-        Row {
+        Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 12
-            spacing: 18
+            y: 102
+            spacing: 12
             LockLabel {
-                text: sky.timeLabel.split(" ")[0]
-                font.pixelSize: 154
-                font.weight: Font.Bold
-                color: sky.blue
-                styleColor: "#99ffffff"
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: sky.today.toLocaleDateString(Qt.locale("en_US"), "dddd").toUpperCase()
+                font.family: weekdayFont.name
+                font.weight: Font.Normal
+                font.pixelSize: 78
+                color: sky.pearl
             }
             LockLabel {
-                y: 132
-                text: sky.timeLabel.split(" ")[1] || ""
-                font.pixelSize: 28
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: sky.today.toLocaleDateString(Qt.locale("en_US"), "MMMM d, yyyy").toUpperCase()
+                font.pixelSize: 25
                 font.letterSpacing: 3
-                color: sky.blue
-                styleColor: "#99ffffff"
+                color: sky.accent
+            }
+            LockLabel {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: sky.timeLabel
+                font.pixelSize: 22
+                font.letterSpacing: 2
+                color: sky.pearl
             }
         }
         LockLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 210
-            text: sky.dateLabel.toUpperCase()
-            font.pixelSize: 21
-            font.letterSpacing: 6
-        }
-        LockLabel {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 255
+            y: 308
             text: sky.weather
             font.pixelSize: 16
         }
@@ -85,14 +111,14 @@ Rectangle {
             width: 240
             height: width
             radius: width/2
-            color: "#8840588e"
+            color: Qt.alpha(sky.accent, 0.16)
             Rectangle {
                 anchors.centerIn: parent
                 width: 228
                 height: width
                 radius: width/2
                 color: "transparent"
-                border.color: "#8840588e"
+                border.color: Qt.alpha(sky.accent, 0.55)
                 rotation: 12
                 RotationAnimator on rotation {
                     running: sky.entering
@@ -112,7 +138,7 @@ Rectangle {
                         radius: width/2
                         border.color: "white"
                         border.width: 2
-                        color: index ? sky.blue : "#eea092"
+                        color: index ? sky.accent : sky.pearl
                     }
                 }
             }
@@ -121,9 +147,9 @@ Rectangle {
                 width: 210
                 height: width
                 radius: width/2
-                color: "#263558"
-                border.width: 4
-                border.color: sky.blue
+                color: sky.base
+                border.width: 2
+                border.color: sky.accent
                 LockLabel {
                     anchors.centerIn: parent
                     visible: portrait.status !== Image.Ready
@@ -136,6 +162,8 @@ Rectangle {
                     width: 198
                     height: width
                     source: sky.avatar
+                    clip: true
+                    sourceSize: Qt.size(512, 512)
                     fillMode: Image.PreserveAspectCrop
                     layer.enabled: true
                     layer.effect: OpacityMask {
@@ -166,8 +194,8 @@ Rectangle {
                     height: 15 + 49*Math.min(1,(sky.levels[Math.floor(index*sky.levels.length/16)] || 0)/1000)
                     Behavior on height { NumberAnimation { duration: 110 } }
                     gradient: Gradient {
-                        GradientStop { position: 0; color: sky.blue }
-                        GradientStop { position: 1; color: "#e7a599" }
+                        GradientStop { position: 0; color: sky.accent }
+                        GradientStop { position: 1; color: sky.pearl }
                     }
                 }
             }
@@ -177,9 +205,9 @@ Rectangle {
             anchors.rightMargin: 28
             y: 993
             spacing: 14
-            LockChart { title: "CPU"; samples: sky.cpu }
-            LockChart { title: "GPU"; samples: sky.gpu; tint: "#ffa78f" }
-            LockChart { title: "RAM"; samples: sky.ram }
+            LockChart { title: "CPU"; samples: sky.cpu; tint: sky.accent }
+            LockChart { title: "GPU"; samples: sky.gpu; tint: sky.pearl }
+            LockChart { title: "RAM"; samples: sky.ram; tint: sky.accent }
         }
     }
 }
