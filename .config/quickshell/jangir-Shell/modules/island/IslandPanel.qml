@@ -16,7 +16,9 @@ PanelWindow {
     readonly property bool expanded: GlobalStates.sidebarRightOpen
     readonly property bool showingOsd: GlobalStates.osdVolumeOpen &&
         ["volume", "brightness"].includes(GlobalStates.osdIndicatorType)
-    readonly property bool revealed: expanded || !prefs.autoHide || pointer.hovered || linger.running || showingOsd
+    readonly property bool fullscreen: WM.fullscreenOnMonitor(panel.screen?.name)
+    readonly property bool revealed: expanded || showingOsd ||
+        (!fullscreen && (!prefs.autoHide || pointer.hovered || linger.running))
     // Keep the outgoing tab until the close transition finishes.
     property string renderedPage: "controls"
     Binding on renderedPage {
@@ -80,7 +82,8 @@ PanelWindow {
     exclusiveZone: !prefs.autoHide && prefs.reserve ? 44 : 0
     color: "transparent"
     WlrLayershell.namespace: "jangir-Shell-island"
-    WlrLayershell.layer: showingOsd || expanded ? WlrLayer.Overlay : WlrLayer.Top
+    // A fullscreen client can suppress frame callbacks on a covered Top surface.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region { item: hit }
     Item {
@@ -90,7 +93,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: panel.prefs.bottom ? panel.height - height : 0
         width: panel.expanded ? panel.openWidth : panel.compactWidth
-        height: panel.expanded ? panel.bodyHeight : panel.revealed ? 44 : 4
+        height: panel.expanded ? panel.bodyHeight : panel.fullscreen ? 0 : panel.revealed ? 44 : 4
         HoverHandler {
             id: pointer
             blocking: false
