@@ -4,7 +4,7 @@ qt6-positioning qt6-quicktimeline qt6-sensors qt6-tools qt6-translations
 qt6-virtualkeyboard qt6-wayland kirigami kdialog syntax-highlighting
 xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal-kde
 pipewire pipewire-pulse wireplumber easyeffects lsp-plugins-lv2 pavucontrol-qt
-playerctl cava libdbusmenu-gtk3 mpv mpv-mpris songrec
+playerctl cava libdbusmenu-gtk3 mpv mpv-mpris showtime songrec
 networkmanager bluez bluez-utils bluedevil plasma-nm gnome-keyring libsecret
 polkit-kde-agent dolphin systemsettings upower geoclue brightnessctl ddcutil
 wl-clipboard cliphist wtype ydotool grim slurp swappy wf-recorder tesseract tesseract-data-eng

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#161427"/><stop offset=".62" stop-color="#443462"/><stop offset="1" stop-color="#bd7789"/></linearGradient>
+  <pattern id="stars" width="347" height="259" patternUnits="userSpaceOnUse"><path stroke="#f5dffd" stroke-linecap="round" stroke-width="2" opacity=".6" d="M38 90h.1M81 182h.1M185 38h.1M227 153h.1M315 210h.1M301 117h.1"/></pattern>
+ </defs>
+ <rect width="1000" height="650" fill="url(#sky)"/>
+ <rect width="1000" height="650" fill="url(#stars)"/>
+ <circle cx="810" cy="425" r="57" fill="#f6b9ab"/>
+ <path fill="#644774" d="M0 370L120 442 183 424 400 550 630 515 765 429 832 448 1000 352V650H0"/>
+ <path fill="#382d55" d="M0 400Q180 439 367 567T1000 399V650H0"/>
+ <path fill="#211d38" d="M0 471Q250 493 470 602T1000 479V650H0"/>
+ <path fill="#161427" d="M0 542Q223 553 405 650H0M590 650Q800 540 1000 566V650"/>
+</svg>

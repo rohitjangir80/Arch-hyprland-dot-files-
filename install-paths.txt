@@ -21,3 +21,7 @@
 .local/share/color-schemes/TidalGlass.colors
 .local/bin/cache-panel
 .local/share/applications/cache-panel.desktop
+.local/bin/showtime-theme
+.local/share/showtime-theme
+.local/share/icons/hicolor/scalable/apps/showtime-rose.svg
+.local/share/applications/org.gnome.Showtime.desktop

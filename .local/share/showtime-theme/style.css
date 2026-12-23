@@ -1,0 +1,26 @@
+toolbarview {
+  background-image: url("dusk.svg"); background-position: center; background-size: cover;
+  color: #f6efff;
+}
+toolbarview headerbar {
+  background: transparent;
+  color: #ede6ff;
+  box-shadow: none;
+}
+statuspage .title { font-size: 26pt; font-weight: 800; }
+statuspage .description { color: #ded4ef; opacity: 1; }
+toolbarview stack > statuspage:first-child image {
+  color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; background-image: url("../icons/hicolor/scalable/apps/showtime-rose.svg");
+  opacity: 1;
+}
+statuspage button.suggested-action {
+  background: linear-gradient(110deg, #c4a7e7, #f2b8b5);
+  color: #241d37;
+  min-width: 112px;
+  box-shadow: 0 5px 18px alpha(#110d21,0.35);
+}
+statuspage button.suggested-action:hover { filter: brightness(1.12); }
+#video-page scale.overlaid trough highlight,
+#video-page scale.overlaid slider { background-color: #d8b5ff; }
+#play-button { background-color: alpha(#211831,0.78); }
+#play-button:hover { background-color: #654e86; }

@@ -58,8 +58,9 @@ def prepare(stage):
         shutil.copy2(current, hypr / 'monitors.lua')
     idle = hypr / 'hypridle.conf'
     idle.write_text(idle.read_text().replace('/home/jangir/', str(home) + '/'))
-    launcher = home / ".local/share/applications/cache-panel.desktop"
-    launcher.write_text(launcher.read_text().replace("/home/jangir/", str(home) + "/"))
+    for desktop in ("cache-panel.desktop", "org.gnome.Showtime.desktop"):
+        launcher = stage / ".local/share/applications" / desktop
+        launcher.write_text(launcher.read_text().replace("/home/jangir/", str(home) + "/"))
     wall = str(home / shell / 'assets/images/default_wallpaper.png')
     colors = hypr / 'hyprlock/colors.conf'
     colors.write_text(''.join('$background_image = ' + wall + '\n' if line.startswith('$background_image =') else line

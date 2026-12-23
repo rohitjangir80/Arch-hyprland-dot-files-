@@ -1,0 +1,19 @@
+#!/usr/bin/python
+"""Load the desktop theme only in Showtime."""
+import runpy
+import sys
+from pathlib import Path
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, Gtk
+
+theme = Path(__file__).resolve().parents[1] / "share/showtime-theme"
+provider = Gtk.CssProvider()
+provider.load_from_path(str(theme / "style.css"))
+Gtk.StyleContext.add_provider_for_display(
+    Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
+)
+sys.argv[0] = "/usr/bin/showtime"
+runpy.run_path(sys.argv[0], run_name="__main__")
