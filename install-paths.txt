@@ -25,3 +25,5 @@
 .local/share/showtime-theme
 .local/share/icons/hicolor/scalable/apps/showtime-rose.svg
 .local/share/applications/org.gnome.Showtime.desktop
+.config/okularrc
+.config/okularpartrc

@@ -15,3 +15,4 @@ bc coreutils curl wget ripgrep jq go-yq xdg-user-dirs rsync imagemagick ffmpeg l
 python uv python-gobject python-dbus python-pywayland python-setproctitle gtk3 procps-ng xdg-utils
 python-psutil python-pillow python-requests python-opencv python-numpy
 gtk4 libadwaita libsoup3 libportal-gtk4 gobject-introspection base-devel cmake
+okular

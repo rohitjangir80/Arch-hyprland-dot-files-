@@ -1,0 +1,16 @@
+[Document]
+ChangeColors=true
+PaperColor=248,245,236
+RenderMode=Paper
+
+[Main View]
+ShowLeftPanel=false
+
+[Nav Panel]
+SidebarIconSize=24
+SidebarShowText=false
+
+[PageView]
+BackgroundColor=14,26,33
+SmoothScrolling=true
+UseCustomBackgroundColor=true

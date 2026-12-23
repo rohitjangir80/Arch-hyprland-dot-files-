@@ -24,6 +24,10 @@ Choose **Settings → Island → Control panel style** to switch between Lagoon,
 
 Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/jangir-Shell/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
 
+## Okular
+
+The PDF reader uses Tidal Glass, a deep blue canvas and warm ivory paper. Press **F7** to open the compact sidebar. For original document colors, disable **Change colors** under **Settings → Configure Okular → Accessibility**.
+
 ## Install
 
 Start with **Arch Linux on x86_64**, working graphics drivers, internet access and a regular user with sudo access. This installs a desktop on an existing OS. My setup uses Hyprland 0.57.2 with Lua configuration and a custom Quickshell build. The installer uses Arch's Quickshell package on a fresh system. A clean installation with that package has not been verified.
