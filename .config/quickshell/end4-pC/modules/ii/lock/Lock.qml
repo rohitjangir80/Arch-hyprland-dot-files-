@@ -178,10 +178,12 @@ LockScreen {
                     sourceComponent: Twilight {
                         entering: false
                         wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
-                        timeLabel: DateTime.hourStr + ":" + DateTime.minuteStr
-                        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd  ·  d MMMM")
-                            + (DateTime.use12HourFormat ? "  ·  " + Qt.formatTime(DateTime.clock.date, "AP") : "")
-                        showLock: false
+                        timeLabel: Qt.formatTime(DateTime.clock.date, "hh:mm AP")
+                        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd, MMMM d")
+                        username: SystemInfo.username
+                        avatar: "file://" + Quickshell.env("HOME") + "/.face"
+                        blurRadius: Config.options.lock.blur.enable ? 30 : 0
+                        weather: Weather.data?.temp ? [Weather.data.temp, Weather.data.city].filter(Boolean).join("  •  ") : ""
                     }
                 }
 

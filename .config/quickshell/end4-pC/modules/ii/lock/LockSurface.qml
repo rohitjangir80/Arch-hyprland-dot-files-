@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Io
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell.Services.UPower
@@ -33,8 +34,8 @@ MouseArea {
 
     property var    artUrl:      activePlayer?.trackArtUrl ?? ""
     readonly property color toolbarColor: "#da242033"
-    readonly property color ink: "#e2d9f4"
-    readonly property color accent: GlobalStates.screenUnlockFailed ? "#ff9995" : "#ffd1af"
+    readonly property color ink: "#f4f6ff"
+    readonly property color accent: GlobalStates.screenUnlockFailed ? "#ff9995" : "#dae7ff"
 
     // Force focus on entry
     function forceFieldFocus() {
@@ -138,14 +139,37 @@ MouseArea {
         }
     }
 
+    readonly property bool portraitMode: Config.options.lock.centerClock && !Config.options.lock.showWidgets
+    property var gpuHistory: []
+    Process {
+        running: root.portraitMode
+        command: ["python3", Quickshell.shellPath("scripts/gpu-usage.py")]
+        stdout: SplitParser {
+            onRead: data => {
+                const [intel, nvidia] = data.trim().split(" ").map(Number)
+                const usage = Number.isFinite(nvidia) ? nvidia : intel
+                if (Number.isFinite(usage))
+                    root.gpuHistory = [...root.gpuHistory.slice(-29), usage / 100]
+            }
+        }
+    }
+
     Twilight {
+        levels: GlobalStates.visualizerPoints
+        cpu: ResourceUsage.cpuUsageHistory
+        ram: ResourceUsage.memoryUsageHistory
+        gpu: root.gpuHistory
+        Component.onCompleted: ResourceUsage.consumers++
+        Component.onDestruction: ResourceUsage.consumers--
         anchors.fill: parent
-        visible: Config.options.lock.centerClock && !Config.options.lock.showWidgets
+        visible: root.portraitMode
         wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
-        timeLabel: DateTime.hourStr + ":" + DateTime.minuteStr
-        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd  ·  d MMMM")
-            + (DateTime.use12HourFormat ? "  ·  " + Qt.formatTime(DateTime.clock.date, "AP") : "")
-        showLock: Config.options.lock.showLockedText
+        timeLabel: Qt.formatTime(DateTime.clock.date, "hh:mm AP")
+        dateLabel: DateTime.clock.date.toLocaleDateString(Qt.locale(), "dddd, MMMM d")
+        username: SystemInfo.username
+        avatar: "file://" + Quickshell.env("HOME") + "/.face"
+        blurRadius: Config.options.lock.blur.enable ? 30 : 0
+        weather: Weather.data?.temp ? [Weather.data.temp, Weather.data.city].filter(Boolean).join("  •  ") : ""
     }
 
     // Clicking the centered wallpaper (a square around the screen center
@@ -157,7 +181,7 @@ MouseArea {
         width: Math.max(1, Config.options.background.centeredWallpaperSize)
         height: width
         anchors.centerIn: parent
-        visible: Config.options.background.centeredWallpaper
+        visible: !root.portraitMode && Config.options.background.centeredWallpaper
         onClicked: {
             root.forceFieldFocus()
             GlobalStates.centeredWallpaperThumpRequested()
@@ -189,8 +213,8 @@ MouseArea {
 
     Toolbar {
         id: mainIsland
-        height: 62
-        padding: 9
+        height: 54
+        padding: 5
         enableShadow: false
         colBackground: "transparent"
         glass: false
@@ -198,7 +222,7 @@ MouseArea {
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
-            bottomMargin: Math.max(20, root.height * 0.065)
+            bottomMargin: root.portraitMode ? (root.height - height)/2 - 231*Math.min(root.width/850, root.height/1080) : Math.max(20, root.height * 0.065)
         }
         Behavior on anchors.bottomMargin {
             animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -228,14 +252,14 @@ MouseArea {
             visible: !root.context.fingerprintsConfigured
             Layout.leftMargin: 12
             Layout.alignment: Qt.AlignVCenter
-            text: "key"
+            text: "lock"
             iconSize: 21
             color: root.accent
         }
 
         ToolbarTextField {
             id: passwordBox
-            implicitWidth: Math.max(150, Math.min(230, root.width * 0.16))
+            implicitWidth: Math.max(150, Math.min(282, root.width * 0.32))
             colBackground: "transparent"
             placeholderTextColor: GlobalStates.screenUnlockFailed ? root.accent : root.ink
             placeholderText: GlobalStates.screenUnlockFailed ? Translation.tr("Incorrect password") : Translation.tr("Enter password")
@@ -344,7 +368,7 @@ MouseArea {
         colBackground: root.toolbarColor
         glass: false
         glassFullscreen: true
-        visible: Config.options.lock.showToolbars
+        visible: Config.options.lock.showToolbars && (!root.portraitMode || root.ctrlHeld)
         anchors {
             right: mainIsland.left
             top: mainIsland.top
@@ -538,7 +562,7 @@ MouseArea {
         colBackground: root.toolbarColor
         glass: false
         glassFullscreen: true
-        visible: Config.options.lock.showToolbars
+        visible: Config.options.lock.showToolbars && (!root.portraitMode || root.ctrlHeld)
         anchors {
             left: mainIsland.right
             top: mainIsland.top
