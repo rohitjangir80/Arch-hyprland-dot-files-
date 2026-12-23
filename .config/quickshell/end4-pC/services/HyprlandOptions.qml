@@ -10,7 +10,7 @@ Singleton {
     readonly property list<string> keys: [
         "general:resize_on_border", "general:extend_border_grab_area", "general:allow_tearing",
         "decoration:shadow:enabled", "decoration:shadow:range", "decoration:dim_inactive", "decoration:dim_strength",
-        "decoration:blur:noise", "decoration:blur:vibrancy",
+        "decoration:blur:brightness", "decoration:blur:contrast", "decoration:blur:noise", "decoration:blur:vibrancy",
         "input:sensitivity", "input:accel_profile", "input:force_no_accel", "input:left_handed",
         "input:kb_variant", "input:kb_options",
         "input:touchpad:tap-to-click", "input:touchpad:tap-and-drag", "input:touchpad:middle_button_emulation",

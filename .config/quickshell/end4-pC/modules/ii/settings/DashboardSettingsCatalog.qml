@@ -59,11 +59,45 @@ QtObject {
         for (const prop of Object.keys(glassDefaults)) glass[prop] = glassDefaults[prop];
     }
 
+    function panelSlider(field, maximum) {
+        return { type: "slider", from: 0, to: maximum,
+            get: () => Math.round(Config.options.appearance.transparency[field] * 100),
+            set: value => {
+                const panel = Config.options.appearance.transparency
+                panel.enable = true
+                panel.automatic = false
+                panel[field] = Math.round(value) / 100
+            }
+        }
+    }
+
+    function windowSlider(key, field, from, to) {
+        const opacity = field.endsWith("Opacity")
+        const settings = () => opacity ? Config.options.hyprland.decoration : Config.options.hyprland.decoration.blur
+        return { type: "slider", from: from, to: to,
+            get: () => opacity ? 100 - Math.round(settings()[field] * 100) : settings()[field],
+            set: value => {
+                const next = opacity ? (100 - Math.round(value)) / 100 : Math.round(value)
+                if (settings()[field] === next) return
+                settings()[field] = next
+                HyprlandConfig.queueDecoration(key, next)
+            }
+        }
+    }
+
     function controlFor(key) {
         return custom[key] ?? hyprControls[key] ?? null;
     }
 
     readonly property var hyprControls: ({
+        "interface:Transparency/Background": panelSlider("backgroundTransparency", 60),
+        "interface:Transparency/Content": panelSlider("contentTransparency", 100),
+        "hyprland:Active Opacity": windowSlider("decoration:active_opacity", "activeOpacity", 0, 90),
+        "hyprland:Inactive Opacity": windowSlider("decoration:inactive_opacity", "inactiveOpacity", 0, 90),
+        "hyprland:Blur Size": windowSlider("decoration:blur:size", "size", 1, 20),
+        "hyprland:Blur Passes": windowSlider("decoration:blur:passes", "passes", 1, 6),
+        "hyprland:opt:decoration:blur:brightness": hyprSpin("decoration:blur:brightness", 10, 200, 5, 100, 1),
+        "hyprland:opt:decoration:blur:contrast": hyprSpin("decoration:blur:contrast", 0, 200, 5, 100, 1),
         "hyprland:opt:dwindle:preserve_split": hyprToggle("dwindle:preserve_split"),
         "hyprland:opt:dwindle:smart_split": hyprToggle("dwindle:smart_split"),
         "hyprland:opt:dwindle:force_split": hyprSelect("dwindle:force_split", 0, [{ displayName: Translation.tr("Auto"), icon: "auto_mode", value: 0 }, { displayName: Translation.tr("Left / top"), icon: "align_horizontal_left", value: 1 }, { displayName: Translation.tr("Right / bottom"), icon: "align_horizontal_right", value: 2 }]),
@@ -263,10 +297,23 @@ QtObject {
             ]
         },
         {
-            page: Translation.tr("Interface"), title: Translation.tr("Transparency"), icon: "opacity", cards: [
+            page: Translation.tr("Interface"), title: Translation.tr("Panel transparency"), icon: "opacity", cards: [
                 { type: "toggle", key: "interface:Automatic (from wallpaper)", title: Translation.tr("Auto transparency"), icon: "auto_awesome" },
-                { type: "slider", key: "interface:Transparency/Background", title: Translation.tr("Background"), icon: "opacity" },
-                { type: "slider", key: "interface:Transparency/Content", title: Translation.tr("Content"), icon: "opacity" }
+                { type: "slider", key: "interface:Transparency/Background", title: Translation.tr("Background (%)"), percent: false, icon: "opacity" },
+                { type: "slider", key: "interface:Transparency/Content", title: Translation.tr("Content (%)"), percent: false, icon: "opacity" }
+            ]
+        },
+        {
+            page: Translation.tr("Interface"), title: Translation.tr("Window transparency & blur"), icon: "blur_on", when: "hyprland", cards: [
+                { type: "slider", key: "hyprland:Active Opacity", title: Translation.tr("Focused transparency (%)"), icon: "opacity", percent: false },
+                { type: "slider", key: "hyprland:Inactive Opacity", title: Translation.tr("Unfocused transparency (%)"), icon: "opacity", percent: false },
+                { type: "toggle", key: "hyprland:Blur", title: Translation.tr("System-wide blur"), icon: "blur_on", kw: "global windows panels background" },
+                { type: "slider", key: "hyprland:Blur Size", title: Translation.tr("Blur size"), icon: "blur_linear", percent: false },
+                { type: "slider", key: "hyprland:Blur Passes", title: Translation.tr("Blur passes"), icon: "layers", percent: false },
+                { type: "spin", key: "hyprland:opt:decoration:blur:brightness", title: Translation.tr("Blur brightness (%)"), icon: "brightness_6" },
+                { type: "spin", key: "hyprland:opt:decoration:blur:contrast", title: Translation.tr("Blur contrast (%)"), icon: "contrast" },
+                { type: "spin", key: "hyprland:opt:decoration:blur:noise", title: Translation.tr("Blur noise"), icon: "grain" },
+                { type: "spin", key: "hyprland:opt:decoration:blur:vibrancy", title: Translation.tr("Blur vibrancy"), icon: "palette" }
             ]
         },
         {
@@ -608,8 +655,6 @@ QtObject {
             page: Translation.tr("Hyprland"), title: Translation.tr("Visual & Aesthetics"), icon: "palette", when: "hyprland", cards: [
                 { type: "spin", key: "hyprland:Window Rounding", title: Translation.tr("Window rounding"), icon: "rounded_corner" },
                 { type: "spin", key: "hyprland:Border Size", title: Translation.tr("Border size"), icon: "border_style" },
-                { type: "spin", key: "hyprland:Active Opacity", title: Translation.tr("Active opacity"), icon: "opacity" },
-                { type: "spin", key: "hyprland:Inactive Opacity", title: Translation.tr("Inactive opacity"), icon: "opacity" },
                 { type: "toggle", key: "hyprland:Custom border colors", title: Translation.tr("Custom border colors"), icon: "format_paint" }
             ]
         },
@@ -622,16 +667,11 @@ QtObject {
             ]
         },
         {
-            page: Translation.tr("Hyprland"), title: Translation.tr("Shadows, dimming & blur"), icon: "blur_on", when: "hyprland", cards: [
+            page: Translation.tr("Hyprland"), title: Translation.tr("Shadows & dimming"), icon: "blur_on", when: "hyprland", cards: [
                 { type: "toggle", key: "hyprland:opt:decoration:shadow:enabled", title: Translation.tr("Window shadows"), icon: "shadow" },
                 { type: "spin", key: "hyprland:opt:decoration:shadow:range", title: Translation.tr("Shadow range"), icon: "blur_on" },
                 { type: "toggle", key: "hyprland:opt:decoration:dim_inactive", title: Translation.tr("Dim inactive windows"), icon: "brightness_low" },
-                { type: "spin", key: "hyprland:opt:decoration:dim_strength", title: Translation.tr("Dim strength"), icon: "contrast" },
-                { type: "toggle", key: "hyprland:Blur", title: Translation.tr("Window blur"), icon: "blur_on" },
-                { type: "spin", key: "hyprland:Blur Size", title: Translation.tr("Blur size"), icon: "blur_linear" },
-                { type: "spin", key: "hyprland:Blur Passes", title: Translation.tr("Blur passes"), icon: "layers" },
-                { type: "spin", key: "hyprland:opt:decoration:blur:noise", title: Translation.tr("Blur noise"), icon: "grain" },
-                { type: "spin", key: "hyprland:opt:decoration:blur:vibrancy", title: Translation.tr("Blur vibrancy"), icon: "palette" }
+                { type: "spin", key: "hyprland:opt:decoration:dim_strength", title: Translation.tr("Dim strength"), icon: "contrast" }
             ]
         },
         {

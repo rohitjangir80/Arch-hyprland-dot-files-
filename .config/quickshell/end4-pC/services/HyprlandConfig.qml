@@ -36,6 +36,22 @@ Singleton {
         ])
     }
 
+    // Coalesce slider motion into one atomic override file update.
+    property var pendingDecoration: ({})
+    function queueDecoration(key, value) {
+        pendingDecoration[key] = value
+        decorationTimer.restart()
+    }
+
+    Timer {
+        id: decorationTimer
+        interval: 120
+        onTriggered: {
+            root.setMany(root.pendingDecoration)
+            root.pendingDecoration = ({})
+        }
+    }
+
     function setMany(entries: var) {
         let args = ["python3", root.configuratorScriptPath, "--file", root.shellOverridesPath]
         for (let key in entries) {
