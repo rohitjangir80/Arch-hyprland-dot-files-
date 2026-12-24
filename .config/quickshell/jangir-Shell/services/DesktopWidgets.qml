@@ -44,8 +44,8 @@ Singleton {
 
     readonly property var visualizerStyles: [
         { displayName: Translation.tr("Tide"), icon: "water", value: "tide" },
-        { displayName: Translation.tr("Aurora"), icon: "blur_on", value: "aurora" },
-        { displayName: Translation.tr("Dots"), icon: "grain", value: "dots" },
+        { displayName: Translation.tr("Ridges"), icon: "landscape", value: "ridges" },
+        { displayName: Translation.tr("Sunburst"), icon: "wb_sunny", value: "sunburst" },
         { displayName: Translation.tr("Mirror"), icon: "flip", value: "mirror" },
         { displayName: Translation.tr("Silk"), icon: "waves", value: "silk" },
         { displayName: Translation.tr("Skyline"), icon: "location_city", value: "skyline" },

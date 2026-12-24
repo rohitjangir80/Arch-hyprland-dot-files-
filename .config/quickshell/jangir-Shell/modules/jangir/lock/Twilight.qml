@@ -73,9 +73,27 @@ Rectangle {
         width: sky.width / Math.max(0.01,sky.unit)
         height: 1080
         scale: sky.unit
+        RadialGradient {
+            anchors.centerIn: parent
+            width: 560
+            height: width
+            horizontalRadius: width / 2
+            verticalRadius: height / 2
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(sky.accent, 0.4) }
+                GradientStop { position: 0.46; color: Qt.alpha(sky.accent, 0.16) }
+                GradientStop { position: 1; color: Qt.alpha(sky.accent, 0) }
+            }
+        }
         Column {
+            NumberAnimation on opacity {
+                from: 0.2
+                to: 1
+                duration: 520
+                easing.type: Easing.OutCubic
+            }
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 102
+            y: 94
             spacing: 12
             LockLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -88,21 +106,22 @@ Rectangle {
             LockLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: sky.today.toLocaleDateString(Qt.locale("en_US"), "MMMM d, yyyy").toUpperCase()
-                font.pixelSize: 25
-                font.letterSpacing: 3
+                font.pixelSize: 21
+                font.letterSpacing: 4
                 color: sky.accent
             }
             LockLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: sky.timeLabel
-                font.pixelSize: 22
+                font.pixelSize: 32
                 font.letterSpacing: 2
                 color: sky.pearl
             }
         }
         LockLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 308
+            color: sky.accent
+            y: 316
             text: sky.weather
             font.pixelSize: 16
         }
@@ -174,12 +193,14 @@ Rectangle {
         }
         LockLabel {
             anchors.horizontalCenter: parent.horizontalCenter
+            color: sky.pearl
             y: 679
             text: sky.username
             font.pixelSize: 25
             font.letterSpacing: 3
         }
         Row {
+            opacity: 0.72
             x: 46
             y: 990
             height: 65
@@ -203,6 +224,7 @@ Rectangle {
         Row {
             anchors.right: parent.right
             anchors.rightMargin: 28
+            opacity: 0.78
             y: 993
             spacing: 14
             LockChart { title: "CPU"; samples: sky.cpu; tint: sky.accent }

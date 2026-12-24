@@ -8,7 +8,9 @@ hl.window_rule({
     match = { class = "^(qalculate-gtk|qalculate-qt)$" },
     float = true,
     center = true,
-    size = "600 450",
+    size = "540 440",
+    rounding = 20,
+    border_size = 2,
 })
 hl.window_rule({match = {title = "^(Open File)(.*)$" },                      center = true})
 hl.window_rule({match = {title = "^(Open File)(.*)$" },                      float = true})

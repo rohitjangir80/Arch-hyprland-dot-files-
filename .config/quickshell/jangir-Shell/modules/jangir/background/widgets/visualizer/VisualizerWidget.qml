@@ -38,19 +38,30 @@ AbstractBackgroundWidget {
         return lifted.slice(0, 3);
     }
     readonly property bool auroraColors: configEntry.colorSource === "aurora"
+    // Blend the theme into stable anchors. Animate theme changes independently
+    // of the audio so a bass hit never switches the palette.
+    function tint(base: color, accent: color, wallpaper: color): color {
+        if (wallPalette) base = Qt.tint(base, Qt.alpha(wallpaper, 0.12))
+        return Qt.tint(base, Qt.alpha(accent, 0.18))
+    }
+    property color mint: tint("#65ebd6", themePalette[0], wallPalette?.primary ?? "transparent")
+    property color iris: tint("#809bff", themePalette[1], wallPalette?.third ?? "transparent")
+    property color lilac: tint("#ee9cff", themePalette[2], wallPalette?.secondary ?? "transparent")
+    Behavior on mint { ColorAnimation { duration: 1800; easing.type: Easing.InOutSine } }
+    Behavior on iris { ColorAnimation { duration: 1800; easing.type: Easing.InOutSine } }
+    Behavior on lilac { ColorAnimation { duration: 1800; easing.type: Easing.InOutSine } }
+
     readonly property var visualizerColors: {
-        if (auroraColors) {
-            const drift = 0.035 * Math.sin(levelEngine.time * 0.36)
-            const pulse = Math.max(0, Math.min(1, levelEngine.bass))
+        if (useCoverColors && coverPalette) return coverPalette
+        if (auroraColors || (auroraStyle && !useCoverColors)) {
+            const drift = 0.04 * (1 + Math.sin(levelEngine.time * 0.16))
             return [
-                Qt.hsva(0.43 + drift, 0.76, 0.88 + 0.12 * pulse, 1),
-                Qt.hsva(0.56 - drift * 0.65, 0.74, 0.92 + 0.08 * pulse, 1),
-                Qt.hsva(0.76 + drift, 0.56 - 0.22 * pulse, 1, 1)
+                Qt.tint(mint, Qt.alpha(iris, drift)),
+                Qt.tint(iris, Qt.alpha(lilac, 0.08 - drift)),
+                Qt.tint(lilac, Qt.alpha(iris, drift))
             ]
         }
-        if (useCoverColors && coverPalette) return coverPalette
         if (wallPalette) return [wallPalette.primary, wallPalette.third, wallPalette.secondary]
-        if (auroraStyle) return [Qt.color("#65ebd6"), Qt.color("#809bff"), Qt.color("#ee9cff")]
         return themePalette
     }
 
