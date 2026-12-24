@@ -1,41 +1,36 @@
 pragma Singleton
 import qs.modules.common
 import QtQuick
+import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
 
-/**
- * A nice wrapper for date and time strings.
- */
+
 Singleton {
     id: root
 
-    property alias inhibit: idleInhibitor.enabled
-    inhibit: false
-
-    Connections {
-        target: Persistent
-        function onReadyChanged() {
-            root.inhibit = Persistent.states.idle.inhibit;
-        }
-    }
+    readonly property bool inhibit: Persistent.ready && Persistent.states.idle.inhibit
 
     function toggleInhibit(active = null) {
-        if (active !== null) {
-            root.inhibit = active;
-        } else {
-            root.inhibit = !root.inhibit;
-        }
-        Persistent.states.idle.inhibit = root.inhibit;
+        Persistent.states.idle.inhibit = active === null ? !root.inhibit : active;
     }
 
+    // Closing stdin releases the logind idle lock even when the shell exits.
+    Process {
+        command: ["systemd-inhibit", "--what=idle", "--mode=block",
+                  "--who=QuickShell", "--why=Keep system awake", "cat"]
+        stdinEnabled: true
+        running: root.inhibit
+    }
+
+
     IdleInhibitor {
-        id: idleInhibitor
+        enabled: root.inhibit
         window: PanelWindow {
-            // Inhibitor requires a "visible" surface
-            // Actually not lol
-            implicitWidth: 0
-            implicitHeight: 0
+            visible: root.inhibit
+            implicitWidth: 1
+            implicitHeight: 1
+            exclusiveZone: 0
             color: "transparent"
             // Just in case...
             anchors {
