@@ -1,32 +1,58 @@
+<div align="center">
+
 # jangir-Shell
 
-A Lua Hyprland setup built around Quickshell, with a compact island for controls, notifications, planning and screen time. The desktop includes movable widgets, a ten-band equalizer, and a lock screen with media controls.
+**Arch Linux · Hyprland · Quickshell**
 
-![Desktop with the Orbit clock, GPU monitor, calendar and resource widgets](docs/images/desktop.webp)
+A desktop with a compact island, movable widgets and a music player with a live equalizer.
 
-[Install](#install) · [Keyboard shortcuts](#keyboard-shortcuts) · [Restore](#restore) · [Audio setup](AUDIO.md)
+[Gallery](#gallery)　·　[Install](#install)　·　[Shortcuts](#keyboard-shortcuts)　·　[Audio](AUDIO.md)　·　[Downloads](#aria2-downloads)　·　[Restore](#restore)
+
+![Twilight desktop with a mountain skyline, calendar, GPU meters and a rainbow audio visualizer](docs/images/twilight.webp)
+
+</div>
 
 ## Gallery
 
-Open the music panel with **Super + A**. Drag the top handle to move the panel. It remembers its position. Double-click the handle to reset it. The record spins during playback, and the waveform follows the music. Drag a frequency slider or choose one of eight presets. Use **Save** to keep manual adjustments. The tune icon opens the advanced mixer in the same panel.
+### Inside the island
 
-| Music player and live EQ | Advanced controls |
-| --- | --- |
-| ![Vinyl artwork, playback controls and ten vertical bands](docs/images/music-player.webp) | ![Advanced EQ with preamp and custom presets](docs/images/equalizer.webp) |
+Press **Super + N** for controls. Tap the coffee cup to keep the screen awake during a presentation or a long read. Switch it off to resume idle locking and sleep.
 
-| Lagoon controls | Island planner |
-| --- | --- |
-| ![Lagoon quick toggles with gradient brightness and volume sliders](docs/images/controls.webp) | ![Island showing playback controls above the monthly calendar](docs/images/planner.webp) |
+| Quick controls | Planner |
+| :---: | :---: |
+| ![Lagoon toggles with brightness and volume sliders](docs/images/controls.webp) | ![Media controls and monthly calendar](docs/images/planner.webp) |
+| Choose Lagoon, Rose Quartz, Graphite or Follow island in **Settings → Island → Control panel style**. | Check the calendar and manage tasks in the Planner tab. |
 
-The Settings home page shows a rotating CD with playback and seek controls. Tasks are available in the island’s Planner tab.
+| Storage cleanup | Screen time |
+| :---: | :---: |
+| ![Rebuildable caches grouped by application and size](docs/images/cleanup.webp) | ![Daily screen time and minutes per app](docs/images/screen-time.webp) |
+| Inspect cache sizes, select items and review them before clearing. | Press **Super + Alt + T** to see how your day breaks down by app. |
 
-Choose **Settings → Island → Control panel style** to switch between Lagoon, Rose Quartz, Graphite and Follow island.
+### Music and equalizer
 
-Screenshots show my 1920 × 1080 desktop. The installer uses the bundled [default wallpaper](.config/quickshell/jangir-Shell/assets/images/default_wallpaper.png). Choose your own image with **Super + Shift + W**. Widget positions may need adjustment on other displays.
+Press **Super + A** to open the player. The record spins during playback and the waveform follows the music. Drag the top handle to move the panel, or double-click it to reset its position.
 
-## Okular
+| Now playing | Advanced mixer |
+| :---: | :---: |
+| ![Vinyl artwork, playback controls and ten EQ bands](docs/images/music-player.webp) | ![Advanced EQ with preamp and custom presets](docs/images/equalizer.webp) |
 
-The PDF reader uses Tidal Glass, a deep blue canvas and warm ivory paper. Press **F7** to open the compact sidebar. For original document colors, disable **Change colors** under **Settings → Configure Okular → Accessibility**.
+Choose one of eight presets or adjust the ten bands and press **Save**. Use the tune icon or **Super + Alt + A** to switch views. See the [audio setup guide](AUDIO.md).
+
+### Launcher and session menu
+
+| Launch an app with **Super + D** | Lock, sleep or end your session |
+| :---: | :---: |
+| ![Application search with keyboard navigation](docs/images/launcher.webp) | ![Session menu with a reminder to check active downloads](docs/images/session.webp) |
+
+### Make it yours
+
+Press **Super + Shift + W** to browse wallpapers. Open **Settings** with **Super + I** for the dashboard, rotating CD and playback controls.
+
+![Wallpaper picker with a curved row of landscape previews](docs/images/wallpapers.webp)
+
+The desktop below uses the Orbit clock and a different widget layout. Both desktops were captured at 1920 × 1080. The installer starts with the [bundled wallpaper](.config/quickshell/jangir-Shell/assets/images/default_wallpaper.png). Adjust widget positions to fit your display.
+
+![Orbit clock, calendar, GPU monitor and resource widgets](docs/images/desktop.webp)
 
 ## Install
 
@@ -89,10 +115,6 @@ For an existing setup with all dependencies already installed, `./install.sh --c
 - **No icons** — Run `fc-cache -f` and restart the session. See [cursor notes](CURSOR.md) for the bundled Rosé Pine Dawn theme.
 - **Package conflicts** — Resolve the reported pacman conflict before retrying. The desktop file changes start after dependency installation.
 
-## Credits
-
-Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/jangir-Shell/LICENSE), [island license](.config/quickshell/jangir-Shell/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).
-
 ## aria2 Downloads
 
 The installer includes the GTK 3 panel and launcher. Install aria2, python-gobject and gtk3. The panel requires a running aria2 service with these settings in `~/.config/aria2/aria2.conf`. Generate a private value with `openssl rand -hex 32` and replace the placeholder locally.
@@ -113,3 +135,11 @@ xdg-mime default local.jangir.Downloads.desktop application/x-bittorrent
 ```
 
 Open a magnet link or a local torrent file and click Download to queue it in `~/Downloads/Torrents`.
+
+## Okular
+
+The PDF reader uses Tidal Glass, a deep blue canvas and warm ivory paper. Press **F7** to open the compact sidebar. For original document colors, disable **Change colors** under **Settings → Configure Okular → Accessibility**.
+
+## Credits
+
+Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/jangir-Shell/LICENSE), [island license](.config/quickshell/jangir-Shell/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).
