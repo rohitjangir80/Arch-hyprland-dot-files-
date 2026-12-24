@@ -58,7 +58,7 @@ def prepare(stage):
         shutil.copy2(current, hypr / 'monitors.lua')
     idle = hypr / 'hypridle.conf'
     idle.write_text(idle.read_text().replace('/home/jangir/', str(home) + '/'))
-    for desktop in ("cache-panel.desktop", "org.gnome.Showtime.desktop"):
+    for desktop in ("local.jangir.Downloads.desktop", "cache-panel.desktop", "org.gnome.Showtime.desktop"):
         launcher = stage / ".local/share/applications" / desktop
         launcher.write_text(launcher.read_text().replace("/home/jangir/", str(home) + "/"))
     wall = str(home / shell / 'assets/images/default_wallpaper.png')

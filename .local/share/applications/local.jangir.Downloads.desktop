@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=aria2 Downloads
+Exec=/home/jangir/.local/bin/download-panel %u
+Icon=folder-download
+Terminal=false
+Categories=Network;FileTransfer;
+MimeType=x-scheme-handler/magnet;application/x-bittorrent;

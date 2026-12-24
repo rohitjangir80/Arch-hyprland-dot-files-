@@ -27,3 +27,5 @@
 .local/share/applications/org.gnome.Showtime.desktop
 .config/okularrc
 .config/okularpartrc
+.local/bin/download-panel
+.local/share/applications/local.jangir.Downloads.desktop

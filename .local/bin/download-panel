@@ -1,0 +1,220 @@
+#!/usr/bin/python
+import sys,gi,json,subprocess,threading,base64,urllib.request,os,signal
+from pathlib import Path
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk as G, GLib, Gdk, Gio
+home=Path.home()
+dest=home/'Downloads'
+secret=next(x.partition('=')[2] for x in (home/'.config/aria2/aria2.conf').read_text().splitlines() if x.startswith('rpc-secret='))
+def rpc(method,*args):
+    data=json.dumps(dict(jsonrpc='2.0',id='panel',method='aria2.'+method,params=['token:'+secret,*args])).encode()
+    with urllib.request.urlopen('http://127.0.0.1:6800/jsonrpc',data,timeout=1) as f:
+        return json.load(f)['result']
+def button(label,fn):
+    b=G.Button(label=label)
+    b.connect('clicked',lambda *_:fn())
+    return b
+def box(vertical=False):
+    return G.Box(orientation=int(vertical),spacing=10)
+def label(t):
+    l=G.Label(label=t,xalign=0,ellipsize=3)
+    l.set_max_width_chars(48)
+    l.set_hexpand(True)
+    return l
+jobs=[]
+def media(url,music):
+    args=['yt-dlp','--ignore-config','--no-playlist','--continue','--newline','--no-color','-N','16','--retries','12','--fragment-retries','12','-P',str(dest/('Music' if music else 'Videos'))]
+    args+=['-x','--audio-format','mp3','--audio-quality','0','--embed-metadata'] if music else ['-f','bv*+ba/b','--merge-output-format','mkv']
+    j=dict(name=url,status='Starting…',paused=False)
+    p=subprocess.Popen(args+['--',url],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',start_new_session=True)
+    j['p']=p
+    jobs.append(j)
+    def read():
+        for line in p.stdout:
+            if 'Destination: ' in line:j['name']=Path(line.split('Destination: ')[-1].strip()).name
+            if line.strip():j['status']=line.strip().replace('[download]','').strip()
+        j['status']='Complete' if p.wait()==0 else 'Failed · '+j['status']
+    threading.Thread(target=read,daemon=True).start()
+def toggle(j):
+    if j['p'].poll() is None:
+        os.killpg(j['p'].pid,signal.SIGCONT if j['paused'] else signal.SIGSTOP)
+        j['paused']=not j['paused']
+def submit():
+    u=entry.get_text().strip()
+    if u.startswith("magnet:///?"):
+        u="magnet:?" + u.split("?",1)[1]
+    try:
+        if u.startswith('/') and u.lower().endswith('.torrent'):
+            rpc('addTorrent',base64.b64encode(Path(u).read_bytes()).decode(),[],{'dir':str(dest/'Torrents')})
+        elif u.startswith('magnet:?'):
+            rpc('addUri',[u],{'dir':str(dest/'Torrents')})
+        elif not u.startswith(('https://','http://','ftp://')):
+            raise ValueError('Enter a download link or choose a .torrent file')
+        elif mode.get_active():
+            media(u,mode.get_active()==2)
+        else:
+            rpc('addUri',[u],{'dir':str(dest/'Torrents' if u.split('?')[0].lower().endswith('.torrent') else dest)})
+        entry.set_text('')
+        note.set_text('Added to queue')
+        refresh()
+    except Exception as e:note.set_text(str(e))
+def choose():
+    d=G.FileChooserNative.new('Open torrent',win,G.FileChooserAction.OPEN,'Add','Cancel')
+    f=G.FileFilter()
+    f.add_pattern('*.torrent')
+    d.add_filter(f)
+    if d.run()==G.ResponseType.ACCEPT:
+        entry.set_text(d.get_filename())
+        submit()
+    d.destroy()
+def action(method,gid):
+    try:rpc(method,gid)
+    except Exception as e:note.set_text(str(e))
+    refresh()
+def row(name,status,cmd='',fn=None,progress=None):
+    r=box()
+    r.set_name('card')
+    icon=G.Image.new_from_icon_name('folder-download-symbolic' if not cmd else 'emblem-ok-symbolic' if cmd=='Dismiss' else 'go-down-symbolic',G.IconSize.LARGE_TOOLBAR)
+    icon.set_name('accent')
+    r.add(icon)
+    v=box(True)
+    v.add(label(name))
+    l=label(status)
+    l.set_tooltip_text(status)
+    l.set_name('detail')
+    v.add(l)
+    if progress is not None:
+        v.add(G.ProgressBar(fraction=min(1,progress)))
+    r.add(v)
+    if cmd:r.add(button(cmd,fn))
+    rows.add(r)
+def refresh():
+    if not win.get_visible():return True
+    for c in rows.get_children():c.destroy()
+    try:
+        items=rpc('tellActive')+rpc('tellWaiting',0,100)+rpc('tellStopped',-1,12)
+        g=rpc('getGlobalStat')
+        state.set_text(f"↓  {int(g['downloadSpeed'])/1048576:.2f} MiB/s    ·    {g['numActive']} active    ·    {g['numWaiting']} waiting")
+        for t in items:
+            s=t['status']
+            gid=t['gid']
+            name=t.get('bittorrent',{}).get('info',{}).get('name') or Path(t['files'][0]['path'] if t['files'] else '').name or gid
+            cmd={'active':'pause','waiting':'pause','paused':'unpause'}.get(s,'removeDownloadResult')
+            desc=t.get('errorMessage') or f"{s.title()}   ·   {int(t['completedLength'])*100/max(1,int(t['totalLength'])):.1f}%   ·   {int(t['downloadSpeed'])/1048576:.2f} MiB/s"
+            row(name,desc,{'pause':'Pause','unpause':'Resume','removeDownloadResult':'Dismiss'}[cmd],lambda m=cmd,g=gid:action(m,g),int(t["completedLength"])/max(1,int(t["totalLength"])))
+    except Exception as e:state.set_text('aria2 unavailable')
+    for j in jobs[:]:
+        done=j['p'].poll() is not None
+        row(j['name'],'Paused' if j['paused'] else j['status'],'Dismiss' if done else 'Resume' if j['paused'] else 'Pause',lambda j=j,d=done:jobs.remove(j) if d else toggle(j))
+    if not rows.get_children():row('Your queue is empty','Paste a link above or open a torrent file.')
+    rows.show_all()
+    return True
+win=None
+def activate(app):
+    global win,entry,mode,note,rows,state
+    if win:
+        if win.get_visible():win.hide()
+        else:win.present();refresh();entry.grab_focus()
+        return
+    win=G.ApplicationWindow(application=app,title='Downloads')
+    win.set_default_size(620,460)
+    win.connect('delete-event',lambda w,*_:w.hide_on_delete())
+    win.connect('key-press-event',lambda w,e:w.hide_on_delete() if e.keyval==Gdk.KEY_Escape else False)
+    css=G.CssProvider()
+    css.load_from_data(b'''
+    window, viewport {background:#111522;color:#eff2ff;font: 14px "Inter", sans-serif}
+    #title {font-size:26px;font-weight:800;letter-spacing:-1px}
+    #detail {color:#aab9d6;font-size:12px}
+    #accent {color:#79e3d0}
+    #badge {color:#89efdc;background:#20383f;padding:9px 12px;border-radius:12px;font-weight:bold}
+    #card {background:#1c2336;border-radius:16px;padding:16px;border:1px solid #2a344b}
+    button,entry {background:#222b41;color:#e3eaff;border:1px solid #303a53;box-shadow:none;text-shadow:none;border-radius:12px;padding:9px 13px}
+    button:hover {background:#354363}
+    entry {padding:12px 16px;background:#191f31;caret-color:#86efda}
+    entry:focus {border-color:#8e9cf9}
+    #add {background:linear-gradient(110deg,#a3aaff,#8cdfe3);color:#151a32;font-weight:800;border:0}
+    #add:hover {background:#a7eee8}
+    progressbar trough,progressbar progress {min-height:5px;border:0;border-radius:6px;background:#323e58}
+    progressbar progress {background:linear-gradient(90deg,#a7aaff,#74ead1)}
+    separator {background:#2c354b}
+    ''')
+    G.StyleContext.add_provider_for_screen(win.get_screen(),css,800)
+    main=box(True)
+    main.set_border_width(22)
+    win.add(main)
+    h=box()
+    title=label('Downloads')
+    title.set_name('title')
+    badge=G.Image.new_from_icon_name('folder-download-symbolic',G.IconSize.LARGE_TOOLBAR)
+    badge.set_name('badge')
+    h.add(badge)
+    h.add(title)
+    h.add(button('Open folder',lambda:subprocess.Popen(['xdg-open',str(dest)])))
+    h.add(button('×',win.hide))
+    main.add(h)
+    entry=G.Entry(placeholder_text='Paste a URL or magnet link')
+    entry.connect('activate',lambda *_:submit())
+    entry.set_icon_from_icon_name(G.EntryIconPosition.PRIMARY,'insert-link-symbolic')
+    entry.set_hexpand(True)
+    link=box()
+    link.add(entry)
+    def paste():
+        text=G.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()
+        if text:entry.set_text(text.strip())
+    link.add(button('Paste',paste))
+    main.add(link)
+    r=box()
+    mode=G.ComboBoxText()
+    for t in ['File / Torrent','Video · Best','Music · MP3']:mode.append_text(t)
+    mode.set_active(0)
+    mode.set_hexpand(True)
+    r.add(mode)
+    r.add(button('Open .torrent',choose))
+    add=button('Download',submit)
+    add.set_name('add')
+    r.add(add)
+    main.add(r)
+    foot=box()
+    state=G.Label()
+    state.set_name('accent')
+    foot.add(state)
+    note=label('Background downloads on')
+    note.set_xalign(1)
+    note.set_name('detail')
+    foot.add(note)
+    main.add(foot)
+    queue=label('TRANSFER QUEUE')
+    queue.set_name('detail')
+    main.add(queue)
+    scroll=G.ScrolledWindow(vexpand=True)
+    scroll.set_policy(G.PolicyType.NEVER,G.PolicyType.AUTOMATIC)
+    rows=box(True)
+    scroll.add(rows)
+    main.add(scroll)
+    main.add(G.Separator())
+    hint=label('Enter to download     ·     Esc to hide     ·     Super + Shift + D to toggle')
+    hint.set_name('detail')
+    main.add(hint)
+    win.show_all()
+    entry.grab_focus()
+    refresh()
+    GLib.timeout_add_seconds(1,refresh)
+def open_download(app, files, count, hint):
+    if win is None:
+        activate(app)
+    win.present()
+    item=files[0]
+    value=item.get_path() or item.get_uri()
+    if value.startswith("magnet:///?"):
+        value="magnet:?" + value.split("?",1)[1]
+    mode.set_active(0)
+    entry.set_text(value)
+    entry.set_position(0)
+    note.set_text('Click Download to add to queue')
+    entry.grab_focus()
+
+if __name__=='__main__':
+    app=G.Application(application_id='local.jangir.Downloads', flags=Gio.ApplicationFlags.HANDLES_OPEN)
+    app.connect('open',open_download)
+    app.connect('activate',activate)
+    app.run(sys.argv)

@@ -92,3 +92,24 @@ For an existing setup with all dependencies already installed, `./install.sh --c
 ## Credits
 
 Based on [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland) and [Quickshell](https://quickshell.org/). See the [shell license](.config/quickshell/jangir-Shell/LICENSE), [island license](.config/quickshell/jangir-Shell/modules/island/LICENSE) and [cursor license](.local/share/icons/BreezeX-RosePineDawn-Linux/LICENSE).
+
+## aria2 Downloads
+
+The installer includes the GTK 3 panel and launcher. Install aria2, python-gobject and gtk3. The panel requires a running aria2 service with these settings in `~/.config/aria2/aria2.conf`. Generate a private value with `openssl rand -hex 32` and replace the placeholder locally.
+
+```ini
+enable-rpc=true
+rpc-listen-all=false
+rpc-listen-port=6800
+rpc-secret=REPLACE_WITH_YOUR_PRIVATE_VALUE
+```
+
+After restarting aria2, register the handlers for your account.
+
+```sh
+update-desktop-database ~/.local/share/applications
+xdg-mime default local.jangir.Downloads.desktop x-scheme-handler/magnet
+xdg-mime default local.jangir.Downloads.desktop application/x-bittorrent
+```
+
+Open a magnet link or a local torrent file and click Download to queue it in `~/Downloads/Torrents`.
