@@ -140,16 +140,42 @@ MouseArea {
     }
 
     readonly property bool portraitMode: Config.options.lock.centerClock && !Config.options.lock.showWidgets
-    property var gpuHistory: []
+    property real gpuLoad: -1
+    property string gpuName: "Graphics"
+    property string discreteName: "NVIDIA"
+    property string cpuName: "Processor"
+    property var traffic: []
+    readonly property bool monitoring: portraitMode && GlobalStates.screenLocked
+    function capacity(used, total) {
+        return (used / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " GiB"
+    }
     Process {
-        running: root.portraitMode
+        running: root.monitoring
+        command: ["python3", Quickshell.shellPath("scripts/lock-network.py")]
+        stdout: SplitParser {
+            onRead: data => {
+                const [cpu, gpu, sample] = JSON.parse(data)
+                root.cpuName = cpu
+                root.discreteName = gpu
+                root.traffic = [...root.traffic.slice(-39), sample]
+            }
+        }
+    }
+    onMonitoringChanged: {
+        ResourceUsage.consumers += monitoring ? 1 : -1
+        if (!monitoring) traffic = []
+    }
+    Component.onDestruction: if (monitoring) ResourceUsage.consumers--
+
+    Process {
+        running: root.monitoring
         command: ["python3", Quickshell.shellPath("scripts/gpu-usage.py")]
         stdout: SplitParser {
             onRead: data => {
                 const [intel, nvidia] = data.trim().split(" ").map(Number)
                 const usage = Number.isFinite(nvidia) ? nvidia : intel
-                if (Number.isFinite(usage))
-                    root.gpuHistory = [...root.gpuHistory.slice(-29), usage / 100]
+                root.gpuLoad = Number.isFinite(usage) ? usage / 100 : -1
+                root.gpuName = Number.isFinite(nvidia) ? root.discreteName : "Integrated graphics"
             }
         }
     }
@@ -157,11 +183,14 @@ MouseArea {
     Twilight {
         id: twilight
         levels: GlobalStates.visualizerPoints
-        cpu: ResourceUsage.cpuUsageHistory
-        ram: ResourceUsage.memoryUsageHistory
-        gpu: root.gpuHistory
-        Component.onCompleted: ResourceUsage.consumers++
-        Component.onDestruction: ResourceUsage.consumers--
+        player: Config.options.lock.showMedia ? root.activePlayer : null
+        samples: root.traffic
+        rows: [
+            ["memory", "CPU", root.cpuName, ResourceUsage.cpuUsage, ResourceUsage.cpuTemp > 0 ? Math.round(ResourceUsage.cpuTemp) + "°C  ·  " : ""],
+            ["developer_board", "GPU", root.gpuName, root.gpuLoad, ""],
+            ["memory_alt", "Memory", root.capacity(ResourceUsage.memoryUsed, ResourceUsage.memoryTotal), ResourceUsage.memoryUsedPercentage, ""],
+            ["hard_drive", "Disk", root.capacity(ResourceUsage.diskUsed, ResourceUsage.diskTotal), ResourceUsage.diskUsedPercentage, ""]
+        ]
         anchors.fill: parent
         visible: root.portraitMode
         wallpaper: "file://" + (Config.options.background.lockWall || Config.options.background.wallpaperPath)
@@ -394,7 +423,7 @@ MouseArea {
             Layout.leftMargin: 2
             Layout.rightMargin: 2
             Layout.alignment: Qt.AlignVCenter
-            active: MprisController.activePlayer !== null
+            active: !root.portraitMode && MprisController.activePlayer !== null
             visible: active && Config.options.lock.showMedia
             
             sourceComponent: Item {

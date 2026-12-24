@@ -13,9 +13,9 @@ Rectangle {
     property string username
     property string weather
     property var levels: []
-    property var cpu: []
-    property var gpu: []
-    property var ram: []
+    property var player: null
+    property var rows: []
+    property var samples: []
     property real blurRadius: 26
     readonly property real unit: Math.min(width / 850, height / 1080)
     ColorQuantizer {
@@ -204,16 +204,22 @@ Rectangle {
             x: 46
             y: 990
             height: 65
-            spacing: 11
+            id: spectrum
+            readonly property int barCount: 22
+            readonly property real pitch: Math.min(24, (charts.x + charts.width * (1 - charts.scale) - x - 24) / barCount)
+            spacing: pitch * 0.38
             Repeater {
-                model: 16
+                model: spectrum.barCount
                 Rectangle {
                     required property int index
                     anchors.bottom: parent.bottom
-                    width: 15
-                    radius: 8
-                    height: 15 + 49*Math.min(1,(sky.levels[Math.floor(index*sky.levels.length/16)] || 0)/1000)
-                    Behavior on height { NumberAnimation { duration: 110 } }
+                    width: spectrum.pitch * 0.62
+                    radius: width / 2
+                    readonly property int bin: Math.floor(index * sky.levels.length / spectrum.barCount)
+                    readonly property real level: Math.max(0, Math.min(1, (sky.levels[bin] || 0) / 1000))
+                    // Lift quiet passages while preserving headroom for peaks.
+                    height: 15 + 49 * Math.pow(level, 0.65)
+                    Behavior on height { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
                     gradient: Gradient {
                         GradientStop { position: 0; color: sky.accent }
                         GradientStop { position: 1; color: sky.pearl }
@@ -221,15 +227,67 @@ Rectangle {
                 }
             }
         }
-        Row {
+        // Sample the same cropped wallpaper region that sits behind the panel.
+        Canvas {
+            id: corner
+            width: 12; height: 8
+            opacity: 0
+            property url imageUrl: sky.wallpaper
+            onImageUrlChanged: if (imageUrl.toString()) loadImage(imageUrl)
+            onImageLoaded: requestPaint()
+            property color sample: sky.seed
+            readonly property real opposite: ((sample.hslSaturation > 0.10 ? sample.hslHue : sky.hue) + 0.5) % 1
+            readonly property real panelScale: charts.scale
+            onPanelScaleChanged: requestPaint()
+            Connections {
+                target: background
+                function onStatusChanged() { corner.requestPaint() }
+                function onWidthChanged() { corner.requestPaint() }
+                function onHeightChanged() { corner.requestPaint() }
+            }
+            onPaint: {
+                if (!isImageLoaded(imageUrl) || background.status !== Image.Ready || !sky.width || !sky.height) return
+                const sw = background.sourceSize.width, sh = background.sourceSize.height
+                const fit = Math.max(sky.width/sw, sky.height/sh)
+                const ratio = sky.unit/fit
+                const w = charts.width*charts.scale*ratio, h = charts.height*charts.scale*ratio
+                const x = (sw+sky.width/fit)/2 - charts.anchors.rightMargin*ratio - w
+                const y = (sh-sky.height/fit)/2 + charts.y*ratio
+                const c = getContext("2d")
+                c.drawImage(imageUrl,x,y,w,h,0,0,width,height)
+                const pixels = c.getImageData(0,0,width,height).data
+                let r=0,g=0,b=0
+                for (let i=0;i<pixels.length;i+=4) {
+                    r+=pixels[i]; g+=pixels[i+1]; b+=pixels[i+2]
+                }
+                const total=255*width*height
+                sample=Qt.rgba(r/total,g/total,b/total,1)
+            }
+        }
+        LockStats {
+            id: charts
             anchors.right: parent.right
-            anchors.rightMargin: 28
-            opacity: 0.78
-            y: 993
-            spacing: 14
-            LockChart { title: "CPU"; samples: sky.cpu; tint: sky.accent }
-            LockChart { title: "GPU"; samples: sky.gpu; tint: sky.pearl }
-            LockChart { title: "RAM"; samples: sky.ram; tint: sky.accent }
+            anchors.rightMargin: 48
+            // The visible lower edge stays above the screen edge even when scaled.
+            y: parent.height - 88 - height * scale
+            transformOrigin: Item.TopRight
+            scale: Math.min(1, (parent.width / 2 - 228) / width)
+            accent: Qt.hsla(corner.opposite, 0.8, 0.83 - 0.12*corner.sample.hslLightness, 1)
+            ink: Qt.hsla(corner.opposite, 0.38, 0.97, 1)
+            rows: sky.rows
+            samples: sky.samples
+        }
+        LockNowPlaying {
+            x: 32
+            y: parent.width < 1440 ? 365 : 32
+            transformOrigin: Item.TopLeft
+            scale: Math.min(1, (parent.width / 2 - 172) / width)
+            visible: !!sky.player
+            player: sky.player
+            levels: sky.levels
+            accent: sky.accent
+            base: sky.base
+            ink: sky.pearl
         }
     }
 }
